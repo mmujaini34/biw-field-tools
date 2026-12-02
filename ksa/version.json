@@ -1,6 +1,7 @@
 {
-  "version": "1.3.26",
+  "version": "1.3.27",
   "notes": [
+    "التقرير: شركة رأس البئر (Wellhead) تختارها: Cameron أو Baker Hughes أو Delta أو FMC",
     "التقرير: أعلى التقرير صار نفس نموذج أرامكو — Territory و DS / Island، والبئر في سطر لحاله، والتاريخ تحت",
     "Territory و DS / Island ينعبّون من التايم شيت (الحقل والجزيرة)",
     "التقرير: Bonnet Pressure test ثابت 2500 PSI و 10 mins",
@@ -11,6 +12,7 @@
     "مدة الفحص الكهربائي من القائمة (5 أو 10 دقايق أو أخرى)، وعمق البئر صار اختياري وبالفيت"
   ],
   "notes_en": [
+    "Report: choose the wellhead manufacturer: Cameron, Baker Hughes, Delta or FMC",
     "Report: the top block now follows the Aramco form — Territory and DS / Island, the well on its own line, the date below",
     "Territory and DS / Island are filled from the time sheet (Field and Island)",
     "Report: Bonnet Pressure test is fixed at 2500 PSI and 10 mins",

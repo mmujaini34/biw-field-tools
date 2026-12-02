@@ -280,6 +280,8 @@
     'Well Depth / عمق البئر': ['Well Depth', 'عمق البئر'],
     'Well Depth (ft) / عمق البئر': ['Well Depth (ft)', 'عمق البئر (فيت)'],
     'Territory / المنطقة': ['Territory', 'المنطقة (Territory)'],
+    'Wellhead Manufacturer / شركة رأس البئر': ['Wellhead Manufacturer', 'شركة رأس البئر (Wellhead)'],
+    'اختر من القائمة: Cameron أو Baker Hughes أو Delta أو FMC.': ['Choose from the list: Cameron, Baker Hughes, Delta or FMC.', 'اختر من القائمة: Cameron أو Baker Hughes أو Delta أو FMC.'],
     'Example: ZULUF': ['Example: ZULUF', 'مثال: ZULUF'],
     'اختياري؛ يطلع Capital في PDF. ينعبّى من التايم شيت (الحقل).': ['Optional; printed in capitals. Filled from the time sheet (Field).', 'اختياري؛ يطلع Capital في الـ PDF. ينعبّى من التايم شيت (الحقل).'],
     'DS / Island / الجزيرة': ['DS / Island', 'الجزيرة (DS / Island)'],
