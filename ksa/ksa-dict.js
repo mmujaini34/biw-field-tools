@@ -237,6 +237,8 @@
     'New': ['New', 'جديد (New)'],
     'MLE Size (AWG) / مقاس MLE': ['MLE Size (AWG)', 'مقاس MLE (AWG)'],
     'MLE Type / نوع الـ MLE': ['MLE Type', 'نوع الـ MLE'],
+    'Main Cable Type / نوع الكيبل الرئيسي': ['Main Cable Type', 'نوع الكيبل الرئيسي'],
+    'اختياري؛ اللي تكتبه يطلع في خانة TYPE، وإذا فاضي تبقى فاضية.': ['Optional; what you type shows in the TYPE box; if empty the box stays empty.', 'اختياري؛ اللي تكتبه يطلع في خانة TYPE، وإذا فاضي تبقى فاضية.'],
     'اختياري: Molded أو Shield أو Normal MLE. إذا ما اخترت يبقى CELF مثل قبل.': ['Optional: Molded, Shield or Normal MLE. If none is chosen, CELF stays as before.', 'اختياري: Molded أو Shield أو Normal MLE. إذا ما اخترت يبقى CELF مثل قبل.'],
     'Main Cable Size (AWG) / مقاس الكيبل الرئيسي': ['Main Cable Size (AWG)', 'مقاس الكيبل الرئيسي (AWG)'],
     'Main Cable Length (Ft) / طول الكيبل الرئيسي': ['Main Cable Length (Ft)', 'طول الكيبل الرئيسي (قدم)'],

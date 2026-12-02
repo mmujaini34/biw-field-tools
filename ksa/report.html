@@ -404,6 +404,7 @@ window.addEventListener('error',function(ev){
         <div class="field"><label>MLE Size (AWG) / مقاس MLE</label><select id="mleSizeInput"><option value=""></option><option>4</option><option>5</option><option>6</option></select><div class="ar-tip">اختياري من القائمة.</div></div>
         <div class="field"><label>MLE Type / نوع الـ MLE</label><select id="mleTypeInput"><option value=""></option><option>Molded</option><option>Shield</option><option>Normal MLE</option></select><div class="ar-tip">اختياري: Molded أو Shield أو Normal MLE. إذا ما اخترت يبقى CELF مثل قبل.</div></div>
         <div class="field"><label>Main Cable Size (AWG) / مقاس الكيبل الرئيسي</label><select id="mainSizeInput"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><div class="ar-tip">اختياري من القائمة.</div></div>
+        <div class="field"><label>Main Cable Type / نوع الكيبل الرئيسي</label><input id="mainTypeInput" type="text" placeholder="Optional / اختياري"><div class="ar-tip">اختياري؛ اللي تكتبه يطلع في خانة TYPE، وإذا فاضي تبقى فاضية.</div></div>
         <div class="field"><label>Main Cable Length (Ft) / طول الكيبل الرئيسي</label><input id="mainLengthInput" type="number" inputmode="decimal" placeholder="Example: 120"><div class="ar-tip">اكتب الرقم فقط.</div></div>
         <div class="field"><label>Main Cable Reused / حالة الكيبل الرئيسي</label><select id="mainReusedInput"><option value=""></option><option>Used</option><option>New</option></select><div class="ar-tip">اختياري: Used أو New.</div></div>
       </div>
@@ -482,7 +483,7 @@ window.addEventListener('error',function(ev){
       <div id="outMleFlat" class="out center tpl" style="left:921px;top:617px;width:100px;height:32px"></div>
       <div id="outMleReused" class="out center tpl" style="left:1238px;top:617px;width:119px;height:32px">New</div>
       <div id="outMainSize" class="out center tpl" style="left:230px;top:650px;width:109px;height:32px"></div>
-      <div id="outMainType" class="out center tpl" style="left:340px;top:650px;width:277px;height:32px">CELF</div>
+      <div id="outMainType" class="out center tpl" style="left:340px;top:650px;width:277px;height:32px"></div>
       <div id="outMainFlat" class="out center tpl" style="left:921px;top:650px;width:100px;height:32px">Flat</div>
       <div id="outMainLength" class="out center tpl" style="left:1120px;top:650px;width:117px;height:32px"></div>
       <div id="outMainReused" class="out center tpl" style="left:1238px;top:650px;width:119px;height:32px"></div>
@@ -744,6 +745,7 @@ function updateReport(){
   renderPartsTable();
   $('outMleSize').textContent = $('mleSizeInput').value;
   $('outMleType').textContent = $('mleTypeInput').value || 'CELF';
+  $('outMainType').textContent = toEnglishDigits($('mainTypeInput').value).trim().toUpperCase();   /* فاضي = فاضي */
   $('outMleFlat').textContent = 'Flat';
   $('outMainSize').textContent = $('mainSizeInput').value;
   $('outMainLength').textContent = toEnglishDigits($('mainLengthInput').value).trim();
