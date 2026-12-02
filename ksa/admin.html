@@ -159,8 +159,10 @@ button.gold{background:#ffc46a!important;border-color:#ffc46a!important;color:#1
   var SS='ksa_admin_pass';
   var TOOLS=[
     {k:'ksa-timesheet',en:'TIME SHEET',ar:'تايم شيت'},
-    {k:'ksa-report',en:'REPORT',ar:'تقرير التركيب'}
+    {k:'ksa-report',en:'REPORT',ar:'تقرير التركيب'},
+    {k:'ksa-mle',en:'MLE LENGTH',ar:'حاسبة MLE'}
   ];
+  var MLE_DAYS=7;   /* حسبات الـ MLE تبقى أسبوع من آخر حفظ وتنحذف لحالها */
   var ENGINEERS=[], DBENG=[], DBOPS=[], DBPARTS=[], NOTICE=null, PEDIT=null;   /* KSA: الأسماء تجي من قاعدة البيانات + من الملفات نفسها */
   function nk(v){return String(v||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff ]/g,' ').replace(/\s+/g,' ').trim();}
   function buildEngineers(){
@@ -318,6 +320,7 @@ button.gold{background:#ffc46a!important;border-color:#ffc46a!important;color:#1
     var docs=of(name).filter(function(it){return it.tool===toolKey;});
     clear();
     view.appendChild(crumb('#/e/'+i,[name,t.en]));
+    if(toolKey==='ksa-mle')view.appendChild(el('div','empty-box','حسبات الـ MLE تبقى هنا أسبوع من آخر حفظ وبعدها تنحذف لحالها.'));
     if(!docs.length){view.appendChild(el('div','empty-box','ما فيه ملفات في هذي الخانة بعد.'));return;}
     var lastMonth=null;
     docs.forEach(function(it){
@@ -335,6 +338,7 @@ button.gold{background:#ffc46a!important;border-color:#ffc46a!important;color:#1
       var others=(it.engineers||[]).filter(function(n){return nk(n)!==nk(name);});
       if(others.length)tx.appendChild(el('span','with','مشترك مع: '+others.join(' + ')));
       if(it.created_by)tx.appendChild(el('span','with','رفعه: '+it.created_by));
+      if(it.tool==='ksa-mle'){var gone=el('span','with','ينحذف: ');gone.appendChild(el('span','ltr',when(new Date(new Date(it.created_at).getTime()+MLE_DAYS*864e5).toISOString())));tx.appendChild(gone);}
       b.appendChild(tx);
       b.onclick=function(){openDoc(it,b);};
       view.appendChild(b);

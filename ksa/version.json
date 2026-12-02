@@ -1,11 +1,9 @@
 {
-  "version": "1.3.19",
+  "version": "1.3.20",
   "notes": [
-    "التايم شيت: السجل اليومي في الـ PDF يطلع فيه بس الأيام المكتوبة، بدون سطور فاضية",
-    "مربع التواقيع يطلع على طول تحت آخر سطر، وينزل كل ما زادت الأيام"
+    "حاسبة الـ MLE: كل حسبة كاملة تنحفظ نسخة منها عند الإدارة باسمك لمدة أسبوع، وبعدها تنحذف لحالها"
   ],
   "notes_en": [
-    "Time sheet: the daily log in the PDF shows only the days that are filled in — no empty rows",
-    "The signature block sits right under the last row and moves down as days are added"
+    "MLE calculator: every complete calculation is saved to management under your name for one week, then it is deleted automatically"
   ]
 }

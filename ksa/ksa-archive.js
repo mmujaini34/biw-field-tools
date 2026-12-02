@@ -146,5 +146,18 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) scheduleFlush(1000); });
   setInterval(flushNow, 120000);
 
-  window.KSAArchive = { flush: flushNow, tool: TOOL };
+  /* مستند له رقم ثابت (حاسبة MLE): كل نسخة جديدة تبدّل اللي قبلها، في الجوال وعند الإدارة */
+  function putFixed(blob, meta) {
+    if (!window.KSAQueue || !meta || !meta.id || !meta.tool) return Promise.resolve(false);
+    var pre = meta.id + ':';
+    return toBuffer(blob).then(function (buf) {
+      return KSAQueue.all().then(function (list) {
+        return Promise.all(list.filter(function (it) { return String(it.id).indexOf(pre) === 0; }).map(function (it) { return KSAQueue.del(it.id); }));
+      }).catch(function () {}).then(function () {
+        return KSAQueue.put({ id: pre + Date.now(), data: buf, meta: meta, at: Date.now(), tries: 0 });
+      });
+    }).then(function () { scheduleFlush(1500); return true; }, function () { return false; });
+  }
+
+  window.KSAArchive = { flush: flushNow, tool: TOOL, putFixed: putFixed };
 })();

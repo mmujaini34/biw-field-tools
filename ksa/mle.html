@@ -10,6 +10,7 @@
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
 function T(en,ar){return LANG==="ar"?ar:en}</script>
 <script src="libs/jspdf.umd.min.js"></script>
+<script src="ksa-queue.js"></script><script src="ksa-archive.js"></script>
 <style>
 :root{--ink:#1a1a1a;--muted:#555;--blue:#1d4ed8;--orange:#c2410c;--line:#d6d3cc;--bg:#f6f5f1;--card:#fff}
 *{box-sizing:border-box}
@@ -72,7 +73,7 @@ button{font:inherit;cursor:pointer}
 <body>
 <div class="biw-topbar">
   <a href="index.html">&#8962; HOME</a>
-  <button type="button" aria-label="New — clear everything and start again" title="New" onclick="try{localStorage.removeItem(KEY)}catch(e){}location.reload()">&#10227;</button>
+  <button type="button" aria-label="New — clear everything and start again" title="New" onclick="window.__mleNew=1;try{localStorage.removeItem(KEY)}catch(e){}location.reload()">&#10227;</button>
 </div>
 <header>
 <h1><span data-ar="طول الـ MLE">MLE Length</span><span class="ksa-badge">KSA</span></h1>
@@ -153,10 +154,11 @@ function useGeo(ext){G=ext?GEO_EXT:GEO;CUR_IMG=ext?IMG_EXT:IMG;K=IMG_H/G.h;IMG_W
 const py=p=>IMG_TOP+p*K, px=p=>IMG_LEFT+p*K;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const devName=()=>{try{return localStorage.getItem('ksa_user')||''}catch(e){return ''}};
-function blank(){return{well:'',date:today(),prepared:devName(),M:{val:'',unit:'ft.in'},J:{val:'',unit:'ft'},Xb:'2.88',E:[],P:'bh'}}
+const newSid=()=>{const b=new Uint8Array(16);crypto.getRandomValues(b);const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-8'+h.slice(17,20)+'-'+h.slice(20,32)};
+function blank(){return{well:'',date:today(),prepared:devName(),M:{val:'',unit:'ft.in'},J:{val:'',unit:'ft'},Xb:'2.88',E:[],P:'bh',sid:newSid(),saved:''}}
 const KEY='ksa-mle-v3';
 let S=blank();
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.M){S=Object.assign(blank(),s);if(!S.J)S.J=blank().J;if(!Array.isArray(S.E))S.E=(S.E&&S.E.on&&[6,12,18].includes(Number(S.E.inch)))?[Number(S.E.inch)]:[];if(!S.P)S.P='bh'}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.M){S=Object.assign(blank(),s);if(!S.J)S.J=blank().J;if(!Array.isArray(S.E))S.E=(S.E&&S.E.on&&[6,12,18].includes(Number(S.E.inch)))?[Number(S.E.inch)]:[];if(!S.P)S.P='bh';if(!S.sid)S.sid=newSid()}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 // ---------- maths
@@ -306,7 +308,24 @@ function update(){
  $('rM').textContent=ft(c.M);$('rJ').textContent=ft(c.J);$('lX').firstChild.textContent=c.Ein?'X + E':'X';$('rX').textContent=ft(c.X+c.E);$('rP').textContent=ft(c.P);$('rT').textContent=ft(c.Tot);
  const R=SvgR();drawSheet(R,c);$('svgwrap').innerHTML=R.out();
  save();
+ archSoon(c);
 }
+// ---------- نسخة عند الإدارة (أسبوع وتنحذف): أي حسبة كاملة تنحفظ لحالها، ونفس الحسبة تبدّل نسختها
+let archT=null;
+const archSig=()=>JSON.stringify([S.well,S.date,S.prepared,S.M,S.J,S.Xb,S.E,S.P]);
+function archSoon(c){clearTimeout(archT);archT=null;if(isNaN(c.Tot)||S.saved===archSig())return;archT=setTimeout(()=>archNow(),10000)}
+function archNow(blob){
+ clearTimeout(archT);archT=null;
+ try{const c=calc();if(isNaN(c.Tot)||!window.KSAArchive||!KSAArchive.putFixed)return;
+  const sig=archSig();if(!blob&&S.saved===sig)return;
+  const me=devName().trim(),prep=String(S.prepared||'').trim(),k=v=>v.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'');
+  const engs=[];[prep,me].forEach(n=>{if(n&&!engs.some(x=>k(x)===k(n)))engs.push(n)});if(!engs.length)engs.push('Unknown');
+  KSAArchive.putFixed(blob||pdfBlob(),{id:S.sid,tool:'ksa-mle',engineers:engs,created_by:me||engs[0],well:S.well||'',client:'TOTAL '+c.Tot.toFixed(2)+' ft',doc_date:S.date||'',filename:pdfName()});
+  S.saved=sig;if(!window.__mleNew)save();
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&archT)archNow()});
+window.addEventListener('pagehide',()=>{if(archT)archNow()});
 if(LANG==='ar'){document.querySelectorAll('[data-ar]').forEach(el=>{el.textContent=el.getAttribute('data-ar')});document.querySelectorAll('[data-ar-ph]').forEach(el=>{el.placeholder=el.getAttribute('data-ar-ph')})}
 [['well','well'],['date','date'],['prepared','prepared']].forEach(([id,k])=>{const el=$(id);el.value=S[k]||'';const h=()=>{S[k]=el.value;update()};el.addEventListener('input',h);el.addEventListener('change',h)});
 $('Mval').value=S.M.val;$('Munit').value=S.M.unit;
@@ -333,8 +352,8 @@ window.__buildPdf=()=>buildPdf().output('arraybuffer');
 function pdfName(){return('MLE_'+(S.well||'well')+'_'+(S.date||today())).replace(/[^A-Za-z0-9._-]+/g,'_')+'.pdf'}
 function pdfBlob(){if(!window.jspdf)throw new Error(T('PDF library did not load — reload and try again.','مكتبة الـ PDF ما تحملت — اضغط ⟳ وجرب مرة ثانية.'));return buildPdf().output('blob')}
 function dl(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-$('pdf').addEventListener('click',()=>{try{const n=pdfName();dl(pdfBlob(),n);msg(T('PDF downloaded: ','تم تنزيل الملف: ')+n,'ok')}catch(e){msg(e.message||T('Failed to generate the PDF.','تعذر إنشاء الـ PDF.'),'err')}});
-$('share').addEventListener('click',async()=>{try{const n=pdfName(),blob=pdfBlob(),file=new File([blob],n,{type:'application/pdf'});
+$('pdf').addEventListener('click',()=>{try{const n=pdfName(),blob=pdfBlob();dl(blob,n);archNow(blob);msg(T('PDF downloaded: ','تم تنزيل الملف: ')+n,'ok')}catch(e){msg(e.message||T('Failed to generate the PDF.','تعذر إنشاء الـ PDF.'),'err')}});
+$('share').addEventListener('click',async()=>{try{const n=pdfName(),blob=pdfBlob(),file=new File([blob],n,{type:'application/pdf'});archNow(blob);
  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:n});msg(T('Shared: ','تمت المشاركة: ')+n,'ok')}
  else{dl(blob,n);msg(T('Sharing is not supported here. The PDF was downloaded instead.','المشاركة مب مدعومة هنا، فنزّلنا الملف بدالها.'),'ok')}}
  catch(e){if(e&&e.name==='AbortError'){msg('');return}msg(e.message||T('Failed to share the PDF.','تعذرت مشاركة الـ PDF.'),'err')}});
