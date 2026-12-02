@@ -405,7 +405,7 @@ window.addEventListener('error',function(ev){
 
     <div class="section wizard-step" data-step="3"><h2>4) Electrical Test <span class="ar">/ الفحص الكهربائي</span></h2>
       <div id="electricalEditor"></div>
-      <div class="small-help">اكتب الوقت مثل 3:30pm أو ٣:٣٠pm؛ سيظهر في PDF بصيغة 03:30 PM، وMegger Voltage يصبح 2000 تلقائيًا. خانة Ph-G تُستخدم مع السطر الذي فيه وقت، وإذا كتبت رقمًا ستظهر في PDF بصيغة GΩ مثل 3.2GΩ.</div>
+      <div class="small-help">اختر المدة: 5 أو 10 دقايق، أو «أخرى» واكتب الرقم؛ تطلع في PDF مثل 10 mins، وMegger Voltage يصبح 2000 تلقائيًا. خانة Ph-G تُستخدم مع السطر الذي فيه مدة، وإذا كتبت رقمًا ستظهر في PDF بصيغة GΩ مثل 3.2GΩ.</div>
     </div>
 
     <div class="section wizard-step" data-step="4"><h2>5) Wellhead / Packer / ESP <span class="ar">/ رأس البئر والباكر و ESP</span></h2>
@@ -414,7 +414,7 @@ window.addEventListener('error',function(ev){
         <div class="field"><label>Tubing Size / مقاس التيوبنج</label><select id="tubingInput"><option value=""></option><option value="3frac">3 1/2&quot;</option><option value="4frac">4 1/2&quot;</option><option value="5frac">5 1/2&quot;</option></select><div class="ar-tip">اختياري؛ الكسر يظهر صغيرًا في PDF.</div></div>
         <div class="field"><label>Packer Manufacturer / شركة الباكر</label><select id="packerManInput"><option value=""></option><option>SLB</option><option>Baker Hughes</option><option>Halliburton</option></select><div class="ar-tip">اختياري؛ إذا ما فيه Packer اتركها فاضية.</div></div>
         <div class="field"><label>Packer Depth / عمق الباكر</label><input id="packerDepthInput" type="number" inputmode="decimal" placeholder="Optional / اختياري"><div class="ar-tip">اختياري؛ إذا تركته فاضي تبقى الخانة فاضية.</div></div>
-        <div class="field"><label>Well Depth / عمق البئر</label><input id="wellDepthInput" type="number" inputmode="decimal" placeholder="Required / إجباري"><div class="ar-tip">إجباري. اكتب الرقم فقط، وسيضاف m تلقائيًا في PDF.</div></div>
+        <div class="field"><label>Well Depth (ft) / عمق البئر</label><input id="wellDepthInput" type="number" inputmode="decimal" placeholder="Optional / اختياري"><div class="ar-tip">اختياري. اكتب الرقم بالفيت فقط، وسيضاف ft تلقائيًا في PDF.</div></div>
         <div class="field"><label>ESP Manufacturer / شركة ESP</label><select id="espManufacturerInput"><option value="">Select / اختر</option><option>SLB</option><option>Baker Hughes</option><option>Levare</option><option>Al Khorayef</option><option>Halliburton</option></select><div class="ar-tip">إجباري؛ يظهر أيضًا في سطر Transportation بعد Customer:</div></div>
       </div>
     </div>
@@ -519,7 +519,7 @@ const ELECTRICAL_ROWS = [
 ];
 const ELECTRICAL_Y = [729,762,796,830,863,897,930,964]; const ELECTRICAL_H = [32,33,32,32,33,32,33,32]; /* v3.16.1: خلايا القالب بالضبط */
 let partRows = [];
-let elecRows = ELECTRICAL_ROWS.map(name => ({name, time:'', phph:'', phg:''}));
+let elecRows = ELECTRICAL_ROWS.map(name => ({name, mmode:'', mins:'', phph:'', phg:''}));
 function $(id){return document.getElementById(id)}
 function esc(v){return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function toEnglishDigits(v){return String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}
@@ -544,7 +544,11 @@ function phgFormat(v){
   // GΩ (giga-ohm). Handles both Greek Omega (Ω) and Ohm Sign (Ω), plus MOHM/GOHM text.
   v=toEnglishDigits(v).replace(/\+/g,'').replace(/[MG]Ω|[MG]Ω|[MG]OHM/ig,'').trim(); return v ? v + 'GΩ' : '';   /* بدون + — الرقم مثل 3.2 بالجيجا أوم */
 }
-function numberWithM(v){v=toEnglishDigits(v).trim(); return v ? v + 'm' : '';}
+function numberWithFt(v){v=toEnglishDigits(v).trim(); return v ? v + ' ft' : '';}   /* KSA: العمق بالفيت */
+/* مدة الفحص (Time (Minutes)): 5 أو 10 أو أخرى (رقم يكتبه) */
+function elecMins(r){ if(!r) return ''; const m=r.mmode==='other' ? toEnglishDigits(r.mins).replace(/[^0-9.]/g,'') : (r.mmode||''); return (m && Number(m)>0) ? m : ''; }
+function minsText(m){ return m ? m + (Number(m)===1 ? ' min' : ' mins') : ''; }
+function setElecMode(i,v){ const r=elecRows[i]; if(!r) return; r.mmode=v; const box=document.getElementById('elecOther_'+i); if(box){ box.style.display = v==='other' ? '' : 'none'; if(v==='other'){ const inp=box.querySelector('input'); if(inp) setTimeout(function(){ try{inp.focus();}catch(e){} },0); } } updateReport(); }
 function fractionHtml(type){
   if(type==='9frac') return '9 <span class="frac-small"><sup>5</sup>&frasl;<sub>8</sub></span>"';
   if(type==='3frac') return '3<span class="frac-small"><sup>1</sup>&frasl;<sub>2</sub></span>"';
@@ -625,7 +629,7 @@ function renderPartsEditor(){
 }
 function renderElectricalEditor(){
   $('electricalEditor').innerHTML = elecRows.map((r,i)=>`<div class="elec-row"><div class="elec-title">${esc(r.name)}</div><div class="elec-grid">
-    <div class="field"><label>Time / الوقت</label><input value="${esc(r.time)}" placeholder="Example: 3:40pm" oninput="elecRows[${i}].time=this.value;updateReport()"></div>
+    <div class="field"><label>Time (Minutes) / المدة</label><select onchange="setElecMode(${i},this.value)"><option value=""></option><option value="5" ${r.mmode==='5'?'selected':''}>5 mins</option><option value="10" ${r.mmode==='10'?'selected':''}>10 mins</option><option value="other" ${r.mmode==='other'?'selected':''}>Other</option></select><div id="elecOther_${i}" style="margin-top:7px;${r.mmode==='other'?'':'display:none'}"><input type="number" inputmode="numeric" min="1" value="${esc(r.mins||'')}" placeholder="Minutes / كم دقيقة" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].mins=this.value;updateReport()"></div></div>
     <div class="field"><label>Ph-Ph (Ohms) / قراءة فاز-فاز</label><input value="${esc(r.phph)}" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].phph=this.value;updateReport()"></div>
     <div class="field"><label>Ph-G (Ohms) / قراءة فاز-أرضي</label><input value="${esc(r.phg)}" placeholder="Example: 3.2" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].phg=this.value;updateReport()"><div class="small-help">PDF adds GΩ / يضيف GΩ تلقائيًا</div></div>
   </div></div>`).join('');
@@ -634,8 +638,8 @@ function renderElectricalOutputs(){
   const root=$('electricalOutputs');
   root.innerHTML='';
   elecRows.forEach((r,i)=>{
-    const t=normalizeTime(r.time); const y=ELECTRICAL_Y[i];
-    const vals=[ t?'2000':'', t, t?toEnglishDigits(r.phph).trim():'', t?phgFormat(r.phg):'' ]; /* v3.16: مرحلة بدون وقت مكتوب = ما تطلع في التقرير */
+    const t=minsText(elecMins(r)); const y=ELECTRICAL_Y[i];
+    const vals=[ t?'2000':'', t, t?toEnglishDigits(r.phph).trim():'', t?phgFormat(r.phg):'' ]; /* مرحلة بدون مدة = ما تطلع في التقرير */
     const coords=[{x:383,w:216},{x:601,w:216},{x:820,w:299},{x:1121,w:236}];
     vals.forEach((val,j)=>{const d=document.createElement('div'); d.className='out center tpl'; d.style.left=coords[j].x+'px'; d.style.top=y+'px'; d.style.width=coords[j].w+'px'; d.style.height=ELECTRICAL_H[i]+'px'; d.textContent=val; root.appendChild(d);});
   });
@@ -663,7 +667,6 @@ function validate(){
   if(!$('clientInput').value || !$('companyInput').value) errors.push('Customer: اختر Client و Company.');
   if(!$('reportDateInput').value) errors.push('Date مطلوب.');
   if(!$('espManufacturerInput').value) errors.push('ESP Manufacturer مطلوب.');
-  if(!$('wellDepthInput').value) errors.push('Well Depth مطلوب.');
   partRows.forEach((r,i)=>{
     const item=CATALOG[Number(r.catalogIndex)];
     if(item){
@@ -699,7 +702,7 @@ function updateReport(){
   $('outTubing').innerHTML = fractionHtml($('tubingInput').value);
   $('outPackerMan').textContent = $('packerManInput').value;
   $('outPackerDepth').textContent = toEnglishDigits($('packerDepthInput').value).trim();
-  $('outWellDepth').textContent = numberWithM($('wellDepthInput').value);
+  $('outWellDepth').textContent = numberWithFt($('wellDepthInput').value);
   $('outEspManufacturer').textContent = $('espManufacturerInput').value;
   $('outTransportation').textContent = 'Transportation: BIW Engineer        Customer: ' + ($('espManufacturerInput').value || '');
   $('outRemarks').textContent = $('remarksInput').value;
@@ -835,7 +838,7 @@ function getReportCompletionPercent(){
 
   // Electrical test / الفحص الكهربائي
   elecRows.forEach(r => {
-    const hasTime = has(normalizeTime(r.time));
+    const hasTime = has(elecMins(r));
     add(hasTime);
     if(hasTime) add(has(r.phph));
   });
@@ -867,7 +870,7 @@ function resetReportForm(){
     el.value = '';
   });
   partRows = [blankPartRow()];
-  elecRows = ELECTRICAL_ROWS.map(name => ({name, time:'', phph:'', phg:''}));
+  elecRows = ELECTRICAL_ROWS.map(name => ({name, mmode:'', mins:'', phph:'', phg:''}));
   renderPartsEditor();
   renderElectricalEditor();
   goWizardStep(0);

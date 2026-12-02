@@ -1,9 +1,11 @@
 {
-  "version": "1.3.20",
+  "version": "1.3.21",
   "notes": [
-    "حاسبة الـ MLE: كل حسبة كاملة تنحفظ نسخة منها عند الإدارة باسمك لمدة أسبوع، وبعدها تنحذف لحالها"
+    "التقرير: مدة الفحص الكهربائي تختارها من القائمة (5 أو 10 دقايق أو أخرى وتكتب الرقم)، وتطلع في خانة Time (Minutes) مثل 10 mins",
+    "عمق البئر صار اختياري، ويطلع بالفيت (ft) بدل المتر"
   ],
   "notes_en": [
-    "MLE calculator: every complete calculation is saved to management under your name for one week, then it is deleted automatically"
+    "Report: choose the electrical test time from a list (5 or 10 minutes, or Other and type the number); it shows in the Time (Minutes) column like 10 mins",
+    "Well depth is now optional and is shown in feet (ft) instead of metres"
   ]
 }
