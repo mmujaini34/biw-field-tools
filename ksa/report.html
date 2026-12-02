@@ -32,7 +32,7 @@ input:focus,select:focus,textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3p
 .item-row,.elec-row{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
 .item-title,.elec-title{font-weight:900;margin-bottom:8px;color:#0f172a;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .item-grid{display:grid;grid-template-columns:1.8fr .55fr .95fr .95fr .95fr .95fr .75fr;gap:9px;align-items:start}
-.elec-grid{display:grid;grid-template-columns:1fr .9fr .9fr;gap:9px}
+.elec-grid{display:grid;grid-template-columns:1fr 1fr .9fr .9fr;gap:9px}
 .part-preview,.small-help{font-size:12px;font-weight:800;color:#475569;margin-top:5px;line-height:1.3}
 .preview-wrap{overflow:auto;border-radius:14px;border:1px solid #cbd5e1;background:#cbd5e1;padding:10px}
 .ar-tip{margin-top:5px;font-size:11.5px;font-weight:800;color:#64748b;line-height:1.35}
@@ -397,6 +397,7 @@ window.addEventListener('error',function(ev){
     <div class="section wizard-step" data-step="2"><h2>3) Cable <span class="ar">/ الكيبل</span></h2>
       <div class="grid">
         <div class="field"><label>MLE Size (AWG) / مقاس MLE</label><select id="mleSizeInput"><option value=""></option><option>4</option><option>5</option><option>6</option></select><div class="ar-tip">اختياري من القائمة.</div></div>
+        <div class="field"><label>MLE Type / نوع الـ MLE</label><select id="mleTypeInput"><option value=""></option><option>Molded</option><option>Shield</option><option>Normal MLE</option></select><div class="ar-tip">اختياري: Molded أو Shield أو Normal MLE. إذا ما اخترت يبقى CELF مثل قبل.</div></div>
         <div class="field"><label>Main Cable Size (AWG) / مقاس الكيبل الرئيسي</label><select id="mainSizeInput"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><div class="ar-tip">اختياري من القائمة.</div></div>
         <div class="field"><label>Main Cable Length (Ft) / طول الكيبل الرئيسي</label><input id="mainLengthInput" type="number" inputmode="decimal" placeholder="Example: 120"><div class="ar-tip">اكتب الرقم فقط.</div></div>
         <div class="field"><label>Main Cable Reused / حالة الكيبل الرئيسي</label><select id="mainReusedInput"><option value=""></option><option>Used</option><option>New</option></select><div class="ar-tip">اختياري: Used أو New.</div></div>
@@ -405,7 +406,7 @@ window.addEventListener('error',function(ev){
 
     <div class="section wizard-step" data-step="3"><h2>4) Electrical Test <span class="ar">/ الفحص الكهربائي</span></h2>
       <div id="electricalEditor"></div>
-      <div class="small-help">اختر المدة: 5 أو 10 دقايق، أو «أخرى» واكتب الرقم؛ تطلع في PDF مثل 10 mins، وMegger Voltage يصبح 2000 تلقائيًا. خانة Ph-G تُستخدم مع السطر الذي فيه مدة، وإذا كتبت رقمًا ستظهر في PDF بصيغة GΩ مثل 3.2GΩ.</div>
+      <div class="small-help">اكتب Megger Voltage رقم فقط ويظهر في PDF مثل 5000 V (إذا تركته فاضي يظهر 2000 V). اختر المدة: 5 أو 10 دقايق، أو «أخرى» واكتب الرقم؛ تطلع في PDF مثل 10 mins. السطر اللي ما له مدة ما يطلع في التقرير. خانة Ph-G إذا كتبت رقمًا ستظهر في PDF بصيغة GΩ مثل 3.2GΩ.</div>
     </div>
 
     <div class="section wizard-step" data-step="4"><h2>5) Wellhead / Packer / ESP <span class="ar">/ رأس البئر والباكر و ESP</span></h2>
@@ -519,7 +520,7 @@ const ELECTRICAL_ROWS = [
 ];
 const ELECTRICAL_Y = [729,762,796,830,863,897,930,964]; const ELECTRICAL_H = [32,33,32,32,33,32,33,32]; /* v3.16.1: خلايا القالب بالضبط */
 let partRows = [];
-let elecRows = ELECTRICAL_ROWS.map(name => ({name, mmode:'', mins:'', phph:'', phg:''}));
+let elecRows = ELECTRICAL_ROWS.map(name => ({name, megger:'', mmode:'', mins:'', phph:'', phg:''}));
 function $(id){return document.getElementById(id)}
 function esc(v){return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function toEnglishDigits(v){return String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}
@@ -547,6 +548,8 @@ function phgFormat(v){
 function numberWithFt(v){v=toEnglishDigits(v).trim(); return v ? v + ' ft' : '';}   /* KSA: العمق بالفيت */
 /* مدة الفحص (Time (Minutes)): 5 أو 10 أو أخرى (رقم يكتبه) */
 function elecMins(r){ if(!r) return ''; const m=r.mmode==='other' ? toEnglishDigits(r.mins).replace(/[^0-9.]/g,'') : (r.mmode||''); return (m && Number(m)>0) ? m : ''; }
+/* Megger Voltage: يكتب الرقم بس وتنضاف V (فاضي = 2000 V مثل قبل) */
+function meggerText(v){ const n=toEnglishDigits(v).replace(/[^0-9.]/g,''); return (n || '2000') + ' V'; }
 function minsText(m){ return m ? m + (Number(m)===1 ? ' min' : ' mins') : ''; }
 function setElecMode(i,v){ const r=elecRows[i]; if(!r) return; r.mmode=v; const box=document.getElementById('elecOther_'+i); if(box){ box.style.display = v==='other' ? '' : 'none'; if(v==='other'){ const inp=box.querySelector('input'); if(inp) setTimeout(function(){ try{inp.focus();}catch(e){} },0); } } updateReport(); }
 function fractionHtml(type){
@@ -629,7 +632,8 @@ function renderPartsEditor(){
 }
 function renderElectricalEditor(){
   $('electricalEditor').innerHTML = elecRows.map((r,i)=>`<div class="elec-row"><div class="elec-title">${esc(r.name)}</div><div class="elec-grid">
-    <div class="field"><label>Time (Minutes) / المدة</label><select onchange="setElecMode(${i},this.value)"><option value=""></option><option value="5" ${r.mmode==='5'?'selected':''}>5 mins</option><option value="10" ${r.mmode==='10'?'selected':''}>10 mins</option><option value="other" ${r.mmode==='other'?'selected':''}>Other</option></select><div id="elecOther_${i}" style="margin-top:7px;${r.mmode==='other'?'':'display:none'}"><input type="number" inputmode="numeric" min="1" value="${esc(r.mins||'')}" placeholder="Minutes / كم دقيقة" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].mins=this.value;updateReport()"></div></div>
+    <div class="field"><label>Megger Voltage (V) / فولتية الميجر</label><input type="text" inputmode="numeric" value="${esc(r.megger||'')}" placeholder="2000" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].megger=this.value;updateReport()"><div class="small-help">PDF adds V / يضيف V تلقائيًا</div></div>
+    <div class="field"><label>Time (Minutes) / المدة</label><select onchange="setElecMode(${i},this.value)"><option value=""></option><option value="5" ${r.mmode==='5'?'selected':''}>5 mins</option><option value="10" ${r.mmode==='10'?'selected':''}>10 mins</option><option value="other" ${r.mmode==='other'?'selected':''}>Other</option></select><div id="elecOther_${i}" style="margin-top:7px;${r.mmode==='other'?'':'display:none'}"><input type="text" inputmode="numeric" value="${esc(r.mins||'')}" placeholder="Minutes / كم دقيقة" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].mins=this.value;updateReport()"></div></div>
     <div class="field"><label>Ph-Ph (Ohms) / قراءة فاز-فاز</label><input value="${esc(r.phph)}" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].phph=this.value;updateReport()"></div>
     <div class="field"><label>Ph-G (Ohms) / قراءة فاز-أرضي</label><input value="${esc(r.phg)}" placeholder="Example: 3.2" oninput="this.value=toEnglishDigits(this.value);elecRows[${i}].phg=this.value;updateReport()"><div class="small-help">PDF adds GΩ / يضيف GΩ تلقائيًا</div></div>
   </div></div>`).join('');
@@ -639,7 +643,7 @@ function renderElectricalOutputs(){
   root.innerHTML='';
   elecRows.forEach((r,i)=>{
     const t=minsText(elecMins(r)); const y=ELECTRICAL_Y[i];
-    const vals=[ t?'2000':'', t, t?toEnglishDigits(r.phph).trim():'', t?phgFormat(r.phg):'' ]; /* مرحلة بدون مدة = ما تطلع في التقرير */
+    const vals=[ t?meggerText(r.megger):'', t, t?toEnglishDigits(r.phph).trim():'', t?phgFormat(r.phg):'' ]; /* مرحلة بدون مدة = ما تطلع في التقرير */
     const coords=[{x:383,w:216},{x:601,w:216},{x:820,w:299},{x:1121,w:236}];
     vals.forEach((val,j)=>{const d=document.createElement('div'); d.className='out center tpl'; d.style.left=coords[j].x+'px'; d.style.top=y+'px'; d.style.width=coords[j].w+'px'; d.style.height=ELECTRICAL_H[i]+'px'; d.textContent=val; root.appendChild(d);});
   });
@@ -693,6 +697,7 @@ function updateReport(){
   $('outJobEnd').textContent = formatDate($('jobEndInput').value);
   renderPartsTable();
   $('outMleSize').textContent = $('mleSizeInput').value;
+  $('outMleType').textContent = $('mleTypeInput').value || 'CELF';
   $('outMleFlat').textContent = 'Flat';
   $('outMainSize').textContent = $('mainSizeInput').value;
   $('outMainLength').textContent = toEnglishDigits($('mainLengthInput').value).trim();
@@ -870,7 +875,7 @@ function resetReportForm(){
     el.value = '';
   });
   partRows = [blankPartRow()];
-  elecRows = ELECTRICAL_ROWS.map(name => ({name, mmode:'', mins:'', phph:'', phg:''}));
+  elecRows = ELECTRICAL_ROWS.map(name => ({name, megger:'', mmode:'', mins:'', phph:'', phg:''}));
   renderPartsEditor();
   renderElectricalEditor();
   goWizardStep(0);
