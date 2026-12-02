@@ -1156,14 +1156,19 @@ input[type=date]{min-width:0;max-width:100%}
       TXT(pg, r.status, 475.20, y0 + 1.84, { r: true, size: 12, w: 90.03, c: true });
     }
   }
-  function drawSign(pg) {
-    H(pg, 42.27, 568.48, 659.70, 1.5); H(pg, 42.27, 568.48, 684.48, 1.5); H(pg, 42.27, 568.48, 709.23, 1.0); H(pg, 42.27, 568.48, 733.98, 1.0); H(pg, 42.27, 568.48, 758.50, 1.5);
-    V(pg, 42.27, 659.70, 760.00, 1.5); V(pg, 82.78, 659.70, 760.00, 1.5); V(pg, 566.98, 659.70, 760.00, 1.5);
-    V(pg, 241.10, 659.70, 685.98, 1.5); V(pg, 408.68, 659.70, 685.98, 1.5); V(pg, 241.35, 685.98, 760.00, 1.0); V(pg, 408.93, 685.98, 760.00, 1.0);
-    TXT(pg, 'BIW Field Service Engineer', 84.28, 667.64, { w: 156.82, c: true });
-    TXT(pg, 'Company Representative', 242.60, 667.64, { w: 166.08, c: true });
-    TXT(pg, 'ESP Supervisor', 410.18, 667.64, { w: 156.80, c: true });
-    TXT(pg, 'Name', 43.77, 692.38, { w: 39.01, c: true }); TXT(pg, 'ID #', 43.77, 717.13, { w: 39.01, c: true }); TXT(pg, 'Sign', 43.77, 741.91, { w: 39.01, c: true });
+  /* مربع التواقيع يلحق آخر سطر في السجل: dy = كم ينرفع/ينزل عن مكانه الأصلي (0 = مكانه مع 12 سطر) */
+  var SIGN_TOP = 659.70, SIGN_GAP = 14.25;
+  function signDy(lastLine) { return +(lastLine + SIGN_GAP - SIGN_TOP).toFixed(2); }
+  function drawSign(pg, dy) {
+    dy = dy || 0;
+    function Y(v) { return +(v + dy).toFixed(2); }
+    H(pg, 42.27, 568.48, Y(659.70), 1.5); H(pg, 42.27, 568.48, Y(684.48), 1.5); H(pg, 42.27, 568.48, Y(709.23), 1.0); H(pg, 42.27, 568.48, Y(733.98), 1.0); H(pg, 42.27, 568.48, Y(758.50), 1.5);
+    V(pg, 42.27, Y(659.70), Y(760.00), 1.5); V(pg, 82.78, Y(659.70), Y(760.00), 1.5); V(pg, 566.98, Y(659.70), Y(760.00), 1.5);
+    V(pg, 241.10, Y(659.70), Y(685.98), 1.5); V(pg, 408.68, Y(659.70), Y(685.98), 1.5); V(pg, 241.35, Y(685.98), Y(760.00), 1.0); V(pg, 408.93, Y(685.98), Y(760.00), 1.0);
+    TXT(pg, 'BIW Field Service Engineer', 84.28, Y(667.64), { w: 156.82, c: true });
+    TXT(pg, 'Company Representative', 242.60, Y(667.64), { w: 166.08, c: true });
+    TXT(pg, 'ESP Supervisor', 410.18, Y(667.64), { w: 156.80, c: true });
+    TXT(pg, 'Name', 43.77, Y(692.38), { w: 39.01, c: true }); TXT(pg, 'ID #', 43.77, Y(717.13), { w: 39.01, c: true }); TXT(pg, 'Sign', 43.77, Y(741.91), { w: 39.01, c: true });
 
     var engs = S.engineers.filter(Boolean);
     var cols = [
@@ -1172,11 +1177,11 @@ input[type=date]{min-width:0;max-width:100%}
       { x: 409.93, w: 157.05, names: S.esp.name ? [S.esp.name] : [], ids: S.esp.id_no ? [S.esp.id_no] : [], sigs: S.esp.sig ? [S.esp.sig] : [] }
     ];
     cols.forEach(function (c) {
-      if (c.names.length) B(pg, '', c.x, 686.0, c.w, 23.2, { text: c.names.join('\n'), size: 10, min: 6, pad: 2 }).style.whiteSpace = 'pre-line';
-      if (c.ids.length) B(pg, '', c.x, 710.5, c.w, 23.4, { text: c.ids.join(' / '), size: 10, min: 6, pad: 2 });
+      if (c.names.length) B(pg, '', c.x, Y(686.0), c.w, 23.2, { text: c.names.join('\n'), size: 10, min: 6, pad: 2 }).style.whiteSpace = 'pre-line';
+      if (c.ids.length) B(pg, '', c.x, Y(710.5), c.w, 23.4, { text: c.ids.join(' / '), size: 10, min: 6, pad: 2 });
       if (c.sigs.length) {
         var box = document.createElement('div'); box.className = 'ksa-sig';
-        box.style.cssText = 'left:' + (c.x + 2) + 'pt;top:735.8pt;width:' + (c.w - 4) + 'pt;height:22.4pt';
+        box.style.cssText = 'left:' + (c.x + 2) + 'pt;top:' + Y(735.8) + 'pt;width:' + (c.w - 4) + 'pt;height:22.4pt';
         var each = (c.w - 4 - 4 * (c.sigs.length - 1)) / c.sigs.length;
         c.sigs.forEach(function (src) { var im = document.createElement('img'); im.alt = ''; im.src = src; im.style.maxWidth = each + 'pt'; box.appendChild(im); });
         pg.appendChild(box);
@@ -1227,8 +1232,9 @@ input[type=date]{min-width:0;max-width:100%}
     rb.__box.remark = true;
     /* Daily log */
     drawLogHeader(pg, 445.15, 458.15);
-    drawLogRows(pg, rows, LOG1);
-    drawSign(pg);
+    var b1 = LOG1.slice(0, Math.max(rows.length, 1) + 1);   /* بس السطور المكتوبة، بدون سطور فاضية */
+    drawLogRows(pg, rows, b1);
+    drawSign(pg, signDy(b1[b1.length - 1]));
   }
   function drawContPage(pg, rows, pageNo, pageCount) {
     drawHeader(pg);
@@ -1237,7 +1243,7 @@ input[type=date]{min-width:0;max-width:100%}
     drawLogHeader(pg, 125.0, 137.5);
     var b = [137.5]; for (var i = 1; i <= rows.length; i++) b.push(+(CONT_TOP + i * CONT_PITCH - 0.5).toFixed(2));
     drawLogRows(pg, rows, b);
-    drawSign(pg);
+    drawSign(pg, signDy(b[b.length - 1]));
   }
   function pageNumber(pg, i, n) { if (n > 1) TXT(pg, 'Page ' + i + ' of ' + n, 444, 772, { r: true, size: 8, w: 124, c: false }).style.textAlign = 'right'; }
 
