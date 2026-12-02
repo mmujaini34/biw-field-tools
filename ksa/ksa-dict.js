@@ -253,6 +253,7 @@
     'After Hanger Inst': ['After Hanger Inst', 'بعد تركيب الهانجر'],
     'On landing leads': ['On landing leads', 'على الـ Landing Leads'],
     'After landing the hangar': ['After landing the hanger', 'بعد إنزال الهانجر'],
+    'After setting the Packer': ['After setting the Packer', 'بعد تثبيت الباكر'],
     'Before Bonnet Ins': ['Before Bonnet Ins', 'قبل تركيب البونت'],
     'After Bonnet Ins': ['After Bonnet Ins', 'بعد تركيب البونت'],
     'Time / الوقت': ['Time', 'الوقت'],
