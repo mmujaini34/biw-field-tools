@@ -1074,7 +1074,7 @@ input[type=date]{min-width:0;max-width:100%}
   function wellKey(v) { return window.BIWTsShare ? BIWTsShare.wellKey(v) : String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function shareState() {
     return { well: normCode(S.well), selectedClient: 'Saudi Aramco', selectedCompany: S.selectedCompany, hoist: S.hoist, dateFrom: S.dateFrom, dateTo: S.dateTo,
-      field: S.field, location: S.location, wellType: S.wellType, engineers: S.engineers.filter(Boolean),
+      field: S.field, island: S.island, location: S.location, wellType: S.wellType, engineers: S.engineers.filter(Boolean),
       items: S.items.map(function (r) { return { qty: r.qty, desc: r.desc, part: r.part, manual: r.manual, serial: r.serial, serialRequired: r.serialRequired, manualMode: r.manualMode }; }) };
   }
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
