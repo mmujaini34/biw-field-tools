@@ -30,6 +30,9 @@ input:focus,select:focus,textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3p
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .status{font-size:13px;font-weight:800;color:#334155;margin-top:10px;white-space:pre-line}
 .item-row,.elec-row{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.unit-title{margin:12px 0 6px;padding:6px 10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:900;font-size:13px}
+.unit-grid{padding:0 2px}
+body.ir-dark .unit-title{background:#1f2937;border-color:rgba(245,158,11,.45);color:#fbbf24}
 .item-title,.elec-title{font-weight:900;margin-bottom:8px;color:#0f172a;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .item-grid{display:grid;grid-template-columns:1.8fr .55fr .95fr .95fr .95fr .95fr .75fr;gap:9px;align-items:start}
 .elec-grid{display:grid;grid-template-columns:1fr 1fr .9fr .9fr;gap:9px}
@@ -568,16 +571,45 @@ function fractionHtml(type){
 function buildEngineerOptions(){ const sel=$('fieldEngineerInput'); if(!sel || sel.tagName!=='SELECT') return; ENGINEERS.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);}); }
 function blankPartRow(){return {catalogIndex:'', search:'', qty:'', serial:'', mfg:'', install:'', pull:'', reused:''};}
 function addPartRow(){partRows.push(blankPartRow()); renderPartsEditor(); updateReport();}
+/* KSA: العدد 2 أو أكثر = كل وحدة لها سيريال وتواريخ وحالة، وتطلع في سطر لحالها في الـ PDF.
+   الوحدة 1 = خانات السطر نفسه (serial/mfg/install/pull/reused)، والباقي في r.units */
+const MAX_UNITS = 20;
+function qtyOf(r){ const n=parseInt(toEnglishDigits((r&&r.qty)||'').replace(/[^0-9]/g,''),10); return Math.max(1, Math.min(MAX_UNITS, isNaN(n)?1:n)); }
+function blankUnit(){ return {serial:'', mfg:'', install:'', pull:'', reused:''}; }
+function syncUnits(r){
+  if(!r) return;
+  const n=qtyOf(r), item=CATALOG[Number(r.catalogIndex)], noSerial=!!(item && item.serialRequired===false);
+  if(!Array.isArray(r.units)) r.units=[];
+  while(r.units.length < n-1){ const u=blankUnit(); u.install=r.install||''; u.reused=r.reused||''; r.units.push(u); }
+  if(r.units.length > n-1) r.units.length = Math.max(0, n-1);
+  if(n>1 && !noSerial){   /* سيريالات مكتوبة مع بعض (123456/654321) تتوزع على الوحدات */
+    const t=String(r.serial||'').split(/\s*[\/\\,;]\s*/).map(x=>x.trim()).filter(Boolean);
+    if(t.length>1){ r.serial=t[0]; for(let k=1;k<t.length && k<n;k++){ if(!String(r.units[k-1].serial||'').trim()) r.units[k-1].serial=t[k]; } }
+  }
+  if(noSerial){ r.serial='N/A'; r.units.forEach(u=>u.serial='N/A'); }
+}
+function unitsOf(r){ syncUnits(r); return [{serial:r.serial, mfg:r.mfg, install:r.install, pull:r.pull, reused:r.reused}].concat(r.units||[]); }
+function updateUnit(i,u,key,val){
+  const r=partRows[i]; if(!r) return;
+  if(key==='serial') val=toEnglishDigits(val);
+  if(u===0){
+    if(key==='install'){ const old=r.install||''; (r.units||[]).forEach(x=>{ if(!x.install || x.install===old) x.install=val; }); }   /* تاريخ التركيب ينسخ للباقي */
+    r[key]=val;
+    if(key==='install' && (r.units||[]).length){ renderPartsEditor(); }
+  } else { syncUnits(r); if(r.units[u-1]) r.units[u-1][key]=val; }
+  updateReport();
+}
 function removePartRow(i){partRows.splice(i,1); renderPartsEditor(); updateReport();}
 function updatePart(i,key,val){
   if(!partRows[i]) return;
-  if(key==='qty'){ val=toEnglishDigits(val).replace(/[^0-9]/g,''); }
+  if(key==='qty'){ val=toEnglishDigits(val).replace(/[^0-9]/g,''); const before=qtyOf(partRows[i]); partRows[i].qty=val; syncUnits(partRows[i]); if(qtyOf(partRows[i])!==before){ renderPartsEditor(); setTimeout(function(){ const q=document.getElementById('partQty_'+i); if(q){ try{ q.focus(); const L=q.value.length; q.setSelectionRange&&q.setSelectionRange(L,L); }catch(e){} } },0); } updateReport(); return; }
   if(key==='serial'){ val=toEnglishDigits(val); }
   partRows[i][key]=val;
   if(key==='catalogIndex'){
     const it=CATALOG[Number(val)];
     if(it && it.serialRequired===false) partRows[i].serial='N/A';
     if(it && it.serialRequired!==false && partRows[i].serial==='N/A') partRows[i].serial='';
+    if(it && it.serialRequired!==false) (partRows[i].units||[]).forEach(u=>{ if(u.serial==='N/A') u.serial=''; });
     renderPartsEditor();
   }
   updateReport();
@@ -622,17 +654,20 @@ function renderPartsEditor(){
     const item = CATALOG[Number(r.catalogIndex)];
     const serialRequired = item ? item.serialRequired !== false : true;
     const searchValue = item ? (item.desc + ' — ' + item.part) : (r.search || '');
+    const units = unitsOf(r), n = units.length;
     return `<div class="item-row">
       <div class="item-title"><span>Item ${i+1} / القطعة ${i+1}</span><button class="btn btn-danger" type="button" onclick="removePartRow(${i})">Remove</button></div>
       <div class="item-grid">
         <div class="field"><label>Description / Part Number — الوصف أو رقم القطعة</label><input id="partSearch_${i}" value="${esc(searchValue)}" placeholder="اكتب حروف أو أرقام للبحث — مثال: P300" oninput="searchPart(${i},this.value)" onfocus="this.select();showPartResults(${i})"><div id="partResults_${i}" class="pn-results"></div><div class="part-preview">${item?'Part Number: '+esc(item.part):'Part Number will appear here / سيظهر رقم القطعة هنا'}</div><div class="ar-tip">اكتب أي جزء من الوصف أو رقم القطعة ثم اختر من القائمة.</div></div>
-        <div class="field"><label>Qty / العدد</label><input type="number" min="1" value="${esc(r.qty)}" placeholder="1" oninput="this.value=toEnglishDigits(this.value).replace(/[^0-9]/g,'');updatePart(${i},'qty',this.value)"><div class="ar-tip">اختياري؛ إذا تركته فاضي = 1.</div></div>
-        <div class="field"><label>Serial Number / السيريال</label><input ${!serialRequired?'readonly':''} value="${esc(r.serial)}" placeholder="${serialRequired?'S/N مثال: 63547 / 836345':'N/A'}" oninput="this.value=toEnglishDigits(this.value);updatePart(${i},'serial',this.value)"><div class="ar-tip">إذا القطعة N/A يتم تعبئتها تلقائيًا.</div></div>
-        <div class="field"><label>Mfg Date / تاريخ التصنيع</label><input type="date" value="${esc(r.mfg)}" onchange="updatePart(${i},'mfg',this.value)"><div class="ar-tip">اختياري.</div></div>
-        <div class="field"><label>Install Date * / تاريخ التركيب</label><input type="date" value="${esc(r.install)}" onchange="updatePart(${i},'install',this.value)"><div class="ar-tip">إجباري لكل Part Number.</div></div>
-        <div class="field"><label>Pull Date / تاريخ السحب</label><input type="date" value="${esc(r.pull)}" onchange="updatePart(${i},'pull',this.value)"><div class="ar-tip">اختياري.</div></div>
-        <div class="field"><label>Reused / الحالة</label><select onchange="updatePart(${i},'reused',this.value)"><option value=""></option><option ${normalizeYesNo(r.reused)==='Used'?'selected':''}>Used</option><option ${normalizeYesNo(r.reused)==='New'?'selected':''}>New</option></select><div class="ar-tip">اختر Used أو New فقط؛ PDF يظهر Used أو New.</div></div>
+        <div class="field"><label>Qty / العدد</label><input id="partQty_${i}" type="number" min="1" value="${esc(r.qty)}" placeholder="1" oninput="this.value=toEnglishDigits(this.value).replace(/[^0-9]/g,'');updatePart(${i},'qty',this.value)"><div class="ar-tip">اختياري؛ فاضي = 1. إذا 2 أو أكثر، كل وحدة لها سيريال وتواريخ وتطلع في سطر لحالها.</div></div>
       </div>
+      ${units.map((x,u)=>`${n>1?`<div class="unit-title">Unit ${u+1} / الوحدة ${u+1}</div>`:''}<div class="item-grid${n>1?' unit-grid':''}">
+        <div class="field"><label>Serial Number / السيريال</label><input ${!serialRequired?'readonly':''} value="${esc(x.serial)}" placeholder="${serialRequired?(n>1?'S/N':'S/N مثال: 63547 / 836345'):'N/A'}" oninput="this.value=toEnglishDigits(this.value);updateUnit(${i},${u},'serial',this.value)"><div class="ar-tip">إذا القطعة N/A يتم تعبئتها تلقائيًا.</div></div>
+        <div class="field"><label>Mfg Date / تاريخ التصنيع</label><input type="date" value="${esc(x.mfg)}" onchange="updateUnit(${i},${u},'mfg',this.value)"><div class="ar-tip">اختياري.</div></div>
+        <div class="field"><label>Install Date * / تاريخ التركيب</label><input type="date" value="${esc(x.install)}" onchange="updateUnit(${i},${u},'install',this.value)"><div class="ar-tip">إجباري لكل Part Number.</div></div>
+        <div class="field"><label>Pull Date / تاريخ السحب</label><input type="date" value="${esc(x.pull)}" onchange="updateUnit(${i},${u},'pull',this.value)"><div class="ar-tip">اختياري.</div></div>
+        <div class="field"><label>Reused / الحالة</label><select onchange="updateUnit(${i},${u},'reused',this.value)"><option value=""></option><option ${normalizeYesNo(x.reused)==='Used'?'selected':''}>Used</option><option ${normalizeYesNo(x.reused)==='New'?'selected':''}>New</option></select><div class="ar-tip">اختر Used أو New فقط؛ PDF يظهر Used أو New.</div></div>
+      </div>`).join('')}
     </div>`;
   }).join('');
 }
@@ -655,7 +690,7 @@ function renderElectricalOutputs(){
   });
 }
 function renderPartsTable(){
-  const rows = partRows.map(r=>{const item=CATALOG[Number(r.catalogIndex)]; if(!item) return null; let qty=toEnglishDigits(r.qty).trim(); let part=item.part + (qty && qty!=='1' ? ' ('+qty+')' : ''); return {part, serial:item.serialRequired===false?'N/A':normalizeSerial(r.serial), mfg:formatDate(r.mfg), install:formatDate(r.install), pull:formatDate(r.pull), reused:normalizeYesNo(r.reused)};}).filter(Boolean);
+  const rows = []; partRows.forEach(r=>{const item=CATALOG[Number(r.catalogIndex)]; if(!item) return; unitsOf(r).forEach(u=>{ rows.push({part:item.part, serial:item.serialRequired===false?'N/A':normalizeSerial(u.serial), mfg:formatDate(u.mfg), install:formatDate(u.install), pull:formatDate(u.pull), reused:normalizeYesNo(u.reused)}); }); });   /* سطر لكل وحدة */
   const table=$('outPartsTable'); const n=Math.max(rows.length,1); const font = rows.length<=4?22:rows.length<=7?16:rows.length<=10?13:11;
   table.innerHTML = (rows.length?rows:[{part:'',serial:'',mfg:'',install:'',pull:'',reused:''}]).map(r=>`<tr><td>${esc(r.part)}</td><td>${esc(r.serial)}</td><td>${esc(r.mfg)}</td><td>${esc(r.install)}</td><td>${esc(r.pull)}</td><td>${esc(r.reused)}</td></tr>`).join('');
   [...table.querySelectorAll('td')].forEach(td=>td.style.fontSize=font+'px');
@@ -682,9 +717,12 @@ function validate(){
     if(item){
       const qty=toEnglishDigits(r.qty).trim();
       if(qty && (!/^\d+$/.test(qty) || Number(qty)<1)) errors.push(`Item ${i+1}: Qty لازم يكون رقم أكبر من صفر.`);
-      if(!r.install) errors.push(`Item ${i+1}: Install Date مطلوب.`);
-      if(!normalizeYesNo(r.reused)) errors.push(`Item ${i+1}: Reused لازم Used أو New.`);
-      if(item.serialRequired!==false && !normalizeSerial(r.serial)) errors.push(`Item ${i+1}: Serial Number مطلوب.`);
+      const us=unitsOf(r);
+      us.forEach((u,k)=>{ const tag=(i+1)+(us.length>1?'-'+(k+1):'');
+        if(!u.install) errors.push(`Item ${tag}: Install Date مطلوب.`);
+        if(!normalizeYesNo(u.reused)) errors.push(`Item ${tag}: Reused لازم Used أو New.`);
+        if(item.serialRequired!==false && !normalizeSerial(u.serial)) errors.push(`Item ${tag}: Serial Number مطلوب.`);
+      });
     }
   });
   return errors;
@@ -839,9 +877,11 @@ function getReportCompletionPercent(){
   activeParts.forEach(r => {
     const item = CATALOG[Number(r.catalogIndex)];
     add(Boolean(item));
-    add(!item || item.serialRequired === false ? true : has(normalizeSerial(r.serial)));
-    add(has(r.install));
-    add(has(normalizeYesNo(r.reused)));
+    unitsOf(r).forEach(u => {
+      add(!item || item.serialRequired === false ? true : has(normalizeSerial(u.serial)));
+      add(has(u.install));
+      add(has(normalizeYesNo(u.reused)));
+    });
   });
 
   // Cable / الكيبل
@@ -1190,10 +1230,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     partRows.forEach(function(r,i){
       var it=CATALOG[Number(r.catalogIndex)]; if(!it || it.serialRequired===false) return;
-      var mine=toks(r.serial); if(!mine.length) return;
-      if(!ts[it.part]){ out.push({i:i, part:it.part, rep:r.serial, ts:null}); return; }
+      var all=(typeof unitsOf==='function' ? unitsOf(r).map(function(u){ return u.serial; }) : [r.serial]).filter(function(v){ return String(v||'').trim(); }).join(' / ');
+      var mine=toks(all); if(!mine.length) return;
+      if(!ts[it.part]){ out.push({i:i, part:it.part, rep:all, ts:null}); return; }
       var bad=mine.filter(function(t){ return ts[it.part].indexOf(t)===-1; });
-      if(bad.length) out.push({i:i, part:it.part, rep:r.serial, ts:ts[it.part].join(' / ')});
+      if(bad.length) out.push({i:i, part:it.part, rep:all, ts:ts[it.part].join(' / ')});
     });
     return out;
   }
