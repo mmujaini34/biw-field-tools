@@ -1,11 +1,13 @@
 {
-  "version": "1.3.22",
+  "version": "1.3.23",
   "notes": [
+    "التقرير: شركة الباكر صار فيها Praxis",
     "التقرير: نوع الـ MLE تختاره من القائمة (Molded أو Shield أو Normal MLE)",
     "التقرير: Megger Voltage تكتبه لكل مرحلة رقم بس، ويطلع في الـ PDF مثل 5000 V",
     "مدة الفحص الكهربائي من القائمة (5 أو 10 دقايق أو أخرى)، وعمق البئر صار اختياري وبالفيت"
   ],
   "notes_en": [
+    "Report: Praxis added to the packer manufacturers",
     "Report: choose the MLE type from a list (Molded, Shield or Normal MLE)",
     "Report: type the Megger Voltage for each stage as a number; it shows in the PDF like 5000 V",
     "Electrical test time from a list (5 or 10 minutes, or Other), and well depth is optional and in feet"

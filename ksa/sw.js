@@ -1,5 +1,5 @@
-/* BIW KSA — Service Worker v1.3.22 (copy of the Omani one: Safari-proof, redirect-proof, offline-first). Scope: /ksa/ only */
-const CACHE_NAME = 'biw-ksa-v1.3.22';
+/* BIW KSA — Service Worker v1.3.23 (copy of the Omani one: Safari-proof, redirect-proof, offline-first). Scope: /ksa/ only */
+const CACHE_NAME = 'biw-ksa-v1.3.23';
 /* طابور رفع الأرشيف: نفس الكود المستخدم بالصفحات */
 try { importScripts('./ksa-queue.js'); } catch (e) {}
 const ASSETS = [
