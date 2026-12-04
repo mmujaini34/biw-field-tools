@@ -86,6 +86,20 @@ select.inp option{color:#000;background:#fff}
 .c-desc{flex:1.3;min-width:0}
 .c-rec{flex:0 0 82px}
 .c-amt{flex:0 0 84px;font-weight:700;text-align:left}
+/* v3.17.0: عملة الفاتورة — أي عملة غير العماني تتحول لريال عماني */
+.c-cur{flex:0 0 66px}
+select.cell{cursor:pointer;text-align:center;border-color:rgba(255,255,255,.18);background:rgba(0,0,0,.25)}
+select.cell option{color:#000;background:#fff}
+select.cell.fx{border-color:rgba(130,180,255,.85);color:#cfe2ff;background:rgba(110,170,255,.14)}
+.fxbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;background:rgba(110,170,255,.10);
+  border:1px dashed rgba(130,180,255,.6);border-radius:9px;margin:2px 0 8px;padding:7px 10px;
+  font-size:12px;color:#cfe2ff;direction:ltr}
+.fxbar b{color:#fff;font-variant-numeric:tabular-nums}
+.fxbar .fxr{width:92px;font-family:inherit;font-size:12px;color:#fff;background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 6px;direction:ltr}
+.fxbar .fxr:focus{outline:none;border-color:#ffc46a}
+.fxbar .fxsrc{color:rgba(207,226,255,.6);font-size:11px}
+.fxbar .fxneed{color:#ffb9b2;font-weight:700}
 .del{flex:0 0 26px;height:26px;border:none;background:transparent;color:rgba(255,255,255,.4);
   font-size:18px;cursor:pointer;border-radius:7px;line-height:1}
 .del:active{color:#ff9d94}
@@ -94,9 +108,10 @@ input[type=date]{min-width:0;max-width:100%}
 @media(max-width:600px){
   .lhead,.lrow{flex-wrap:wrap;row-gap:4px}
   .c-date,.c-amt{flex:1 1 calc(50% - 22px);min-width:0}
-  .c-desc{flex:1 1 calc(62% - 6px);min-width:0}
-  .c-rec{flex:1 1 calc(38% - 6px);min-width:0}
-  .c-date{order:1}.c-amt{order:2}.del,.lhead>span:last-child{order:3}.c-desc{order:4}.c-rec{order:5}
+  .c-desc{flex:1 1 calc(100% - 170px);min-width:0}
+  .c-rec{flex:1 1 76px;min-width:0}
+  .c-cur{flex:0 0 66px}
+  .c-date{order:1}.c-amt{order:2}.del,.lhead>span:last-child{order:3}.c-desc{order:4}.c-rec{order:5}.c-cur{order:6}
 }
 .trow{display:flex;align-items:center;margin-top:10px;padding-top:10px;border-top:2px solid rgba(255,196,106,.5)}
 .stamp{margin-inline-start:auto;font-weight:800;font-size:16.5px;color:#ffc46a;border:2px solid #ffc46a;
@@ -212,7 +227,8 @@ table.ft{width:100%;border-collapse:collapse;margin-top:13px;font-size:10.5px}
       <span class="c-date">التاريخ</span>
       <span class="c-desc">Description</span>
       <span class="c-rec">Receipt</span>
-      <span class="c-amt" style="text-align:left">OMR</span>
+      <span class="c-cur" style="text-align:center">العملة</span>
+      <span class="c-amt" style="text-align:left">المبلغ</span>
       <span style="flex:0 0 26px"></span>
     </div>
     <div id="rowsBox"></div>
@@ -271,6 +287,93 @@ var FIXED = {dept:"FSS", cc:"BIW-FSE", adv:"0.000"};
 var rows = [];
 var idc = 1;
 
+/* ---------- v3.17.0: العملات — أي فاتورة مب ريال عماني تتحول لريال عماني بسعر الصرف ---------- */
+var CURS = ["OMR","SAR","AED","QAR","BHD","KWD","USD","EUR","GBP","INR","PKR","EGP","JOD"];
+/* احتياط بدون نت: العملات المربوطة بالدولار (ريال عماني لكل 1 وحدة) */
+var FX_PEG = {USD:0.3845, SAR:0.3845/3.75, AED:0.3845/3.6725, QAR:0.3845/3.64, BHD:0.3845/0.376, JOD:0.3845/0.709};
+var FX = {rates:null, date:"", src:""};   /* rates: CODE -> ريال عماني لكل 1 وحدة */
+function fxFromMap(m){ /* m: كم وحدة من العملة = 1 ريال عماني */
+  var out={};
+  for(var k in m){ if(Object.prototype.hasOwnProperty.call(m,k)){ var v=parseFloat(m[k]); if(v>0) out[k.toUpperCase()]=1/v; } }
+  out.OMR=1; return out;
+}
+var FX_SRCS = [
+  {u:"https://open.er-api.com/v6/latest/OMR", p:function(j){
+    return (j&&j.result==="success"&&j.rates)?{r:fxFromMap(j.rates),d:j.time_last_update_unix?new Date(j.time_last_update_unix*1000).toISOString().slice(0,10):""}:null;}},
+  {u:"https://latest.currency-api.pages.dev/v1/currencies/omr.json", p:function(j){
+    return (j&&j.omr)?{r:fxFromMap(j.omr),d:j.date||""}:null;}},
+  {u:"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/omr.json", p:function(j){
+    return (j&&j.omr)?{r:fxFromMap(j.omr),d:j.date||""}:null;}}
+];
+function fetchT(u,ms){
+  return Promise.race([fetch(u,{cache:"no-store"}),
+    new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},ms);})]);
+}
+function loadFx(){
+  try{ var c=JSON.parse(localStorage.getItem("biw_fx_omr")||"null");
+       if(c&&c.rates&&c.rates.SAR){ FX={rates:c.rates,date:c.date||"",src:"saved"}; } }catch(e){}
+  var i=0;
+  function next(){
+    if(i>=FX_SRCS.length) return;
+    var s=FX_SRCS[i++];
+    return fetchT(s.u,8000).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var x=s.p(j);
+      if(!x||!x.r.SAR) return next();
+      FX={rates:x.r,date:x.d,src:"live"};
+      try{ localStorage.setItem("biw_fx_omr",JSON.stringify({rates:x.r,date:x.d})); }catch(e){}
+      fxApplyAll();
+    }).catch(function(){ return next(); });
+  }
+  next();
+}
+function fxRate(cur){ /* {rate, src, date} أو null */
+  if(cur==="OMR") return {rate:1,src:"",date:""};
+  if(FX.rates&&FX.rates[cur]>0) return {rate:Math.round(FX.rates[cur]*1e6)/1e6,src:FX.src,date:FX.date};
+  if(FX_PEG[cur]) return {rate:Math.round(FX_PEG[cur]*1e6)/1e6,src:"peg",date:""};
+  return null;
+}
+function normCur(s){
+  var t=String(s||"").toUpperCase().replace(/[^A-Z]/g,"");
+  var AL={RO:"OMR",OMR:"OMR",SR:"SAR",RS:"SAR",SAR:"SAR",AED:"AED",DHS:"AED",DH:"AED",QR:"QAR",BD:"BHD",KD:"KWD",USD:"USD",US:"USD"};
+  if(AL[t]) return AL[t];
+  return /^[A-Z]{3}$/.test(t)?t:"OMR";
+}
+function setCur(r,cur){
+  r.cur=cur;
+  if(cur==="OMR"){ r.rate=1; r.rateSrc=""; r.rateDate=""; return; }
+  var f=fxRate(cur);
+  r.rate=f?f.rate:null; r.rateSrc=f?f.src:""; r.rateDate=f?f.date:"";
+}
+function fxApplyAll(){ /* لما يوصل سعر اليوم: حدّث الصفوف اللي سعرها مب يدوي */
+  var ch=false;
+  rows.forEach(function(r){
+    if(r.cur!=="OMR"&&r.rateSrc!=="manual"){
+      var f=fxRate(r.cur);
+      if(f&&(f.rate!==r.rate||f.src!==r.rateSrc)){ r.rate=f.rate; r.rateSrc=f.src; r.rateDate=f.date; ch=true; }
+    }
+  });
+  if(ch) render();
+}
+function r3(x){ return Math.round((x+(x>=0?1e-9:-1e-9))*1000)/1000; }
+function omrOf(r){
+  var a=parseFloat(r.amount)||0;
+  if(!r.cur||r.cur==="OMR") return a;
+  return (r.rate>0)?r3(a*r.rate):0;
+}
+function needsRate(r){ return r.cur&&r.cur!=="OMR"&&!(r.rate>0); }
+function curDec(cur){
+  try{ return new Intl.NumberFormat("en",{style:"currency",currency:cur}).resolvedOptions().maximumFractionDigits; }
+  catch(e){ return 2; }
+}
+function fmtCur(n,cur){ var x=parseFloat(n); return (isNaN(x)?0:x).toFixed(curDec(cur)); }
+function fxSrcTxt(r){
+  if(r.rateSrc==="live") return "سعر اليوم"+(r.rateDate?" \u2066"+r.rateDate+"\u2069":"");
+  if(r.rateSrc==="saved") return "آخر سعر محفوظ"+(r.rateDate?" \u2066"+r.rateDate+"\u2069":"");
+  if(r.rateSrc==="peg") return "سعر ثابت (بدون نت)";
+  if(r.rateSrc==="manual") return "سعر يدوي";
+  return "";
+}
+
 /* ---------- تهيئة القوائم ---------- */
 (function(){
   var mSel = document.getElementById('mMonth');
@@ -290,6 +393,7 @@ var idc = 1;
     document.getElementById('mId').value = (nSel.value==="M Mohammed") ? "0941" : "";
   });
   document.getElementById('mId').value = "0941";
+  loadFx();
 })();
 
 /* ---------- أدوات ---------- */
@@ -334,18 +438,20 @@ function compressImage(file){
 /* ---------- برومبت معاير بدقة عالية على فواتير الحقول العمانية ---------- */
 var PROMPT = [
 "You are an expert auditor reading Omani oilfield receipts: handwritten Cash Memo booklets (Rumal Fahood, Fahud Mart, MASCO, Wisam Al Sakbia, Al-Jabir, Farq Tea Time, Al Estabraq, Al Thiqa...) and machine-printed thermal receipts (Al Maha, Shell, OmanOil, McDonald's, any POS).",
+"Some receipts are NOT Omani (Saudi Arabia, UAE or any other country) — detect the currency of every invoice separately (see rule 7).",
 "This file may contain MANY invoices — usually ONE invoice per page. Work page by page. Do not skip any page. Do not merge two invoices into one entry. Output exactly one entry per invoice.",
 "",
 "Return ONLY valid JSON — no markdown, no fences, no commentary:",
-'{"invoices":[{"page":1,"date":"YYYY-MM-DD or null","description":"standard term","receipt_no":"digits or N/A","amount":0.000,"confidence":"high or low"}]}',
+'{"invoices":[{"page":1,"date":"YYYY-MM-DD or null","description":"standard term","receipt_no":"digits or N/A","currency":"OMR","amount":0.000,"confidence":"high or low"}]}',
 "",
 "RULES — follow every one exactly:",
 '1. description: use EXACTLY one of these standard terms (closest match): "fule" (any fuel/diesel/petrol — spelled "fule"), "dinner", "lunch", "breakfast", "water snack" (water/snacks from a mart or grocery), "food" (general grocery food), "tools" (hardware / building materials / workshop items). Meal-type receipts with checkboxes (Breakfast/Lunch/Dinner rows): use the ticked/amount-bearing row. Only if truly none fits, write a 1-2 word English description.',
 '2. receipt_no: handwritten Cash Memo booklets carry a STAMPED SERIAL NUMBER in red/orange ink near "No." (e.g. 5163, 004228, 45299). Transcribe its digits and STRIP LEADING ZEROS (004228 -> 4228, 00430 -> 430, 003998 -> 3998). Machine-printed thermal receipts (Al Maha, Shell, OmanOil, McDonald\'s, any POS print) -> ALWAYS "N/A". Cash memo with no visible stamped number -> "N/A". NEVER use tax-invoice numbers, TID, TXN, Seq.No, batch numbers, or phone numbers as receipt_no.',
-'3. amount: the FINAL TOTAL of that invoice. Handwritten totals are split into two columns Rials | Baisas: "7 | 300" = 7.300, "4 - 00" = 4.000, "17 | 600" = 17.600, "5 , 700" = 5.700. Always read the bottom TOTAL row; if a single line item exists and matches, cross-check both. Omani amounts have exactly 3 decimals. On tax invoices use "Total Amount (Incl. VAT)" / "TOTAL". Never use Qty, Rate, litres, VAT amount, or excl-VAT amount as the total.',
-'4. date: handwritten = d/m/yy (30/5/26 = 2026-05-30, 2/6/26 = 2026-06-02). Thermal = dd/mm/yyyy or dd-mm-yyyy or "DATE OF SUPPLY". If the day/month order is ambiguous, prefer d/m (Omani convention).',
+'3. amount: the FINAL TOTAL of that invoice, in the invoice\'s OWN currency exactly as printed — NEVER convert currencies yourself. Non-Omani amounts keep their own decimals: SAR / AED / QAR / USD = 2 decimals (handwritten Saudi totals split Riyal | Halala: "112 | 50" = 112.50); BHD / KWD = 3 decimals. Omani handwritten totals are split into two columns Rials | Baisas: "7 | 300" = 7.300, "4 - 00" = 4.000, "17 | 600" = 17.600, "5 , 700" = 5.700. Always read the bottom TOTAL row; if a single line item exists and matches, cross-check both. Omani amounts have exactly 3 decimals. On tax invoices use "Total Amount (Incl. VAT)" / "TOTAL". Never use Qty, Rate, litres, VAT amount, or excl-VAT amount as the total.',
+'4. date: handwritten = d/m/yy (30/5/26 = 2026-05-30, 2/6/26 = 2026-06-02). Thermal = dd/mm/yyyy or dd-mm-yyyy or "DATE OF SUPPLY". If the day/month order is ambiguous, prefer d/m (Omani convention). If only a Hijri (هـ) date is printed, convert it to the Gregorian date and set confidence "low".',
 '5. confidence: "low" whenever you are not fully certain of the amount OR the receipt number OR the date. Better to flag low than to guess silently.',
 '6. Before answering, re-scan your list against the pages: same number of invoices as readable invoice pages, no duplicates, no page skipped. If a page is blank or unreadable, skip it silently.',
+'7. currency: the ISO 4217 code of the money THIS invoice is written in — decide per invoice, one file can mix countries. Default "OMR". Omani signs: "RO", "R.O.", "OMR", "ر.ع", "ريال عماني", Baisa / Bz / "بيسة", Oman addresses, +968 phones, Omani VATIN (OM...). Saudi = "SAR" — signs: "SR", "S.R", "SAR", "RS" or "rS", "ر.س", "ريال سعودي", the Saudi riyal symbol, Halala / "هللة", Saudi VAT No. (15 digits starting and ending with 3), +966 or 05xxxxxxxx phones, Saudi cities (Riyadh, Dammam, Khobar, Al Ahsa, Hafar Al Batin, Jubail, Jeddah...), Saudi brands (Aldrees, SASCO, Petromin, Naft...). UAE = "AED" ("AED", "Dhs", "Dh", "د.إ", "درهم", TRN starting 100, +971). Any other country -> its own ISO code (QAR, BHD, KWD, USD...). If you are not sure of the currency, set confidence "low".',
 'If nothing found: {"invoices":[]}'
 ].join("\n");
 
@@ -420,14 +526,16 @@ function handleFiles(list){
       return extractFromFile(f,q.status).then(function(invs){
         if(!invs.length){q.done("ما لقيت فاتورة واضحة","warn");return;}
         invs.forEach(function(v){
-          rows.push({
+          var nr={
             id:"r"+(idc++),
             date:(v.date&&/^\d{4}-\d{2}-\d{2}$/.test(v.date))?v.date:"",
             description:v.description||"",
             receipt:(v.receipt_no||"N/A")+"",
             amount:(typeof v.amount==="number")?v.amount:(parseFloat(v.amount)||0),
             low:v.confidence==="low"
-          });
+          };
+          setCur(nr,normCur(v.currency)); /* v3.17.0: عملة الفاتورة + سعر الصرف */
+          rows.push(nr);
         });
         q.done("تمت — "+invs.length+(invs.length===1?" فاتورة":" فواتير"),"ok");
         render();
@@ -449,7 +557,7 @@ function handleFiles(list){
 })();
 
 /* ---------- جدول المراجعة ---------- */
-function total(){var s=0;for(var i=0;i<rows.length;i++){s+=parseFloat(rows[i].amount)||0;}return s;}
+function total(){var s=0;for(var i=0;i<rows.length;i++){s+=omrOf(rows[i]);}return s;}
 function balance(){return total()-(parseFloat(FIXED.adv)||0);}
 function hasLow(){for(var i=0;i<rows.length;i++){if(rows[i].low)return true;}return false;}
 
@@ -470,12 +578,36 @@ function render(){
     de.addEventListener('input',function(){r.description=de.value;r.low=false;refreshLow();});
     var rc=mkInput('text',r.receipt,'c-rec');
     rc.addEventListener('input',function(){r.receipt=rc.value;r.low=false;refreshLow();});
-    var am=mkInput('number',r.amount,'c-amt');am.step="0.001";
+    if(!r.cur)setCur(r,"OMR");
+    var cu=document.createElement('select');cu.className='cell c-cur'+(r.cur!=="OMR"?' fx':'');
+    var cl=CURS.slice();if(cl.indexOf(r.cur)<0)cl.push(r.cur);
+    cl.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;cu.appendChild(o);});
+    cu.value=r.cur;
+    cu.addEventListener('change',function(){setCur(r,cu.value);r.low=false;render();});
+    var am=mkInput('number',r.amount,'c-amt');am.step=(r.cur==="OMR")?"0.001":"0.01";
     am.addEventListener('input',function(){r.amount=am.value;r.low=false;refresh();});
     var del=document.createElement('button');del.className='del';del.type='button';del.textContent='×';
     del.addEventListener('click',function(){rows=rows.filter(function(x){return x!==r;});render();});
-    div.appendChild(d);div.appendChild(de);div.appendChild(rc);div.appendChild(am);div.appendChild(del);
+    div.appendChild(d);div.appendChild(de);div.appendChild(rc);div.appendChild(cu);div.appendChild(am);div.appendChild(del);
     box.appendChild(div);
+    r._fx=null;
+    if(r.cur!=="OMR"){
+      /* شريط التحويل: المبلغ الأصلي × السعر = ريال عماني */
+      var fb=document.createElement('div');fb.className='fxbar';
+      var fa=document.createElement('span');
+      var fx1=document.createElement('span');fx1.textContent='× 1 '+r.cur+' =';
+      var ri=document.createElement('input');ri.type='number';ri.step='0.000001';ri.className='fxr';
+      ri.value=(r.rate>0)?r.rate:'';ri.placeholder='OMR';
+      var fx2=document.createElement('span');fx2.textContent='OMR →';
+      var fo=document.createElement('b');
+      var fs=document.createElement('span');fs.className='fxsrc';fs.dir='rtl';
+      ri.addEventListener('input',function(){
+        var v=parseFloat(ri.value);r.rate=(v>0)?v:null;r.rateSrc='manual';r.rateDate='';refresh();
+      });
+      fb.appendChild(fa);fb.appendChild(fx1);fb.appendChild(ri);fb.appendChild(fx2);fb.appendChild(fo);fb.appendChild(fs);
+      box.appendChild(fb);
+      r._fx={a:fa,o:fo,s:fs};
+    }
     if(r.low){
       var bar=document.createElement('div');bar.className='lowbar';
       var t=document.createElement('span');t.textContent='⚠️ غير مؤكد — عدّل أو أكد';
@@ -494,6 +626,19 @@ function mkInput(type,val,cls){
 }
 function refresh(){
   document.getElementById('balTx').textContent=fmt3(balance())+" OMR";
+  rows.forEach(function(r){
+    if(!r._fx)return;
+    r._fx.a.textContent='💱 '+fmtCur(r.amount,r.cur)+' '+r.cur;
+    if(needsRate(r)){
+      r._fx.o.textContent='—';
+      r._fx.s.className='fxsrc fxneed';
+      r._fx.s.textContent='⚠️ اكتب سعر الصرف: كم ريال عماني لكل \u20661 '+r.cur+'\u2069';
+    }else{
+      r._fx.o.textContent=fmt3(omrOf(r))+' OMR';
+      r._fx.s.className='fxsrc';
+      r._fx.s.textContent=fxSrcTxt(r);
+    }
+  });
   refreshLow();
 }
 function refreshLow(){
@@ -502,7 +647,7 @@ function refreshLow(){
   for(var i=0;i<boxes.length;i++){boxes[i].classList.toggle('low',!!rows[i].low);}
 }
 function addRow(){
-  rows.push({id:"r"+(idc++),date:"",description:"",receipt:"N/A",amount:0,low:false});
+  rows.push({id:"r"+(idc++),date:"",description:"",receipt:"N/A",amount:0,low:false,cur:"OMR",rate:1,rateSrc:"",rateDate:""});
   render();
 }
 function clearRows(){rows=[];document.getElementById('queue').innerHTML="";render();}
@@ -517,6 +662,14 @@ function approve(){
       var firstLow=document.querySelector('#rowsBox .lrow.low');
       if(firstLow&&firstLow.scrollIntoView){firstLow.scrollIntoView({behavior:'smooth',block:'center'});}
       return;
+    }
+    for(var k=0;k<rows.length;k++){
+      if(needsRate(rows[k])){
+        flash("⚠️ فاتورة بعملة "+rows[k].cur+" بدون سعر صرف — اكتب السعر في الشريط الأزرق ثم اعتمد");
+        var lr=document.querySelectorAll('#rowsBox .lrow')[k];
+        if(lr&&lr.scrollIntoView){lr.scrollIntoView({behavior:'smooth',block:'center'});}
+        return;
+      }
     }
     buildSheet();
     document.getElementById('uiStage').classList.add('off');
@@ -555,8 +708,9 @@ function buildSheet(){
   for(var i=0;i<sorted.length;i++){
     var r=sorted[i];
     h+='<tr><td>'+(i+1)+'</td><td>'+FIXED.cc+'</td><td style="white-space:nowrap">'+(fmtFormDate(r.date)||"—")+'</td>'+
-       '<td>'+esc(r.description)+'</td><td>'+esc(r.receipt||"N/A")+'</td><td>OMR</td><td></td>'+
-       '<td class="r">1.00</td><td class="r">'+fmt3(r.amount)+'</td></tr>';
+       '<td>'+esc(r.description)+(r.cur&&r.cur!=="OMR"?' ('+fmtCur(r.amount,r.cur)+' '+esc(r.cur)+' = '+fmt3(omrOf(r))+' OMR)':'')+'</td>'+
+       '<td>'+esc(r.receipt||"N/A")+'</td><td>OMR</td><td></td>'+
+       '<td class="r">1.00</td><td class="r">'+fmt3(omrOf(r))+'</td></tr>';
   }
   h+='</tbody></table>';
   h+='<div class="sums"><div><span style="font-weight:700;text-decoration:underline">Remarks :</span></div>'+
