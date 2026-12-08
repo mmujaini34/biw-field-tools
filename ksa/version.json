@@ -1,7 +1,7 @@
 {
-  "version": "1.3.30",
+  "version": "1.3.31",
   "notes": [
-    "التايم شيت: تقدر تحط أكثر من عملية في نفس اليوم بزر ＋ أضف عملية، وتنكتب في الـ PDF بسطر واحد (مثل Hanger & Bonnet Termination)",
+    "التايم شيت: رجع مثل قبل — كل يوم له عملية وحدة في السجل اليومي",
     "التقرير: نوع الكيبل الرئيسي صار فاضي، وإذا كتبته يطلع في الـ PDF",
     "التقرير: إذا عدد القطعة 2 أو أكثر، كل وحدة لها سيريال وتاريخ تصنيع وتاريخ تركيب وحالة، وتطلع في سطر لحالها في الـ PDF",
     "التقرير: شركة رأس البئر (Wellhead) تختارها: Cameron أو Baker Hughes أو Delta أو FMC",
@@ -15,7 +15,7 @@
     "مدة الفحص الكهربائي من القائمة (5 أو 10 دقايق أو أخرى)، وعمق البئر صار اختياري وبالفيت"
   ],
   "notes_en": [
-    "Time sheet: add more than one operation to the same day with ＋ Add operation; they print on one line in the PDF (like Hanger & Bonnet Termination)",
+    "Time sheet: back to how it was — one operation per day in the daily log",
     "Report: main cable TYPE is now empty unless you type it",
     "Report: with a quantity of 2 or more, each unit has its own serial, Mfg date, install date and status, on its own line in the PDF",
     "Report: choose the wellhead manufacturer: Cameron, Baker Hughes, Delta or FMC",

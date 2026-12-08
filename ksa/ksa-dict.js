@@ -100,9 +100,6 @@
     'Time': ['Time', 'الوقت'],
     'Operation': ['Operation', 'العملية'],
     '＋ عملية جديدة / New…': ['＋ New operation…', '＋ عملية جديدة…'],
-    '＋ أضف عملية / Add operation': ['＋ Add operation', '＋ أضف عملية'],
-    '— اختر العملية / Choose —': ['— Choose operation —', '— اختر العملية —'],
-    'أكثر من عملية في نفس اليوم؟ اضغط ＋ أضف عملية، وتنكتب كلها في الـ PDF بسطر واحد.': ['More than one operation on the same day? Tap ＋ Add operation; they are all printed on one line in the PDF.', 'أكثر من عملية في نفس اليوم؟ اضغط ＋ أضف عملية، وتنكتب كلها في الـ PDF بسطر واحد.'],
     'التواقيع / Signatures': ['Signatures', 'التواقيع'],
     'BIW Field Service Engineer': ['BIW Field Service Engineer', 'مهندس BIW'],
     'اكتب اسمك أو اختره من القائمة. أول مرة توقّع وينحفظ توقيعك مع الـ ID، والمرة الجاية تختار اسمك ويجي التوقيع والـ ID بروحهم.':

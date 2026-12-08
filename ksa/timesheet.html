@@ -466,11 +466,6 @@ body.generating-pdf .app-back-bar{display:none !important}
 .ksa-st button{min-height:34px;padding:4px 10px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;font-weight:900;font-size:12px;cursor:pointer;color:#334155}
 .ksa-st button.on.sb{background:#e2e8f0;border-color:#64748b;color:#0f172a}
 .ksa-st button.on.wk{background:#16a34a;border-color:#16a34a;color:#fff}
-.ksa-day-more{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px;margin-top:8px}
-.ksa-day-more select{min-height:42px;font-size:14px;padding:8px 10px}
-.ksa-more-del{min-height:42px;border-radius:10px;border:1px solid #fecaca;background:#fff;color:#b91c1c;font-weight:900;font-size:15px;cursor:pointer;padding:0}
-.ksa-btn-lite.ksa-more-add{margin-top:8px;min-height:32px;font-size:12px;padding:4px 10px}
-.ksa-day-pdf{direction:ltr;text-align:left;color:#0f172a}
 .ksa-eng{border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin:8px 0;background:#fff}
 .ksa-eng-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .ksa-eng-top b{font-size:13px;color:#334155}
@@ -494,8 +489,6 @@ body.ui-night .ksa-day.work{background:#052e16!important;border-color:#166534!im
 body.ui-night .ksa-seg button.on{background:linear-gradient(135deg,#1d4ed8,#2563eb)!important;color:#fff!important}
 body.ui-night .ksa-st button.on.wk{background:#16a34a!important;color:#fff!important}
 body.ui-night .ksa-st button.on.sb{background:#334155!important;color:#fff!important}
-body.ui-night .ksa-more-del{background:#0f172a!important;border-color:#7f1d1d!important;color:#fca5a5!important}
-body.ui-night .ksa-day-pdf{color:#e5e7eb!important}
 body.ui-night .ksa-sub,body.ui-night .ksa-eng-top b{color:#e5e7eb}
 body.ui-night .ksa-sigline .thumb{background:#fff}
 
@@ -592,7 +585,6 @@ input[type=date]{min-width:0;max-width:100%}
   <div class="form-section" id="section-log">
     <h3>السجل اليومي / Daily Log</h3>
     <div class="ksa-note">كل يوم بين تاريخ البداية والنهاية يطلع هنا تلقائي. اختر العملية والحالة، والوقت اختياري (فاضي = --:--). أي عملية جديدة تكتبها تنحفظ وتطلع للكل. لو الأيام أكثر من 12، الأيام اللي ورا بعض بنفس العملية والحالة (وبدون وقت) تنكتب في الـ PDF بسطر واحد: من تاريخ لتاريخ.</div>
-    <div class="ksa-note">أكثر من عملية في نفس اليوم؟ اضغط ＋ أضف عملية، وتنكتب كلها في الـ PDF بسطر واحد.</div>
     <div id="logList"><div class="ksa-note">اختر التاريخ أول.</div></div>
   </div>
 
@@ -719,44 +711,12 @@ input[type=date]{min-width:0;max-width:100%}
   function wellFile() { var v = normCode(S.well).replace(/[^A-Z0-9]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''); return (v || 'Time_Sheet') + '.pdf'; }
 
   /* ---------- السجل اليومي ---------- */
-  function defaultEntry(i) { return i === 0 ? { time: '', op: 'Arriving at Rig, checking Equipment', more: [], status: 'STANDBY' } : { time: '', op: 'Rig Operation', more: [], status: 'STANDBY' }; }
-  function entry(dayIso, i) { var e = S.log[dayIso]; return e ? { time: e.time || '', op: e.op || '', more: Array.isArray(e.more) ? e.more.map(function (x) { return String(x || ''); }) : [], status: e.status === 'WORKING' ? 'WORKING' : 'STANDBY' } : defaultEntry(i); }
-  function logRows() { return days().map(function (d, i) { var e = entry(d, i); return { date: d, time: e.time, op: e.op, more: e.more, status: e.status }; }); }
-  /* أكثر من عملية في نفس اليوم → سطر واحد في الـ PDF.
-     العمليات اللي تخلص بنفس الكلمة تندمج: Hanger Termination + Bonnet Termination → Hanger & Bonnet Termination
-     والباقي ينكتب بـ + بينهم: ESP ASSEMBLY + Hanger Termination */
-  function opLine(r) {
-    var seen = {}, list = [r.op].concat(r.more || []).map(function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); })
-      .filter(function (s) { var k = s.toLowerCase(); if (!s || seen[k]) return false; seen[k] = 1; return true; });
-    if (list.length <= 1) return r.op || '';
-    var groups = [], byLast = {};
-    list.forEach(function (s) {
-      var w = s.split(' '), last = w.length > 1 ? w[w.length - 1].toLowerCase() : '';
-      if (last && byLast[last]) { byLast[last].heads.push(w.slice(0, -1).join(' ')); return; }
-      var grp = last ? { heads: [w.slice(0, -1).join(' ')], tail: w[w.length - 1] } : { text: s };
-      if (last) byLast[last] = grp;
-      groups.push(grp);
-    });
-    return groups.map(function (grp) {
-      if (!grp.heads) return grp.text;
-      if (grp.heads.length === 1) return grp.heads[0] + ' ' + grp.tail;
-      return grp.heads.slice(0, -1).join(', ') + ' & ' + grp.heads[grp.heads.length - 1] + ' ' + grp.tail;
-    }).join(' + ');
-  }
-  /* الحالة: إذا وحدة من عمليات اليوم WORKING → اليوم WORKING، غير كذا STANDBY (عملية مو معروفة ما تغيّر الحالة) */
-  function dayStatus(list, cur, newText, newStatus) {
-    var known = [];
-    list.forEach(function (t) {
-      if (!String(t || '').trim()) return;
-      if (newText != null && t === newText) { known.push(newStatus); return; }
-      var o = window.KSAData ? KSAData.findOp(t) : null; if (o) known.push(o.status);
-    });
-    if (!known.length) return cur;
-    return known.indexOf('WORKING') !== -1 ? 'WORKING' : 'STANDBY';
-  }
+  function defaultEntry(i) { return i === 0 ? { time: '', op: 'Arriving at Rig, checking Equipment', status: 'STANDBY' } : { time: '', op: 'Rig Operation', status: 'STANDBY' }; }
+  function entry(dayIso, i) { var e = S.log[dayIso]; return e ? { time: e.time || '', op: e.op || '', status: e.status === 'WORKING' ? 'WORKING' : 'STANDBY' } : defaultEntry(i); }
+  function logRows() { return days().map(function (d, i) { var e = entry(d, i); return { date: d, time: e.time, op: e.op, status: e.status }; }); }
   /* الـ PDF: لو الأيام أكثر من 12، الأيام اللي ورا بعض بنفس العملية ونفس الحالة وبدون وقت تنكتب بسطر واحد (من تاريخ لتاريخ) */
   function pdfRows() {
-    var rows = logRows().map(function (r) { return { date: r.date, time: r.time, op: opLine(r), status: r.status }; });
+    var rows = logRows();
     if (rows.length <= 12) return rows;
     var out = [];
     rows.forEach(function (r) {
@@ -775,12 +735,11 @@ input[type=date]{min-width:0;max-width:100%}
   }
   function totals() { var r = logRows(), w = r.filter(function (x) { return x.status === 'WORKING'; }).length; return { all: r.length, sb: r.length - w, wk: w }; }
 
-  function opOptions(cur, blank) {
+  function opOptions(cur) {
     var ops = window.KSAData ? KSAData.ops() : [];
     var has = ops.some(function (o) { return o.text === cur; });
     var html = ops.map(function (o) { return '<option value="' + esc(o.text) + '"' + (o.text === cur ? ' selected' : '') + '>' + esc(o.text) + '</option>'; }).join('');
     if (cur && !has) html = '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>' + html;
-    if (blank && !cur) html = '<option value="" selected>— اختر العملية / Choose —</option>' + html;
     return html + '<option value="__new">＋ عملية جديدة / New…</option>';
   }
   function renderLog() {
@@ -791,13 +750,7 @@ input[type=date]{min-width:0;max-width:100%}
       return '<div class="ksa-day' + (r.status === 'WORKING' ? ' work' : '') + '" data-d="' + r.date + '">' +
         '<div class="ksa-day-top"><div class="ksa-day-date">' + fmtDay(r.date) + '<small>' + T(WD[d.getDay()], WDA[d.getDay()]) + '</small></div>' +
         '<div class="ksa-st"><button type="button" class="sb' + (r.status === 'STANDBY' ? ' on' : '') + '" data-st="STANDBY">STANDBY</button><button type="button" class="wk' + (r.status === 'WORKING' ? ' on' : '') + '" data-st="WORKING">WORKING</button></div></div>' +
-        '<div class="ksa-day-grid"><input type="time" value="' + esc(r.time) + '" aria-label="Time"><select aria-label="Operation" data-slot="0">' + opOptions(r.op) + '</select></div>' +
-        r.more.map(function (m, j) {
-          return '<div class="ksa-day-more"><select aria-label="Operation" data-slot="' + (j + 1) + '">' + opOptions(m, true) + '</select>' +
-            '<button type="button" class="ksa-more-del" data-del="' + (j + 1) + '" aria-label="Remove">✕</button></div>';
-        }).join('') +
-        (r.more.some(function (m) { return String(m).trim(); }) ? '<div class="ksa-note ksa-day-pdf" data-noi18n>PDF: ' + esc(opLine(r)) + '</div>' : '') +
-        '<button type="button" class="ksa-btn-lite ksa-more-add" data-add="1">＋ أضف عملية / Add operation</button></div>';
+        '<div class="ksa-day-grid"><input type="time" value="' + esc(r.time) + '" aria-label="Time"><select aria-label="Operation">' + opOptions(r.op) + '</select></div></div>';
     }).join('');
     updateTotals();
   }
@@ -807,18 +760,8 @@ input[type=date]{min-width:0;max-width:100%}
     for (var k in patch) e[k] = patch[k];
     S.log[dayIso] = e;
   }
-  var pendingOpDay = null, pendingOpSlot = 0;
-  function curEntry(d) { var list = days(), i = list.indexOf(d); return entry(d, i < 0 ? 1 : i); }
+  var pendingOpDay = null;
   $('logList').addEventListener('click', function (ev) {
-    var add = ev.target.closest('button[data-add]'), del = ev.target.closest('button[data-del]');
-    if (add || del) {
-      var dd = (add || del).closest('.ksa-day').getAttribute('data-d'), e = curEntry(dd), more = e.more.slice();
-      if (add) more.push('');
-      else { more.splice(+del.getAttribute('data-del') - 1, 1); }
-      setEntry(dd, { more: more, status: del ? dayStatus([e.op].concat(more), e.status) : e.status });
-      renderLog(); save();
-      return;
-    }
     var b = ev.target.closest('button[data-st]'); if (!b) return;
     var card = b.closest('.ksa-day'); setEntry(card.getAttribute('data-d'), { status: b.getAttribute('data-st') });
     renderLog(); save();
@@ -828,11 +771,10 @@ input[type=date]{min-width:0;max-width:100%}
     var d = card.getAttribute('data-d');
     if (ev.target.tagName === 'INPUT') { setEntry(d, { time: ev.target.value || '' }); save(); return; }
     if (ev.target.tagName === 'SELECT') {
-      var v = ev.target.value, slot = +(ev.target.getAttribute('data-slot') || 0);
-      if (v === '__new') { pendingOpDay = d; pendingOpSlot = slot; ksaOpenOp(); renderLog(); return; }
-      var e = curEntry(d), more = e.more.slice(), main = e.op;
-      if (slot > 0) more[slot - 1] = v; else main = v;
-      setEntry(d, { op: main, more: more, status: dayStatus([main].concat(more), e.status) });
+      var v = ev.target.value;
+      if (v === '__new') { pendingOpDay = d; ksaOpenOp(); renderLog(); return; }
+      var op = window.KSAData ? KSAData.findOp(v) : null;
+      setEntry(d, { op: v, status: op ? op.status : entry(d, 1).status });
       renderLog(); save();
     }
   });
@@ -844,12 +786,8 @@ input[type=date]{min-width:0;max-width:100%}
     var t = String($('opText').value || '').replace(/\s+/g, ' ').trim();
     if (!t) { $('opText').focus(); return; }
     var op = window.KSAData ? KSAData.addOp(t, opStatus) : { text: t, status: opStatus };
-    if (pendingOpDay) {
-      var nt = op ? op.text : t, e = curEntry(pendingOpDay), more = e.more.slice(), main = e.op;
-      if (pendingOpSlot > 0) more[pendingOpSlot - 1] = nt; else main = nt;
-      setEntry(pendingOpDay, { op: main, more: more, status: dayStatus([main].concat(more), e.status, nt, opStatus) });
-    }
-    pendingOpDay = null; pendingOpSlot = 0; ksaCloseModal('opModal'); renderLog(); save();
+    if (pendingOpDay) setEntry(pendingOpDay, { op: op ? op.text : t, status: opStatus });
+    pendingOpDay = null; ksaCloseModal('opModal'); renderLog(); save();
   };
 
   /* ---------- أزرار الاختيار ---------- */
@@ -859,7 +797,7 @@ input[type=date]{min-width:0;max-width:100%}
   $('opStSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; opStatus = b.getAttribute('data-v'); segSet('opStSeg', opStatus); });
 
   /* ---------- العميل والتاريخ ---------- */
-  window.ksaCloseModal = function (id) { $(id).classList.remove('active'); if (id === 'opModal' && pendingOpDay) { pendingOpDay = null; pendingOpSlot = 0; renderLog(); } };
+  window.ksaCloseModal = function (id) { $(id).classList.remove('active'); if (id === 'opModal' && pendingOpDay) { pendingOpDay = null; renderLog(); } };
   window.ksaOpenClient = function () { $('modalCompany').value = S.selectedCompany || ''; ksaClientPreview(); $('clientModal').classList.add('active'); };
   window.ksaClientPreview = function () { var c = $('modalCompany').value; $('modalClientPreview').textContent = c ? 'Saudi Aramco c/o ' + c.toUpperCase() + ' Company' : '---'; };
   window.ksaSaveClient = function () { S.selectedClient = 'Saudi Aramco'; S.selectedCompany = $('modalCompany').value; showClient(); ksaCloseModal('clientModal'); save(); };
