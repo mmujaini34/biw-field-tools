@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="om-parts.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -102,6 +103,34 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(34px + env(safe-area-i
 .dev b{color:#fff}
 .dev button{margin-top:10px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;font-size:12.5px;font-weight:700}
 .dev button:active{background:rgba(255,156,138,.18);border-color:#ff9c8a}
+
+/* ---------- القطع (v3.18.0) ---------- */
+.eng.parts{border-color:rgba(159,216,200,.45);background:rgba(159,216,200,.07);margin-bottom:16px}
+.eng.parts .av{background:rgba(159,216,200,.14);border-color:rgba(159,216,200,.6);color:#bdebdd;font-size:13px}
+.pbar{display:flex;gap:8px;margin:0 0 12px}
+.pbar input{flex:1;min-width:0;padding:12px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);
+  color:#fff;font:inherit;font-size:15px;direction:ltr;text-align:left;outline:none}
+.pbar input:focus{border-color:#ffc46a}
+.padd{flex:none;padding:0 14px;border-radius:13px;border:1px solid #ffc46a;background:#ffc46a;color:#1a1208;font-size:14px;font-weight:800}
+.pt{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.pt .tx{flex:1;min-width:0;direction:ltr;text-align:left}
+.pt .pn{display:block;font-size:15px;font-weight:800;word-break:break-all}
+.pt .ds{display:block;margin-top:2px;font-size:13px;color:rgba(244,238,230,.78);line-height:1.35}
+.pt .sn{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:#9fd8c8}
+.pt .sn.na{color:rgba(244,238,230,.45)}
+.pt .ed{flex:none;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,196,106,.6);background:rgba(255,196,106,.1);color:#ffd79a;font-size:13px;font-weight:800}
+.pt .ed:active{background:rgba(255,196,106,.25)}
+.fm label{display:block;margin:14px 0 6px;font-size:13px;font-weight:800;color:rgba(244,238,230,.8)}
+.fm input{display:block;width:100%;padding:13px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);
+  color:#fff;font:inherit;font-size:16px;direction:ltr;text-align:left;outline:none;text-transform:uppercase}
+.fm input:focus{border-color:#ffc46a;background:rgba(255,196,106,.08)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px 8px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);font-size:14px;font-weight:800}
+.seg button.on{border-color:#9fd8c8;background:rgba(159,216,200,.18);color:#d8fff3}
+.fm .go{margin-top:20px}
+.del{display:block;width:100%;margin-top:10px;padding:13px 12px;border-radius:13px;border:1px solid rgba(255,140,120,.6);background:transparent;color:#ffb3a3;font-size:15px;font-weight:800}
+.del:active{background:rgba(255,140,120,.15)}
+.fm .msg{text-align:center}
 
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;max-width:88vw;padding:11px 16px;border-radius:999px;
   background:#2a2029;border:1px solid rgba(255,196,106,.5);color:#fff;font-size:13.5px;font-weight:700;
@@ -238,6 +267,17 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(34px + env(safe-area-i
   /* ---------- 1) المهندسين ---------- */
   function engineersView(){
     clear();
+    var pb=el('button','eng parts');pb.type='button';
+    pb.appendChild(el('span','av ltr','P/N'));
+    var ptx=el('span','tx');
+    ptx.appendChild(el('span','nm','PARTS'));
+    ptx.appendChild(el('span','sub','قائمة القطع — إضافة وتعديل وحذف'));
+    pb.appendChild(ptx);
+    var nLive=livePartsCount();
+    var pc=el('span','cnt'+(nLive?'':' zero'),nLive?String(nLive):'—');pc.id='partsCnt';
+    pb.appendChild(pc);
+    pb.onclick=function(){location.hash='#/parts';};
+    view.appendChild(pb);
     view.appendChild(el('p','note','اختر المهندس لعرض ملفاته. المجموع: '+items.length+' ملف.'));
     ENGINEERS.forEach(function(name,i){
       var mine=of(name);
@@ -340,9 +380,153 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(34px + env(safe-area-i
     return d;
   }
 
+  /* ---------- القطع (v3.18.0): قائمة وحدة لعمان — أي تغيير يطلع عند كل المهندسين ---------- */
+  var PFN='https://szomlyrlpznrdyewknec.supabase.co/functions/v1/biw-parts';
+  var parts=null, partsQ='', partsLoading=null;
+  function papi(action,body){
+    return fetch(PFN+'?a='+action,{method:'POST',headers:{'Content-Type':'application/json','x-app-token':TOKEN},body:JSON.stringify(body||{}),cache:'no-store'})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){j.status=r.status;return j;});});
+  }
+  function cachedParts(){
+    try{var c=JSON.parse(localStorage.getItem('biw_parts_cache')||'null');if(c&&Array.isArray(c.items)&&c.items.length)return c.items;}catch(e){}
+    return null;
+  }
+  function gotParts(list){
+    parts=list;
+    if(window.OMParts){try{OMParts.setServerList(list);}catch(e){}}   /* أدوات هذا الجهاز تتحدث على طول */
+    var pc=document.getElementById('partsCnt');
+    if(pc){var n=livePartsCount();pc.textContent=n?String(n):'—';pc.className='cnt'+(n?'':' zero');}
+  }
+  function livePartsCount(){var l=parts||cachedParts();return l?l.filter(function(x){return !x.deleted;}).length:0;}
+  function loadParts(){
+    if(partsLoading)return partsLoading;
+    partsLoading=papi('list',{}).then(function(j){
+      partsLoading=null;
+      if(j.ok&&Array.isArray(j.items)){gotParts(j.items);return null;}
+      return problem(j);
+    },function(){partsLoading=null;return 'ما فيه اتصال بالإنترنت';});
+    return partsLoading;
+  }
+  function onPartsRoute(){return /^#\/parts(\/|$)/.test(location.hash);}
+
+  function partsView(){
+    clear();
+    view.appendChild(crumb('#/',['PARTS']));
+    view.appendChild(el('p','note','أي إضافة أو تعديل أو حذف هنا يطلع عند كل المهندسين في التايم شيت والتايم شيت الحر وتقرير التركيب.'));
+    var list=parts||cachedParts();
+    var bar=el('div','pbar');
+    var q=document.createElement('input');
+    q.type='search';q.placeholder='Search P/N or Description';q.value=partsQ;q.setAttribute('aria-label','بحث');
+    q.setAttribute('autocapitalize','characters');q.setAttribute('autocorrect','off');q.spellcheck=false;
+    var add=el('button','padd','+ إضافة قطعة');add.type='button';
+    add.onclick=function(){location.hash='#/parts/new';};
+    bar.appendChild(q);bar.appendChild(add);
+    view.appendChild(bar);
+    var box=el('div','');
+    view.appendChild(box);
+    function paint(){
+      while(box.firstChild)box.removeChild(box.firstChild);
+      if(!list){box.appendChild(el('div','empty-box',partsLoading?'جاري تحميل القطع…':'تعذر تحميل القطع — تأكد من النت واضغط ⟳ تحديث'));return;}
+      var t=partsQ.trim().toLowerCase();
+      var live=list.filter(function(x){return !x.deleted&&(!t||String(x.part).toLowerCase().indexOf(t)!==-1||String(x.desc).toLowerCase().indexOf(t)!==-1);});
+      if(!live.length){box.appendChild(el('div','empty-box','ما في قطعة بهذا البحث.'));return;}
+      live.forEach(function(x){
+        var r=el('div','pt');
+        var tx=el('div','tx');
+        tx.appendChild(el('span','pn',x.part));
+        tx.appendChild(el('span','ds',x.desc));
+        tx.appendChild(el('span','sn'+(x.serialRequired===false?' na':''),x.serialRequired===false?'S/N: N/A':'S/N: REQUIRED'));
+        r.appendChild(tx);
+        var b=el('button','ed','تعديل');b.type='button';
+        b.onclick=function(){location.hash='#/parts/'+x.id;};
+        r.appendChild(b);
+        box.appendChild(r);
+      });
+    }
+    q.addEventListener('input',function(){partsQ=q.value;paint();});
+    paint();
+    if(!parts){
+      loadParts().then(function(err){
+        if(!onPartsRoute())return;
+        if(err&&err.indexOf('الرقم السري')!==-1){lock();return;}
+        if(err){if(list)toast(err);else paint();return;}
+        if(location.hash==='#/parts'){var y=window.scrollY;partsView();window.scrollTo(0,y);}
+      });
+      paint();
+    }
+  }
+
+  function partForm(key){
+    var list=parts||cachedParts();
+    var isNew=key==='new', it=null;
+    if(!isNew&&list)list.forEach(function(x){if(String(x.id)===String(key)&&!x.deleted)it=x;});
+    if(!isNew&&!it){location.hash='#/parts';return;}
+    clear();
+    view.appendChild(crumb('#/parts',['PARTS',isNew?'NEW':it.part]));
+    var f=document.createElement('form');f.className='fm';f.noValidate=true;
+    function field(label,val,ph){
+      f.appendChild(el('label','',label));
+      var i=document.createElement('input');i.value=val||'';i.placeholder=ph;
+      i.setAttribute('autocapitalize','characters');i.setAttribute('autocorrect','off');i.spellcheck=false;
+      f.appendChild(i);return i;
+    }
+    var pn=field('Part Number',it?it.part:'','RKULK5302-CD2');
+    var ds=field('Description',it?it.desc:'','REWORK KIT, UNI-LOK SURF C1D2 FTNGS, GAL');
+    f.appendChild(el('label','','Serial Number'));
+    var sr=it?it.serialRequired!==false:true;
+    var seg=el('div','seg');
+    var yes=el('button','','إجباري');yes.type='button';
+    var no=el('button','ltr','N/A');no.type='button';
+    function paintSeg(){yes.className=sr?'on':'';no.className='ltr'+(sr?'':' on');}
+    yes.onclick=function(){sr=true;paintSeg();};no.onclick=function(){sr=false;paintSeg();};
+    paintSeg();seg.appendChild(yes);seg.appendChild(no);f.appendChild(seg);
+    var go=el('button','go',isNew?'إضافة القطعة':'حفظ التعديل');go.type='submit';
+    f.appendChild(go);
+    var del=null;
+    if(!isNew){del=el('button','del','حذف القطعة');del.type='button';f.appendChild(del);}
+    var m=el('div','msg','');f.appendChild(m);
+    view.appendChild(f);
+
+    function busy(b){go.disabled=b;if(del)del.disabled=b;}
+    function fail(j){
+      busy(false);
+      if(j.status===403){lock();return;}
+      m.textContent=j.status===409?'البارت نمبر هذا موجود بالقائمة':(j.status===404?'القطعة مب موجودة — ارجع وحدّث القائمة':problem(j));
+    }
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var P=pn.value.replace(/\s+/g,'').toUpperCase(), D=ds.value.replace(/\s+/g,' ').trim().toUpperCase();
+      if(P.length<2){m.textContent='اكتب البارت نمبر';pn.focus();return;}
+      if(D.length<2){m.textContent='اكتب الوصف (Description)';ds.focus();return;}
+      if(navigator.onLine===false){m.textContent='ما فيه نت — الحفظ يحتاج اتصال';return;}
+      busy(true);m.textContent='';
+      var body={pass:pass,part:P,desc:D,serialRequired:sr};
+      if(!isNew)body.id=it.id;
+      papi('admin-save',body).then(function(j){
+        if(!j.ok)return fail(j);
+        gotParts(j.items||[]);
+        toast(isNew?'تمت إضافة القطعة':'تم حفظ التعديل');
+        location.hash='#/parts';
+      },function(){busy(false);m.textContent='ما فيه اتصال بالإنترنت';});
+    });
+    if(del)del.onclick=function(){
+      if(!confirm('بتنحذف القطعة '+it.part+' من القائمة عند كل المهندسين. متأكد؟'))return;
+      if(navigator.onLine===false){m.textContent='ما فيه نت — الحذف يحتاج اتصال';return;}
+      busy(true);m.textContent='';
+      papi('admin-delete',{pass:pass,id:it.id}).then(function(j){
+        if(!j.ok)return fail(j);
+        gotParts(j.items||[]);
+        toast('تم حذف القطعة');
+        location.hash='#/parts';
+      },function(){busy(false);m.textContent='ما فيه اتصال بالإنترنت';});
+    };
+  }
+
   /* ---------- التنقل ---------- */
   function route(){
     if(!pass||!items){lockView('');return;}
+    var pm=location.hash.match(/^#\/parts(?:\/(new|\d+))?$/);
+    if(pm){if(pm[1])partForm(pm[1]);else partsView();window.scrollTo(0,0);return;}
     var m=location.hash.match(/^#\/e\/([0-4])(?:\/([a-z-]+))?$/);
     if(!m){engineersView();}
     else if(m[2]){docsView(+m[1],m[2]);}
@@ -353,6 +537,7 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(34px + env(safe-area-i
   document.getElementById('lockBtn').onclick=lock;
   document.getElementById('refreshBtn').onclick=function(){
     var b=this;b.disabled=true;
+    parts=null;
     load(pass).then(function(err){b.disabled=false;if(err){toast(err);if(err==='الرقم السري غلط')lock();}else toast('تم التحديث');});
   };
 
