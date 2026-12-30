@@ -152,7 +152,7 @@ function byDate(rows,L){
   var by={},ord=[];rows.forEach(function(r){var k=filter==='o'?(r.date||'')+'|'+(r.note||''):(r.b||'')+'|'+r.recv;if(!by[k]){by[k]=[];ord.push(k);}by[k].push(r);});
   if(filter==='o')ord.sort();
   ord.reverse().forEach(function(k){
-    var l=by[k],g=el('div','grp'),h=el('button','gh bar2'),n=el('span','n'),r=l[0],dt=filter==='o'?r.date:r.recv;h.type='button';
+    var l=by[k],g=el('div','grp'),h=el('button','gh bar2'),n=el('span','n'),r=l[0],dt=filter==='o'||r.note===S.OUTNOTE&&!r.recv?r.date:r.recv;h.type='button';
     n.appendChild(el('b','',dt?dmy(dt):'بدون تاريخ'));n.appendChild(document.createTextNode(' · '));n.appendChild(bdi(filter==='o'?(r.note||'Removed from Truck'):l.length+' P/N'));if(filter==='o')n.appendChild(document.createTextNode(' · '+l.length));
     h.appendChild(n);h.setAttribute('aria-expanded',!!open['d'+k]);h.onclick=function(){open['d'+k]=!open['d'+k];render();};g.appendChild(h);
     if(open['d'+k])l.forEach(function(x){g.appendChild(rowEl(x,true));});L.appendChild(g);
@@ -281,7 +281,7 @@ function askDir(){
   var p=sheet('إيش بترفع؟'),t=field(p,'التاريخ',dateInp());p.className='in menu';
   function go(x){return function(){dir=x;dirDate=t.value||S.today();shut();$('file').click();};}
   mb(p,'أخذت: من الستور إلى السيارة','تدخل في ستوكك',go('in'));
-  var b=btn('رجعت: من السيارة إلى الستور','',go('out'));b.appendChild(el('small','','تطلع من عهدتك وترجع للورشة'));b.disabled=!d.rows.length;p.appendChild(b);
+  var b=btn('رجعت: من السيارة إلى الستور','',go('out'));b.appendChild(el('small','','تطلع من عهدتك وترجع للورشة'));p.appendChild(b);
   b=btn('تايم شيت','',go('ts'));b.appendChild(el('small','','سواه مهندس ثاني؟ يقراه ويخصم اللي من عندك'));b.disabled=!d.rows.length;p.appendChild(b);
   p.appendChild(btn('إلغاء','',shut));
 }
@@ -498,35 +498,38 @@ function review(list,bad){
 
 /* رجعت: كل قطعة في الملف تنربط بسطرها في الستوك وتطلع منه */
 function reviewOut(list,bad){
-  d=S.load();var used={},items=[],seen={};
+  d=S.load();var used={},items=[],seen={},empty=!d.rows.length,skip=0;
   list.forEach(function(x){
+    if(x.status&&S.status(x.status)!==ST.TRUCK){skip+=Math.max(1,parseInt(x.qty,10)||1);return;}   /* في الشيت مركبة أو طالعة من قبل */
     var c=x.sure?{pn:S.cleanPn(x.pn),how:'ok'}:S.canon(x.pn),sn=S.cleanSn(x.sn),n=sn?1:Math.max(1,Math.min(200,parseInt(x.qty,10)||1));if(!c.pn)return;
     if(sn){var k=S.pnKey(c.pn)+'|'+sn;if(seen[k])return;seen[k]=1;}
-    while(n--)items.push({pn:c.pn,sn:sn,low:x.low});
+    while(n--)items.push({pn:c.pn,sn:sn,recv:x.recv||'',low:x.low});
   });
   function find(i){
     if(i.sn)return S.bySn(d,i.sn,i.pn);
     var l=d.rows.filter(function(r){return !used[r.id]&&!r.sn&&r.status===ST.TRUCK&&S.pnKey(r.pn)===S.pnKey(i.pn);});return l.filter(S.isIssue)[0]||l[0]||null;
   }
   var p=sheet('من السيارة إلى الستور','بترجع للورشة بتاريخ '+dmy(dirDate)+'. شيل الصح عن اللي ما رجعته.'),sm=el('p');p.appendChild(sm);(bad||[]).forEach(function(b){p.appendChild(el('div','err',b));});
-  function sum(){sm.textContent='بيطلع من عهدتك '+items.filter(function(i){return i.on&&i.r;}).length+' قطعة.';}
+  if(skip)p.appendChild(el('p','',skip+' قطعة مكتوبة في الملف Installed أو Removed from Truck، فما تنحسب.'));
+  function sum(){sm.textContent='بيطلع من عهدتك '+items.filter(function(i){return i.on;}).length+' قطعة، وتنكتب عليها '+S.OUTNOTE+'.';}
   var box=el('div'),dt=el('details'),su=el('summary'),nn=0;p.appendChild(box);
-  function link(i){if(i.r)delete used[i.r.id];i.r=find(i);if(i.r&&(used[i.r.id]||i.r.status===ST.OUT)){i.gone=i.r.status===ST.OUT;i.r=null;}else i.gone=false;if(i.r)used[i.r.id]=1;i.on=!!i.r&&i.r.status===ST.TRUCK;}
+  function link(i){if(i.r)delete used[i.r.id];i.r=find(i);if(i.r&&(used[i.r.id]||i.r.status===ST.OUT)){i.gone=i.r.status===ST.OUT;i.r=null;}else i.gone=false;if(i.r)used[i.r.id]=1;i.on=i.r?i.r.status===ST.TRUCK:empty&&!i.gone;}
   items.forEach(link);
   items.forEach(function(i){
     var r=el('div','ri'),c=el('input'),a=inp('text',i.pn,true),b=inp('text',i.sn,true),x=el('div','x');c.type='checkbox';c.setAttribute('aria-label','إرجاع '+i.pn);a.setAttribute('aria-label','P/N');b.setAttribute('aria-label','S/N');b.placeholder='بدون سيريال';
-    function draw(){c.checked=i.on;c.disabled=!i.r;var w=!i.r?(i.gone?'طالعة من ستوكك من قبل':'مب موجودة في ستوكك'):i.r.status!==ST.TRUCK?desc(i.r):i.low?'القراءة مب واضحة، قارنها بالصورة':'';x.className='x'+(w?' w':'');x.textContent=w||desc(i.r);sum();}
+    function draw(){c.checked=i.on;c.disabled=i.gone;var w=!i.r?(i.gone?'طالعة من ستوكك من قبل':empty?'':'مب موجودة في ستوكك. علّم عليها إذا رجعتها'):i.r.status!==ST.TRUCK?desc(i.r):i.low?'القراءة مب واضحة، قارنها بالصورة':'';x.className='x'+(w?' w':'');x.textContent=w||(i.r?desc(i.r):S.OUTNOTE);sum();}
     c.onchange=function(){i.on=c.checked;sum();};a.onchange=b.onchange=function(){i.pn=S.cleanPn(a.value);i.sn=S.cleanSn(b.value);link(i);draw();};
-    r.appendChild(c);r.appendChild(a);r.appendChild(b);r.appendChild(x);draw();if(i.r&&i.on){dt.appendChild(r);nn++;}else box.appendChild(r);
+    r.appendChild(c);r.appendChild(a);r.appendChild(b);r.appendChild(x);draw();if(i.on&&(i.r||empty)){dt.appendChild(r);nn++;}else box.appendChild(r);
   });
   if(nn){su.textContent='شوف القطع الواضحة ('+nn+')';dt.insertBefore(su,dt.firstChild);box.appendChild(dt);}
-  ends(p,'تأكيد الإرجاع',function(){var rs=items.filter(function(i){return i.on&&i.r;}).map(function(i){return i.r;});if(!rs.length){err(p,'ما حددت ولا قطعة موجودة في ستوكك.');return;}
-    var q=fresh(rs);q.forEach(function(r){S.workshop(r,dirDate);});finish('In IBD Store · '+q.length+' قطعة');});
+  ends(p,'تأكيد الإرجاع',function(){var on=items.filter(function(i){return i.on&&i.pn;});if(!on.length){err(p,'ما حددت ولا قطعة.');return;}
+    fresh(on.filter(function(i){return i.r;}).map(function(i){return i.r;})).forEach(function(r){S.workshop(r,dirDate,S.OUTNOTE);});
+    var add=on.filter(function(i){return !i.r;});if(add.length)S.outRows(d,add,dirDate);finish('طلعت من عهدتك '+on.length+' قطعة');});
 }
 
 /* ---------- الشيت ---------- */
 function ordered(){   /* ترتيب الشيت: دفعة، خط عريض، دفعة */
-  var o=[],p=null;d.rows.forEach(function(r){var k=r.b||'';if(p!==null&&k!==p)o.push({bar:1,h:(d.batches[k]||{}).h||''});p=k;o.push(r);});return o;}
+  var o=[],p=null;d.rows.forEach(function(r){var k=r.b||'';var b=d.batches[k]||{};if(k!==p&&(p!==null||b.out))o.push({bar:1,h:b.h||''});p=k;o.push(r);});return o;}
 function fname(x){return 'Oman_Stock_Sheet_'+(S.me()||'BIW').replace(/\s+/g,'_')+'_'+S.today()+'.'+x;}
 function out(blob,name){
   var f=null;try{f=new File([blob],name,{type:blob.type});}catch(e){}
@@ -558,7 +561,7 @@ function pdf(){
     cell(0,2,y,h[3],'',{bg:'#0A3041'});cell(10,11,y,h[3],'RECENTLY Revised / Updated',{bg:'#00B0F0',b:1,z:10,l:1});y+=h[3];
     hd.forEach(function(k,i){cell(i,i+1,y,h[4],k,{bg:i<2?'#8DAADB':'#FFD863',c:i<2?'#104862':'#0070C0',b:1,z:12});});y+=h[4];
     rows.slice(g*per,g*per+per).forEach(function(r){
-      if(r.bar){for(var j=0;j<10;j++)cell(j,j+1,y,body,j===5?r.h:'',{bg:'#FFC000',b:1,z:11});y+=body;return;}
+      if(r.bar){for(var j=0;j<10;j++)cell(j,j+1,y,body,'',{bg:'#FFC000'});cell(0,10,y,body,r.h,{nb:1,b:1,z:12});y+=body;return;}
       [r.pn,r.sn,mdy(r.recv),r.status,mdy(r.date),r.note,r.client,r.well,r.pmm,r.job].forEach(function(v,i){
         var o={z:12};if(i===0)o={z:9,f:HEL,l:1,nb:1,bg:bg[r.status]};else if(i===3)o={z:12,f:APT,l:1};else if(i===4)o.l=1;
         else if(i===8)o={z:11,f:APT,l:1,bg:v==='NO'?'#92D050':v==='YES'?'#FF0000':''};else if(i===9){o.l=1;o.bg=v==='SIGNED OFF'?'#92D050':v==='PENDING ISSUE'?'#FF0000':'';}

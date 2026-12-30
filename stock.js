@@ -88,6 +88,13 @@
     return d;
   }
   /* كل حاجة تبقى سنة كاملة من آخر حركة (تركيب، رجوع، تسليم) وبعدها تنحذف. اللي في السيارة ما ينحذف أبدًا */
+  /* رجعت أغراض مب مسجلة في الستوك: تنكتب طالعة من العهدة، تحت خط عريض بتاريخها */
+  var OUTNOTE = 'Out from car to the store';
+  function outRows(d, list, date) {
+    var last = d.rows[d.rows.length - 1], lb = last && d.batches[last.b], id = lb && lb.out && lb.d === date ? last.b : uid();
+    if (!d.batches[id]) d.batches[id] = { d: date, h: date.slice(8) + '/' + date.slice(5, 7) + '/' + date.slice(0, 4) + ' - OUT FROM CAR TO THE STORE', out: 1 };
+    list.forEach(function (x) { d.rows.push(makeRow({ b: id, pn: x.pn, sn: x.sn, recv: x.recv, status: ST.OUT, date: date, note: OUTNOTE, first: OUTNOTE })); });
+  }
   function yearOver(r, now) {
     if (r.status === ST.TRUCK) return false;
     var a = r.at && r.at > (r.date || '') ? r.at : r.date; if (!isIso(a)) return false;
@@ -128,9 +135,9 @@
     r.note = o.note || r.keep || ''; if (o.ts) r.ts = o.ts; else delete r.ts;
     log(r, r.date, 'تركبت في حفرة ' + o.well + (o.ts ? ' (من التايم شيت)' : ''));
   }
-  function workshop(r, date) {
-    leave(r); r.status = ST.OUT; r.date = date || today(); r.well = ''; r.client = ''; r.pmm = ''; r.note = 'In IBD Store'; delete r.ts;
-    log(r, r.date, 'In IBD Store');
+  function workshop(r, date, note) {
+    leave(r); r.status = ST.OUT; r.date = date || today(); r.well = ''; r.client = ''; r.pmm = ''; r.note = note || 'In IBD Store'; delete r.ts;
+    log(r, r.date, r.note);
   }
   /* الأسماء مثل ما مكتوبة في الشيت: To Hamed / From Said */
   function short(n) { return { 'Mohammed Mujaini': 'Mohammed M', 'Mohammed Busaidi': 'Mohammed B', 'Said Mujaini': 'Said', 'Hamed Sadi': 'Hamed', 'Omar Al Husaini': 'Omar' }[n] || n; }
@@ -293,6 +300,6 @@
     KEY: KEY, PREV: PREV, ST: ST, ENGINEERS: ENGINEERS, load: load, save: save, blank: blank, uid: uid, today: today, iso: iso, isIso: isIso,
     cleanPn: cleanPn, cleanSn: cleanSn, pnKey: pnKey, wellKey: wellKey, status: status, me: me, makeRow: makeRow, bySn: bySn, log: log,
     install: install, workshop: workshop, sent: sent, back: back, packTransfer: packTransfer, readTransfer: readTransfer, acceptTransfer: acceptTransfer,
-    applySheet: applySheet, queueSheet: queueSheet, stampPdf: stampPdf, readPdf: readPdf, cleanSheet: cleanSheet, findJob: findJob, lines: lines, sstFor: sstFor, remark: remark, issue: issue, signed: signed, short: short, batch: batch, inTruck: inTruck, isIssue: isIssue, canon: canon, catalog: catalog, latin: latin
+    applySheet: applySheet, queueSheet: queueSheet, outRows: outRows, OUTNOTE: OUTNOTE, stampPdf: stampPdf, readPdf: readPdf, cleanSheet: cleanSheet, findJob: findJob, lines: lines, sstFor: sstFor, remark: remark, issue: issue, signed: signed, short: short, batch: batch, inTruck: inTruck, isIssue: isIssue, canon: canon, catalog: catalog, latin: latin
   };
 })(window);
