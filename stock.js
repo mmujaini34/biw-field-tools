@@ -192,7 +192,7 @@
   function cleanSheet(o) {
     if (!o || !Array.isArray(o.items)) return null;
     var str = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
-    return { well: str(o.well, 30), from: isIso(o.from) ? o.from : '', to: isIso(o.to) ? o.to : '', client: str(o.client, 60).replace(/baker\s*hughes/i, 'BH'), pmm: o.pmm === 'YES' || o.pmm === 'NO' ? o.pmm : '',
+    return { well: str(o.well, 30), from: isIso(o.from) ? o.from : '', to: isIso(o.to) ? o.to : '', client: str(o.client, 60).replace(/baker\s*hughes/i, 'BH').replace(/\s*\/\s*/g, '/'), pmm: o.pmm === 'YES' || o.pmm === 'NO' ? o.pmm : '',
       eng: (Array.isArray(o.eng) ? o.eng : []).filter(function (n) { return ENGINEERS.indexOf(n) !== -1; }),
       items: o.items.slice(0, 100).filter(Boolean).map(function (i) { return { qty: str(i.qty, 6), part: str(i.part, 40), serial: str(i.serial, 400), serialRequired: i.serialRequired !== false }; }) };
   }
