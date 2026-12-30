@@ -34,14 +34,9 @@
     order.forEach(function (k, i) { if (i) p.appendChild(document.createTextNode('، ')); p.appendChild(el('bdi', '', k + (n[k] > 1 ? ' ×' + n[k] : ''))); });
     parent.appendChild(p);
   }
-  function variants(d) {   /* SST المقاسات الموجودة فعلاً في ستوكه */
-    var o = {}; d.rows.forEach(function (r) { if (/^SST/.test(S.pnKey(r.pn))) o[r.pn] = (o[r.pn] || 0) + (r.status === S.ST.TRUCK ? 1 : 0); });
-    return Object.keys(o).sort().map(function (k) { return { pn: k, left: o[k] }; });
-  }
-  function show(s, res, d) {
+  function show(s, res) {
     css(); close();
-    var opts = res.ask.length ? variants(d) : [];
-    if (!res.done.length && !res.freed.length && !res.missing.length && !res.busy.length && !opts.length) return;
+    if (!res.done.length && !res.freed.length && !res.missing.length && !res.busy.length) return;
     box = el('div'); box.id = 'stkBox'; box.setAttribute('role', 'status'); var w = el('div', 'in'); box.appendChild(w);
     var h = el('h4'); h.appendChild(document.createTextNode(res.done.length || res.freed.length ? 'الستوك تحدّث — حفرة ' : 'الستوك — حفرة ')); h.appendChild(el('bdi', '', s.well)); w.appendChild(h);
     line(w, '', 'انخصم:', res.done.filter(function (r) { return res.auto.indexOf(r) === -1; }));
@@ -49,36 +44,14 @@
     line(w, '', 'رجع للسيارة (انشال من التايم شيت):', res.freed);
     line(w, 'w', 'مب موجود في ستوكك، ما انخصم:', res.missing);
     line(w, 'w', 'مسجل قبل إنه مركب أو طالع، ما تغير:', res.busy);
-    if (opts.length) {
-      var q = el('div', 'q'), pick = {}; w.appendChild(q);
-      var t = el('div', 'l', 'أي SST ركبت مع '); res.ask.forEach(function (x, i) { if (i) t.appendChild(document.createTextNode('، ')); t.appendChild(el('bdi', '', x)); }); t.appendChild(document.createTextNode('؟ كل ضغطة = حبة.')); q.appendChild(t);
-      var o = el('div', 'o'); q.appendChild(o);
-      opts.forEach(function (v) {
-        var b = el('button'); b.type = 'button';
-        function draw() { b.textContent = ''; b.appendChild(el('bdi', '', v.pn + (pick[v.pn] ? ' ×' + pick[v.pn] : ''))); b.appendChild(document.createTextNode(' (باقي ' + v.left + ')')); b.className = pick[v.pn] ? 'on' : ''; }
-        b.onclick = function () { pick[v.pn] = ((pick[v.pn] || 0) + 1) % (Math.min(v.left, 9) + 1); draw(); }; b.disabled = !v.left; draw(); o.appendChild(b);
-      });
-      var one = res.ask.length === 1 && s.items.filter(function (i) { return S.cleanPn(i.part) === res.ask[0]; }).reduce(function (a, i) { return a + (parseInt(i.qty, 10) || 1); }, 0) === 1;
-      var chk = el('input'); chk.type = 'checkbox';
-      if (one) { var lb = el('label'); lb.appendChild(chk); var sp = el('span', '', 'خليها تلقائي كل مرة مع '); sp.appendChild(el('bdi', '', res.ask[0])); lb.appendChild(sp); q.appendChild(lb); }
-      var go = el('button', 'go', 'تأكيد'); go.type = 'button'; w.appendChild(go);
-      go.onclick = function () {
-        var ex = Object.keys(pick).filter(function (k) { return pick[k]; }).map(function (k) { return { pn: k, qty: pick[k] }; });
-        run(s, ex, one && chk.checked ? res.ask[0] : null);
-      };
-      var no = el('button', 'go', 'بدون SST'); no.type = 'button'; no.style.cssText = 'background:#fff;color:#17262B'; no.onclick = function () { run(s, [], null); close(); }; w.appendChild(no);
-    } else { var c = el('button', 'go', 'تمام'); c.type = 'button'; c.onclick = close; w.appendChild(c); }
+    var c = el('button', 'go', 'تمام'); c.type = 'button'; c.onclick = close; w.appendChild(c);
     document.body.appendChild(box);
   }
-  function run(s, extra, rulePn) {
-    var d = S.load(); if (!d.rows.length) return;
-    if (rulePn) d.rules[S.pnKey(rulePn)] = extra;
-    var well = S.wellKey(s.well);
-    if (!well) { return; }
-    var res = S.applySheet(d, s, extra || null);
+  function run(s) {
+    var d = S.load(); if (!d.rows.length || !S.wellKey(s.well)) return;
+    var res = S.applySheet(d, s);
     try { S.save(d); } catch (e) { alert('الستوك ما انحفظ: ذاكرة التليفون ممتلئة.'); return; }
-    if (extra) { var done = res.done; if (!done.length && !res.freed.length && !res.missing.length) { close(); return; } }
-    show(s, res, d);
+    show(s, res);
   }
   function hook() {
     var prev = g.createPdfBlob; if (typeof prev !== 'function' || prev.__stk) return;
