@@ -10,8 +10,8 @@
     co = /^baker/i.test(co) ? 'BH' : co; if (co && client.toUpperCase() !== co.toUpperCase()) client = client ? client + '/' + co : co;   /* مثل الشيت: PDO/BH */
     var items = g.TS_ITEMS_FINAL && g.TS_ITEMS_FINAL.length ? g.TS_ITEMS_FINAL : null;
     if (!items) { try { items = savedItemRows; } catch (e) { items = []; } }
-    var m = val('motorTypeInput');
-    return { well: val('wellInput'), from: val('dateFromInput'), to: val('dateToInput') || val('dateFromInput'), client: client, items: items || [], pmm: /^pmm$/i.test(m) || (items || []).some(function (i) { return i && S.pnKey(i.part) === 'PMM001'; }) ? 'YES' : (m ? 'NO' : '') };
+    var m = val('motorTypeInput'), eng = []; try { eng = selectedEngineerNames.slice(); } catch (e) {}
+    return { well: val('wellInput'), from: val('dateFromInput'), to: val('dateToInput') || val('dateFromInput'), client: client, items: items || [], eng: eng, pmm: /^pmm$/i.test(m) || (items || []).some(function (i) { return i && S.pnKey(i.part) === 'PMM001'; }) ? 'YES' : (m ? 'NO' : '') };
   }
   function run(s) {
     var d = S.load(); if (!S.queueSheet(d, s)) return;

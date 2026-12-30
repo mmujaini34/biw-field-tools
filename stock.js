@@ -207,13 +207,13 @@
     return true;
   }
 
-  /* ans: { off: {رقم السطر: 1} ما ركبها, sst: {'SST 60': 1} } — لازم يجي من تأكيد المهندس */
+  /* ans.want: اللي أكد المهندس إنه ركبه من عنده [{pn, sn, job}], ans.sst: {'SST 60': 1}, ans.mem: جواباته، تنعرض له إذا طلع التايم شيت مرة ثانية */
   function applySheet(d, s, ans) {
-    ans = ans || {}; var off = ans.off || {}, sst = ans.sst || {}, bad = ans.bad || {};
+    ans = ans || {}; var sst = ans.sst || {};
     var res = { done: [], freed: [], missing: [], busy: [], job: null };
-    var want = lines(s.items).map(function (w, i) { w.job = bad[i] ? 'PENDING ISSUE' : 'SIGNED OFF'; return w; }).filter(function (w, i) { return !off[i]; }), info = info0(s), job = findJob(d, s);
+    var want = (ans.want || []).slice(), info = info0(s), job = findJob(d, s);
     if (!job) { job = { id: uid() }; d.jobs.push(job); }
-    job.well = info.well; job.wk = info.wk; job.from = info.from; job.to = info.to; job.sig = sig(s); job.sst = sst;
+    job.well = info.well; job.wk = info.wk; job.from = info.from; job.to = info.to; job.sig = sig(s); job.sst = sst; job.mem = ans.mem || {};
     var o = { well: info.well, client: s.client || '', date: info.to || today(), pmm: s.pmm || '', ts: job.id };
     /* ركبها بيده في نفس الحفرة قبل ما يطلع التايم شيت: نربطها به وما نخصم ثانية */
     function byHand(r) {
