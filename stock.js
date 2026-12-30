@@ -1,8 +1,8 @@
-/* BIW Field Tools — engineer's own stock (v3.19.1).
+/* BIW Field Tools — engineer's own stock (v3.20.0).
    - Everything stays on this phone (localStorage). Nothing here is uploaded.
    - One row = one physical piece, also for parts without a serial number (S/N "1" on the sheet).
-   - A time sheet PDF moves its pieces to "Installed" with well, client and date. The same time sheet
-     generated again is corrected, never deducted twice. */
+   - A time sheet PDF only leaves a question: nothing is deducted until the engineer confirms what he installed
+     (and how many SST). The same time sheet generated again is corrected, never deducted twice. */
 (function (g) {
   'use strict';
   if (g.BIWStock) return;
@@ -28,11 +28,11 @@
   function rawKey(v) { return latin(v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function pnKey(v) { var k = rawKey(v); return ALIAS[k] || k; }
   /* أرقام مكتوبة غلط في شيتات قديمة: القائمة هي المرجع */
-  var ALIAS = { 'A170295': 'A1770295', 'WKSPT120F9F99': 'WKSPT120F99F99' };
+  var ALIAS = { 'A170295': 'A1770295', 'WKSPT120F9F99': 'WKSPT120F99F99', 'WKSPTF99F99': 'WKSPT120F99F99', 'ULK5520': 'ULK5502', 'ULK5540': 'ULK5504', 'P1250301': 'P1520301' };
 
   /* ---------- قائمة القطع: المرجع للأرقام ---------- */
   var BASE = ['ULK55-04', 'ULK55-02', 'ULK56-04', 'ULK56-02', 'SPT120-F99-F99', 'ULK5302-CD2', 'P300-0220-40', 'P300-0220-45', 'P300-0220-50', 'P300-0220-60', 'P300-0220-20', 'P300-0220-10', 'P175-0089', 'A125-0047', 'TLK0077160-F99', 'TLK5302-CD2', 'P152-0301', 'RKTLK5302-CD2', 'P177-0237', 'A177-0295', 'WKTLK77160-F99', 'WKSPT120-F99-F99', 'SPT120-F45-R40', 'RKULK5302-CD2'];
-  var EXTRA = ['P175-0105', 'SST 60', 'SST 120'];   /* في شيت الستوك ومب في قائمة التايم شيت */
+  var EXTRA = ['P175-0105', 'TW87101-115', 'SST 60', 'SST 120'];   /* في شيت الستوك ومب في قائمة التايم شيت */
   function catalog() {
     var live = []; try { live = g.OMParts ? g.OMParts.live().map(function (x) { return x.part; }) : []; } catch (e) {}
     var o = {}, out = [];
@@ -74,12 +74,15 @@
   function me() { var v = null; try { v = localStorage.getItem('biw_identity'); } catch (e) {} return ENGINEERS.indexOf(v) !== -1 ? v : ''; }
 
   /* ---------- الحفظ ---------- */
-  function blank() { return { v: 1, rows: [], jobs: [], got: [], updated: '' }; }
+  function blank() { return { v: 1, rows: [], jobs: [], got: [], pending: [], batches: {}, updated: '' }; }
   function load() {
     var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!d || !Array.isArray(d.rows)) return blank();
-    d.jobs = d.jobs || []; d.got = d.got || []; delete d.rules;
-    d.rows.forEach(function (r) { if (ALIAS[rawKey(r.pn)]) r.pn = canon(r.pn).pn; });
+    d.jobs = d.jobs || []; d.got = d.got || []; delete d.rules; d.pending = d.pending || []; d.batches = d.batches || {};
+    d.rows.forEach(function (r) {
+      if (r.note === 'Returned to workshop') r.note = 'In IBD Store';
+      var m = /^(Sent to|Received from) (.+)$/.exec(r.note || ''); if (m) r.note = (m[1] === 'Sent to' ? 'To ' : 'From ') + short(m[2]);
+      if (ALIAS[rawKey(r.pn)]) r.pn = canon(r.pn).pn; });
     return d;
   }
   /* يرمي خطأ لو الذاكرة ممتلئة: الصفحة لازم تقول للمهندس إنه ما انحفظ */
@@ -88,22 +91,29 @@
 
   function makeRow(x) {
     var r = {
-      id: uid(), pn: cleanPn(x.pn), sn: cleanSn(x.sn), recv: isIso(x.recv) ? x.recv : '', status: x.status || ST.TRUCK,
+      id: uid(), b: x.b || '', pn: cleanPn(x.pn), sn: cleanSn(x.sn), recv: isIso(x.recv) ? x.recv : '', status: x.status || ST.TRUCK,
       date: isIso(x.date) ? x.date : '', note: String(x.note || '').trim(), client: String(x.client || '').trim(),
       well: String(x.well || '').trim(), pmm: String(x.pmm || '').trim(), job: String(x.job || '').trim(), hist: []
     };
     log(r, r.recv || today(), x.first || 'دخلت الستوك');
     return r;
   }
-  function bySn(d, sn, pn) {
+  /* نفس السيريال ممكن يكون له أكثر من سطر: رجع للستور وانأخذ مرة ثانية. الأولوية للي في السيارة، وبعده آخر سطر */
+  function bySn(d, sn, pn, ts) {
     var s = cleanSn(sn); if (!s) return null;
-    var hit = d.rows.filter(function (r) { return r.sn === s; });
-    if (pn) { var k = pnKey(pn), same = hit.filter(function (r) { return pnKey(r.pn) === k; }); return same[0] || null; }
-    return hit[0] || null;
+    var hit = d.rows.filter(function (r) { return r.sn === s && (!pn || pnKey(r.pn) === pnKey(pn)); });
+    return (ts && hit.filter(function (r) { return r.ts === ts && r.status === ST.INST; })[0]) || hit.filter(function (r) { return r.status === ST.TRUCK; })[0] || hit[hit.length - 1] || null;
+  }
+  function inTruck(d, sn, pn) { var r = bySn(d, sn, pn); return !!r && r.status === ST.TRUCK; }
+  /* الدفعة: قطع دخلت مع بعض. بين كل دفعة ودفعة الخط العريض في الشيت. h = الكلام المكتوب في الخط */
+  function batch(d, date) {
+    var last = d.rows[d.rows.length - 1], lb = last && d.batches[last.b];
+    if (lb && lb.app && lb.d === date) return last.b;
+    var id = uid(); d.batches[id] = { d: date, h: d.rows.length ? date.slice(8) + '/' + date.slice(5, 7) + '/' + date.slice(0, 4) : '', app: 1 }; return id;
   }
 
   /* ---------- الحركات ---------- */
-  function toTruck(r) { r.status = ST.TRUCK; r.date = ''; r.client = ''; r.well = ''; r.pmm = ''; if (!r.issue) r.job = ''; r.note = r.keep || ''; delete r.keep; delete r.ts; }
+  function toTruck(r) { r.status = ST.TRUCK; r.date = ''; r.client = ''; r.well = ''; r.pmm = ''; if (!isIssue(r)) r.job = ''; r.note = r.keep || ''; delete r.keep; delete r.ts; }
   function leave(r) { if (r.status === ST.TRUCK) r.keep = r.note || ''; }
   function install(r, o) {
     leave(r); r.status = ST.INST; r.well = o.well; r.client = o.client || ''; r.date = o.date || today(); r.pmm = o.pmm || '';
@@ -111,25 +121,24 @@
     log(r, r.date, 'تركبت في حفرة ' + o.well + (o.ts ? ' (من التايم شيت)' : ''));
   }
   function workshop(r, date) {
-    leave(r); r.status = ST.OUT; r.date = date || today(); r.well = ''; r.client = ''; r.pmm = ''; r.note = 'Returned to workshop'; delete r.ts;
-    log(r, r.date, 'رجعت للورشة');
+    leave(r); r.status = ST.OUT; r.date = date || today(); r.well = ''; r.client = ''; r.pmm = ''; r.note = 'In IBD Store'; delete r.ts;
+    log(r, r.date, 'In IBD Store');
   }
+  /* الأسماء مثل ما مكتوبة في الشيت: To Hamed / From Said */
+  function short(n) { return { 'Mohammed Mujaini': 'Mohammed M', 'Mohammed Busaidi': 'Mohammed B', 'Said Mujaini': 'Said', 'Hamed Sadi': 'Hamed', 'Omar Al Husaini': 'Omar' }[n] || n; }
   function sent(r, who, date) {
-    leave(r); r.status = ST.OUT; r.date = date || today(); r.well = ''; r.client = ''; r.pmm = ''; r.note = 'Sent to ' + who; delete r.ts;
-    log(r, r.date, 'انرسلت إلى ' + who);
+    leave(r); r.status = ST.OUT; r.date = date || today(); r.well = ''; r.client = ''; r.pmm = ''; r.note = 'To ' + short(who); delete r.ts;
+    log(r, r.date, 'To ' + short(who));
   }
-  /* مشكلة أو ملاحظة حرة: تنكتب في خانة Note، والمشكلة معها PENDING ISSUE. القطعة تبقى مكانها */
-  function remark(r, text, date, issue) {
-    var t = (issue ? 'ISSUE: ' : '') + text;
-    r.note = t; if (r.keep != null) r.keep = t;
-    if (issue) { r.issue = 1; r.job = 'PENDING ISSUE'; }
+  /* PENDING ISSUE: القطعة فيها مشكلة وما تتركب */
+  function isIssue(r) { return r.job === 'PENDING ISSUE'; }
+  function issue(r) { r.job = 'PENDING ISSUE'; if (r.status === ST.TRUCK) r.date = today(); log(r, today(), 'PENDING ISSUE'); }
+  function signed(r) { r.job = 'SIGNED OFF'; log(r, today(), 'SIGNED OFF'); }
+  /* أخرى: كلام المهندس في خانة Note */
+  function remark(r, text, date) {
+    r.note = text; if (r.keep != null) r.keep = text;
     if (r.status === ST.TRUCK) r.date = date || today();
-    log(r, date || today(), (issue ? 'فيها مشكلة: ' : '') + text);
-  }
-  function solved(r, date) {
-    delete r.issue; if (r.job === 'PENDING ISSUE') r.job = '';
-    if (/^ISSUE: /.test(r.note)) r.note = ''; if (/^ISSUE: /.test(r.keep || '')) r.keep = '';
-    if (r.status === ST.TRUCK) r.date = ''; log(r, date || today(), 'انحلت المشكلة');
+    log(r, date || today(), text);
   }
   function back(r, date) { var w = r.well; toTruck(r); log(r, date || today(), w ? 'رجعت للسيارة من حفرة ' + w : 'رجعت للسيارة'); }
 
@@ -147,18 +156,14 @@
     try { var o = JSON.parse(b64d(m[1].replace(/\s+/g, ''))); return o && o.i && Array.isArray(o.r) && o.r.length ? o : null; } catch (e) { return null; }
   }
   function acceptTransfer(d, o) {
-    if (d.got.indexOf(o.i) !== -1) return { again: true, added: 0, back: 0 };
-    var n = 0, b = 0;
+    if (d.got.indexOf(o.i) !== -1) return { again: true, added: 0 };
+    var n = 0, bt = batch(d, today());
     o.r.forEach(function (x) {
-      var old = bySn(d, x[1], x[0]);
-      if (old) {
-        if (old.status === ST.TRUCK) return;
-        toTruck(old); old.recv = today(); old.note = 'Received from ' + o.f; log(old, today(), 'استلمتها من ' + o.f); b++; return;
-      }
-      d.rows.push(makeRow({ pn: x[0], sn: x[1], recv: today(), note: 'Received from ' + o.f, first: 'استلمتها من ' + o.f })); n++;
+      if (inTruck(d, x[1], x[0])) return;
+      d.rows.push(makeRow({ b: bt, pn: x[0], sn: x[1], recv: today(), note: 'From ' + short(o.f), first: 'From ' + short(o.f) })); n++;
     });
     d.got.push(o.i); if (d.got.length > 200) d.got = d.got.slice(-200);
-    return { added: n, back: b };
+    return { added: n };
   }
 
   /* ---------- التايم شيت ---------- */
@@ -166,7 +171,7 @@
   function lines(items) {
     var out = [];
     (items || []).forEach(function (it) {
-      if (!it) return; var pn = cleanPn(it.part); if (!pn) return;
+      if (!it) return; var pn = cleanPn(it.part); if (!pn || pnKey(pn) === 'PMM001') return;   /* PMM001 نوع الموتور، مب قطعة ستوك: يعبي خانة PMM */
       var sns = String(it.serial || '').split(/[\/,\s]+/).map(cleanSn).filter(function (s) { return s && s !== 'N' && s !== 'A'; });
       if (it.serialRequired === false || /^n\/?a$/i.test(String(it.serial || '').trim())) sns = [];
       if (sns.length) sns.forEach(function (s) { out.push({ pn: pn, sn: s }); });
@@ -177,22 +182,38 @@
   /* SST ما ينكتب في التايم شيت: مع كل TLK حبة SST 60، ومع كل SPT حبة SST 120 */
   function sstFor(pn) { var k = pnKey(pn); return k === 'TLK87101115' ? '' : /^TLK/.test(k) ? 'SST 60' : /^SPT/.test(k) ? 'SST 120' : ''; }
 
-  function applySheet(d, s) {
-    var res = { done: [], freed: [], missing: [], busy: [], auto: [], job: null };
-    var want = lines(s.items), info = { well: String(s.well || '').trim().toUpperCase(), wk: wellKey(s.well), from: s.from || '', to: s.to || s.from || '' };
-    var sns = want.filter(function (w) { return w.sn; }).map(function (w) { return w.sn; });
-    var job = null;
-    d.jobs.forEach(function (j) {
-      if (job) return;
-      var near = overlap(j, info), same = j.wk === info.wk;
-      if (near && same) { job = j; return; }
-      if (!near && !same) return;
-      /* نفس التايم شيت بعد تصحيح رقم البئر أو التاريخ (واحد منهم بس): السيريال نفسه مركب منه */
-      if (sns.length && d.rows.some(function (r) { return r.ts === j.id && r.status === ST.INST && r.sn && sns.indexOf(r.sn) !== -1; })) job = j;
+  function info0(s) { return { well: String(s.well || '').trim().toUpperCase(), wk: wellKey(s.well), from: s.from || '', to: s.to || s.from || '' }; }
+  function sig(s) { var i = info0(s); return [i.well, i.from, i.to, s.client || '', s.pmm || '', lines(s.items).map(function (w) { return w.pn + ':' + w.sn; }).sort().join(',')].join('|'); }
+  function sameJob(a, b, shared) {
+    var near = overlap(a, b), same = a.wk === b.wk;
+    if (near && same) return true;
+    return (near || same) && shared();   /* نفس التايم شيت بعد تصحيح رقم البئر أو التاريخ (واحد منهم بس): سيريال مشترك */
+  }
+  function findJob(d, s) {
+    var i = info0(s), sns = lines(s.items).map(function (w) { return w.sn; }).filter(Boolean);
+    return d.jobs.filter(function (j) {
+      return sameJob(j, i, function () { return d.rows.some(function (r) { return r.ts === j.id && r.status === ST.INST && r.sn && sns.indexOf(r.sn) !== -1; }); });
+    })[0] || null;
+  }
+  /* طلع PDF: نسجل سؤال فقط. ما ينخصم شي قبل التأكيد */
+  function queueSheet(d, s) {
+    if (!d.rows.length || !wellKey(s.well) || !lines(s.items).length) return false;
+    var i = info0(s), g0 = sig(s), sns = lines(s.items).map(function (w) { return w.sn; }).filter(Boolean), j = findJob(d, s);
+    d.pending = d.pending.filter(function (p) {
+      return !sameJob(info0(p.s), i, function () { return lines(p.s.items).some(function (w) { return w.sn && sns.indexOf(w.sn) !== -1; }); });
     });
-    if (!job) { job = { id: uid() }; d.jobs.push(job); }
-    job.well = info.well; job.wk = info.wk; job.from = info.from; job.to = info.to;
+    if (j && j.sig === g0) return true;   /* نفسه بالضبط وتأكد من قبل */
+    d.pending.push({ id: uid(), s: s });
+    return true;
+  }
 
+  /* ans: { off: {رقم السطر: 1} ما ركبها, sst: {'SST 60': 1} } — لازم يجي من تأكيد المهندس */
+  function applySheet(d, s, ans) {
+    ans = ans || {}; var off = ans.off || {}, sst = ans.sst || {}, bad = ans.bad || {};
+    var res = { done: [], freed: [], missing: [], busy: [], job: null };
+    var want = lines(s.items).map(function (w, i) { w.job = bad[i] ? 'PENDING ISSUE' : 'SIGNED OFF'; return w; }).filter(function (w, i) { return !off[i]; }), info = info0(s), job = findJob(d, s);
+    if (!job) { job = { id: uid() }; d.jobs.push(job); }
+    job.well = info.well; job.wk = info.wk; job.from = info.from; job.to = info.to; job.sig = sig(s); job.sst = sst;
     var o = { well: info.well, client: s.client || '', date: info.to || today(), pmm: s.pmm || '', ts: job.id };
     /* ركبها بيده في نفس الحفرة قبل ما يطلع التايم شيت: نربطها به وما نخصم ثانية */
     function byHand(r) {
@@ -200,17 +221,12 @@
       var a = Date.parse(info.from || o.date) - 7 * 864e5, b = Date.parse(o.date) + 7 * 864e5, t = Date.parse(r.date);
       return !(t < a || t > b);
     }
-    /* سيريال مسجل مركب في مكان ثاني أو طالع: ما نخصم له توابع */
     function taken(w) {
-      var r = w.sn && bySn(d, w.sn, w.pn);
-      return !!r && r.status !== ST.TRUCK && !(r.ts === job.id && r.status === ST.INST) && !byHand(r);
+      var r = w.sn && bySn(d, w.sn, w.pn, job.id);
+      if (!r || (r.ts === job.id && r.status === ST.INST) || byHand(r)) return false;
+      return r.status !== ST.TRUCK || isIssue(r);
     }
-    var need = {};
-    want.forEach(function (w) { var x = sstFor(w.pn); if (x && !taken(w)) need[x] = (need[x] || 0) + 1; });
-    Object.keys(need).forEach(function (pn) {
-      var listed = want.filter(function (w) { return pnKey(w.pn) === pnKey(pn); }).length;   /* إذا كتبه بيده ما ينخصم مرتين */
-      for (var i = listed; i < need[pn]; i++) want.push({ pn: pn, sn: '', auto: true });
-    });
+    Object.keys(sst).forEach(function (pn) { for (var i = 0; i < sst[pn]; i++) want.push({ pn: pn, sn: '' }); });
 
     var mine = d.rows.filter(function (r) { return r.ts === job.id && r.status === ST.INST; }), used = {};
     function take(r, w) {
@@ -219,12 +235,12 @@
       if (r.ts === job.id && r.status === ST.INST) {
         if (r.well !== o.well || r.date !== o.date) log(r, o.date, 'تعدل التايم شيت: حفرة ' + o.well);
         r.well = o.well; r.client = o.client; r.date = o.date; r.pmm = o.pmm;
-      } else { install(r, o); res.done.push(r); }
-      if (w.auto) res.auto.push(r);
+      } else { install(r, o); r.job = 'SIGNED OFF'; res.done.push(r); }
+      if (w.job) r.job = w.job;
     }
     want.forEach(function (w) {
       if (w.sn) {
-        var r = bySn(d, w.sn, w.pn);
+        var r = bySn(d, w.sn, w.pn, job.id);
         if (!r) { res.missing.push(w); return; }
         if (used[r.id]) return;
         if (taken(w)) { res.busy.push(r); used[r.id] = 1; return; }
@@ -232,12 +248,11 @@
       }
       var k = pnKey(w.pn), hit = mine.filter(function (r) { return !used[r.id] && !r.sn && pnKey(r.pn) === k; })[0] ||
         d.rows.filter(function (r) { return !used[r.id] && !r.sn && pnKey(r.pn) === k && byHand(r); })[0] ||
-        d.rows.filter(function (r) { return !used[r.id] && !r.sn && r.status === ST.TRUCK && pnKey(r.pn) === k; }).sort(function (a, b) { return (a.issue ? 1 : 0) - (b.issue ? 1 : 0); })[0];
+        d.rows.filter(function (r) { return !used[r.id] && !r.sn && r.status === ST.TRUCK && !isIssue(r) && pnKey(r.pn) === k; })[0];
       if (hit) take(hit, w); else res.missing.push(w);
     });
     /* انشالت من التايم شيت بعد التعديل: ترجع للسيارة */
     mine.forEach(function (r) { if (!used[r.id]) { toTruck(r); log(r, today(), 'انشالت من التايم شيت: رجعت للسيارة'); res.freed.push(r); } });
-    if (!d.rows.some(function (r) { return r.ts === job.id; })) d.jobs = d.jobs.filter(function (j) { return j !== job; });
     if (d.jobs.length > 300) d.jobs = d.jobs.slice(-300);
     res.job = job.id;
     return res;
@@ -247,6 +262,6 @@
     KEY: KEY, PREV: PREV, ST: ST, ENGINEERS: ENGINEERS, load: load, save: save, blank: blank, uid: uid, today: today, iso: iso, isIso: isIso,
     cleanPn: cleanPn, cleanSn: cleanSn, pnKey: pnKey, wellKey: wellKey, status: status, me: me, makeRow: makeRow, bySn: bySn, log: log,
     install: install, workshop: workshop, sent: sent, back: back, packTransfer: packTransfer, readTransfer: readTransfer, acceptTransfer: acceptTransfer,
-    applySheet: applySheet, remark: remark, solved: solved, canon: canon, catalog: catalog, latin: latin
+    applySheet: applySheet, queueSheet: queueSheet, findJob: findJob, lines: lines, sstFor: sstFor, remark: remark, issue: issue, signed: signed, short: short, batch: batch, inTruck: inTruck, isIssue: isIssue, canon: canon, catalog: catalog, latin: latin
   };
 })(window);

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:light;--paper:#F3F5F2;--ink:#17262B;--green:#0E6B57;--red:#B3122A;--muted:#5B6B6E;--line:#D6DDD8;--amber:#8A4A00;--truck:#F4D51F;--inst:#7CC142;--out:#D9534F}
+:root{color-scheme:light;--paper:#F3F5F2;--ink:#17262B;--green:#0E6B57;--red:#B3122A;--muted:#5B6B6E;--line:#D6DDD8;--amber:#8A4A00;--inst:#FFE36B;--iss:#B5533C}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,"SF Arabic","Segoe UI",Roboto,Tahoma,Arial,sans-serif}
@@ -40,10 +40,9 @@ h1{margin:0;font-size:30px;line-height:1.2}
 .row{border-top:1px solid var(--line);padding:10px 14px}
 .flat .row:first-child{border-top:0}
 .rt{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 0;text-align:start;min-height:44px}
-.dot{flex:none;width:14px;height:14px;border-radius:4px;background:#B9C3BF;border:1px solid rgba(0,0,0,.25)}
-.dot.t{background:var(--truck)}.dot.i{background:var(--inst)}.dot.o{background:var(--out)}
+.row.i{background:var(--inst)}.row.x{background:var(--iss);color:#fff}.row.i .s{color:#4A4210}.row.x .s{color:#fff}.row .b{color:var(--ink)}.row .b.p{color:#fff}.row .b.d{color:var(--red)}
 .rt .m{min-width:0;flex:1}
-.rt .m bdi{font-weight:700}
+.rt .m bdi{font-weight:700}.rt .m .s bdi{font-weight:400}.gh.bar2{background:#FFC000;justify-content:center;min-height:48px}.gh.bar2 .n{margin:0;color:var(--ink)}.gh.bar2 .n b{font-size:16px}
 .rt .s{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .rt input{width:22px;height:22px;flex:none}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -102,7 +101,7 @@ h1{margin:0;font-size:30px;line-height:1.2}
 (function(){
 'use strict';
 var S=BIWStock, ST=S.ST, PROXY='https://szomlyrlpznrdyewknec.supabase.co/functions/v1/claude-proxy', TOKEN='biw-fss-2026';
-var d=S.load(), filter='all', open={}, sel=null;
+var d=S.load(), filter='all', open={}, sel=null, view='pn';
 var $=function(i){return document.getElementById(i);};
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 function bdi(x){return el('bdi','',x);}
@@ -113,65 +112,72 @@ function save(){try{S.save(d);return true;}catch(e){alert('ما انحفظ: ذا
 function commit(msg){if(save()){render();if(msg)toast(msg);return true;}return false;}
 
 /* ---------- القائمة ---------- */
-function cls(r){return r.status===ST.TRUCK?'t':r.status===ST.INST?'i':r.status===ST.OUT?'o':'';}
-function desc(r){return desc0(r).replace(/ · /g,'\u200F · \u200F');}
-function desc0(r){
-  if(r.status===ST.INST)return 'مركبة في حفرة '+(r.well||'؟')+(r.date?' · '+dmy(r.date):'');
-  if(r.status===ST.OUT){var n=r.note||'';
-    if(n==='Returned to workshop')n='رجعت للورشة';else if(/^Sent to /.test(n))n='انرسلت إلى '+n.slice(8);else n='طالعة من السيارة'+(n?' · '+n:'');
-    return n+(r.date?' · '+dmy(r.date):'');}
-  if(r.status===ST.NA)return 'N/A'+(r.note?' · '+r.note:'');
-  return 'في السيارة'+(r.recv?' · مستلمة '+dmy(r.recv):'')+(r.note?' · '+r.note:'');
+function cls(r){return S.isIssue(r)?'x':r.status===ST.TRUCK?'t':r.status===ST.INST?'i':r.status===ST.OUT?'o':'';}
+function desc(r){   /* نفس كلام الشيت */
+  return r.status+(S.isIssue(r)?' · PENDING ISSUE':'')+(r.well?' · '+r.well:'')+(r.date?' · '+dmy(r.date):r.status===ST.TRUCK&&r.recv?' · '+dmy(r.recv):'')+(r.note?' · '+r.note:'');
 }
+var F={t:function(r){return r.status===ST.TRUCK&&!S.isIssue(r);},i:function(r){return r.status===ST.INST;},o:function(r){return r.status===ST.OUT;},x:S.isIssue};
 function match(r,q){
-  if(filter==='t'&&r.status!==ST.TRUCK||filter==='i'&&r.status!==ST.INST||filter==='o'&&r.status!==ST.OUT)return false;
+  if(filter!=='all'&&!F[filter](r))return false;
   if(!q)return true;
   var k=q.replace(/[^A-Z0-9]/g,'');
   if(k&&(r.pn.replace(/[^A-Z0-9]/g,'').indexOf(k)!==-1||(r.sn&&r.sn.indexOf(k)!==-1)||(r.well&&S.wellKey(r.well).indexOf(S.wellKey(q))!==-1)))return true;
   return (r.note+' '+r.client).toUpperCase().indexOf(q)!==-1;
 }
 function rowEl(r,flat){
-  var w=el('div','row'),b=el('button','rt');b.type='button';
+  var w=el('div','row '+cls(r)),b=el('button','rt');b.type='button';
   if(sel){var c=el('input');c.type='checkbox';c.checked=!!sel[r.id];c.tabIndex=-1;c.style.pointerEvents='none';b.appendChild(c);b.setAttribute('aria-pressed',c.checked);}
-  b.appendChild(el('span','dot '+cls(r)));
   var m=el('span','m');m.appendChild(bdi(flat?r.pn:(r.sn||'بدون سيريال')));
   if(flat&&r.sn){m.appendChild(document.createTextNode('  '));m.appendChild(bdi('S/N '+r.sn));}
-  var s=el('span','s',desc(r));m.appendChild(s);b.appendChild(m);
+  var s=el('span','s');s.appendChild(bdi(desc(r)));m.appendChild(s);b.appendChild(m);
   b.onclick=function(){if(sel){if(sel[r.id])delete sel[r.id];else sel[r.id]=1;render();}else detail(r);};
   w.appendChild(b);
-  if(flat&&!sel)w.appendChild(acts([r]));
+  if(flat&&!sel&&view==='pn'||flat&&!sel&&$('q').value)w.appendChild(acts([r]));
   return w;
 }
 function acts(rows){
-  var a=el('div','acts'),inT=rows.filter(function(r){return r.status===ST.TRUCK;}).length===rows.length;
-  if(inT){a.appendChild(btn('تركيب','p',function(){doInstall(rows);}));a.appendChild(btn('إرجاع للورشة','',function(){doWorkshop(rows);}));a.appendChild(btn('إرسال إلى مهندس','',function(){doSend(rows);}));}
-  else a.appendChild(btn('رجّعها للسيارة','',function(){doBack(rows);}));
-  if(rows.length===1&&rows[0].issue)a.appendChild(btn('انحلت المشكلة','',function(){fresh(rows).forEach(function(r){S.solved(r);});finish('انحلت المشكلة');}));
-  else a.appendChild(btn('فيها مشكلة','d',function(){doNote(rows,true);}));
-  a.appendChild(btn('أخرى','',function(){doNote(rows,false);}));
+  var a=el('div','acts'),inT=rows.every(function(r){return r.status===ST.TRUCK;}),ins=rows.every(function(r){return r.status===ST.INST;}),iss=rows.some(S.isIssue);
+  if(inT){if(!iss)a.appendChild(btn('Installed','p',function(){doInstall(rows);}));a.appendChild(btn('In IBD Store','',function(){doWorkshop(rows);}));a.appendChild(btn('To مهندس','',function(){doSend(rows);}));}
+  else a.appendChild(btn('In Truck','',function(){doBack(rows);}));
+  if((inT||ins)&&!iss)a.appendChild(btn('PENDING ISSUE','d',function(){doIssue(rows);}));
+  if(ins&&rows.some(function(r){return r.job!=='SIGNED OFF';}))a.appendChild(btn('SIGNED OFF','',function(){fresh(rows).forEach(S.signed);finish('SIGNED OFF');}));
+  a.appendChild(btn('أخرى','',function(){doNote(rows);}));
   return a;
+}
+/* الخط العريض: كل دفعة بتاريخها. والطالعة بتاريخ الرجوع أو التسليم */
+function byDate(rows,L){
+  var by={},ord=[];rows.forEach(function(r){var k=filter==='o'?(r.date||'')+'|'+(r.note||''):(r.b||'')+'|'+r.recv;if(!by[k]){by[k]=[];ord.push(k);}by[k].push(r);});
+  if(filter==='o')ord.sort();
+  ord.reverse().forEach(function(k){
+    var l=by[k],g=el('div','grp'),h=el('button','gh bar2'),n=el('span','n'),r=l[0],dt=filter==='o'?r.date:r.recv;h.type='button';
+    n.appendChild(el('b','',dt?dmy(dt):'بدون تاريخ'));n.appendChild(document.createTextNode(' · '));n.appendChild(bdi(filter==='o'?(r.note||'Removed from Truck'):l.length+' P/N'));if(filter==='o')n.appendChild(document.createTextNode(' · '+l.length));
+    h.appendChild(n);h.setAttribute('aria-expanded',!!open['d'+k]);h.onclick=function(){open['d'+k]=!open['d'+k];render();};g.appendChild(h);
+    if(open['d'+k])l.forEach(function(x){g.appendChild(rowEl(x,true));});L.appendChild(g);
+  });
 }
 function render(){
   $('who').textContent=S.me()||'';
-  var has=d.rows.length>0,c={t:0,i:0,o:0};d.rows.forEach(function(r){var k=cls(r);if(k)c[k]++;});
+  var has=d.rows.length>0,c={t:0,i:0,o:0,x:0};d.rows.forEach(function(r){for(var k in F)if(F[k](r))c[k]++;});
   $('tools').hidden=!has;var ct=$('counts');ct.textContent='';
-  if(has){ct.appendChild(el('b','',String(c.t)));ct.appendChild(document.createTextNode(' قطعة في السيارة من أصل '+d.rows.length+' · آخر تحديث '+dmy(d.updated)));}
+  if(has){ct.appendChild(el('b','',String(c.t)));ct.appendChild(document.createTextNode(' قطعة In Truck · آخر تحديث '+dmy(d.updated)));}
   else ct.textContent='محفوظ في تليفونك أنت بس.';
   var ch=$('chips');ch.textContent='';
-  [['all','الكل'],['t','في السيارة '+c.t],['i','مركبة '+c.i],['o','طالعة '+c.o]].forEach(function(x){var b=el('button','chip'+(filter===x[0]?' on':''),x[1]);b.type='button';b.setAttribute('aria-pressed',filter===x[0]);b.onclick=function(){filter=x[0];render();};ch.appendChild(b);});
+  [['all','الكل'],['t','In Truck '+c.t],['i','Installed '+c.i],['o','Removed from Truck '+c.o],['x','PENDING ISSUE '+c.x]].forEach(function(x){var b=el('button','chip'+(filter===x[0]?' on':''),x[1]);b.type='button';b.setAttribute('aria-pressed',filter===x[0]);b.onclick=function(){filter=x[0];render();};ch.appendChild(b);});
+  var vb=el('button','chip'+(view==='date'?' on':''),'حسب التاريخ');vb.type='button';vb.setAttribute('aria-pressed',view==='date');vb.onclick=function(){view=view==='date'?'pn':'date';render();};ch.appendChild(vb);
   var sb=el('button','chip'+(sel?' on':''),sel?'إلغاء التحديد':'تحديد كم قطعة');sb.type='button';sb.onclick=function(){sel=sel?null:{};render();};ch.appendChild(sb);
   var L=$('list');L.textContent='';
   if(!has){
     var e=el('div','empty');e.appendChild(el('h2','','حمّل ستوكك'));e.appendChild(el('p','','ارفع شيت الستوك (Excel أو PDF) أو صور القطع، وراجعها قبل ما تنحفظ.'));
-    e.appendChild(btn('رفع ملف','p',function(){$('file').click();}));L.appendChild(e);
+    e.appendChild(btn('رفع ملف','p',askDir));L.appendChild(e);
   }else{
     var q=S.latin($('q').value).trim().toUpperCase(),rows=d.rows.filter(function(r){return match(r,q);});
     if(!rows.length)L.appendChild(el('p','counts',q?'ما لقيت شي بهذا البحث.':'ما في قطع هنا.'));
     else if(q){var g=el('div','grp flat');rows.slice(0,150).forEach(function(r){g.appendChild(rowEl(r,true));});L.appendChild(g);}
+    else if(view==='date')byDate(rows,L);
     else{
       var by={},ord=[];rows.forEach(function(r){if(!by[r.pn]){by[r.pn]=[];ord.push(r.pn);}by[r.pn].push(r);});
       ord.forEach(function(pn){
-        var all=d.rows.filter(function(r){return r.pn===pn;}),left=all.filter(function(r){return r.status===ST.TRUCK;}).length;
+        var all=d.rows.filter(function(r){return r.pn===pn;}),left=all.filter(F.t).length;
         var g=el('div','grp'),h=el('button','gh');h.type='button';h.setAttribute('aria-expanded',!!open[pn]);h.appendChild(bdi(pn));
         var n=el('span','n'+(left?'':' z'));n.appendChild(document.createTextNode('باقي '));n.appendChild(el('b','',String(left)));n.appendChild(document.createTextNode(' من '+all.length));h.appendChild(n);
         h.onclick=function(){open[pn]=!open[pn];render();};g.appendChild(h);
@@ -183,7 +189,7 @@ function render(){
   var k=$('dock');k.textContent='';var i=el('div');k.appendChild(i);
   if(sel){
     var ch2=d.rows.filter(function(r){return sel[r.id];}),ok=ch2.length&&ch2.every(function(r){return r.status===ST.TRUCK;});
-    [['تركيب',doInstall,'p'],['للورشة',doWorkshop,''],['إرسال',doSend,''],['أخرى',function(r){doNote(r,false);},'',1]].forEach(function(x){var b=btn(x[0],x[2],function(){x[1](ch2);});b.disabled=x[3]?!ch2.length:!ok;i.appendChild(b);});
+    [['Installed',doInstall,'p'],['In IBD Store',doWorkshop,''],['To',doSend,''],['أخرى',doNote,'',1]].forEach(function(x){var b=btn(x[0],x[2],function(){x[1](ch2);});b.disabled=x[3]?!ch2.length:!ok||x[1]===doInstall&&ch2.some(S.isIssue);i.appendChild(b);});
   }else{i.appendChild(btn('إضافة','p',menuAdd));if(has)i.appendChild(btn('الشيت','',menuSheet));i.appendChild(btn('نسخة احتياطية','',menuMore));}
 }
 
@@ -203,20 +209,21 @@ function finish(msg){sel=null;shut();commit(msg);}
 function err(p,x){var o=p.querySelector('.err');if(!o){o=el('div','err');p.insertBefore(o,p.querySelector('.end'));}o.textContent=x;}
 
 function doInstall(rows){
-  var p=sheet('تركيب',names(rows)),w=field(p,'رقم الحفرة',inp('text','',true)),c=field(p,'الشركة (اختياري)',inp('text','',true)),t=field(p,'التاريخ',dateInp());
+  var p=sheet('Installed',names(rows)),w=field(p,'رقم الحفرة',inp('text','',true)),c=field(p,'الشركة (اختياري)',inp('text','',true)),t=field(p,'التاريخ',dateInp());
   w.autocapitalize='characters';
-  ends(p,'تأكيد التركيب',function(){
+  ends(p,'تأكيد',function(){
     if(!S.wellKey(w.value)){err(p,'اكتب رقم الحفرة.');w.focus();return;}
-    fresh(rows).forEach(function(r){S.install(r,{well:S.latin(w.value).trim().toUpperCase(),client:c.value.trim(),date:t.value||S.today()});});finish('انكتبت مركبة في '+w.value.trim().toUpperCase());
+    fresh(rows).forEach(function(r){S.install(r,{well:S.latin(w.value).trim().toUpperCase(),client:c.value.trim(),date:t.value||S.today()});});finish('Installed · '+w.value.trim().toUpperCase());
   });w.focus();
 }
-function doWorkshop(rows){var p=sheet('إرجاع للورشة',names(rows)),t=field(p,'التاريخ',dateInp());ends(p,'تأكيد الإرجاع',function(){fresh(rows).forEach(function(r){S.workshop(r,t.value);});finish('رجعت للورشة');});}
-function doNote(rows,issue){
-  var p=sheet(issue?'فيها مشكلة':'أخرى',names(rows)),x=field(p,issue?'إيش المشكلة؟':'اكتب اللي تباه',el('textarea')),t=field(p,'التاريخ',dateInp());x.rows=3;x.maxLength=120;
-  ends(p,'حفظ',function(){var v=x.value.replace(/\s+/g,' ').trim();if(!v){err(p,issue?'اكتب المشكلة.':'اكتب شي أول.');x.focus();return;}
-    fresh(rows).forEach(function(r){S.remark(r,v,t.value,issue);});finish('انكتبت في خانة Note');});x.focus();
+function doWorkshop(rows){var p=sheet('In IBD Store',names(rows)),t=field(p,'التاريخ',dateInp());ends(p,'تأكيد',function(){fresh(rows).forEach(function(r){S.workshop(r,t.value);});finish('In IBD Store');});}
+function doIssue(rows){if(!confirm(names(rows)+'\nPENDING ISSUE. متأكد؟'))return;fresh(rows).forEach(function(r){S.issue(r);});finish('PENDING ISSUE');}
+function doNote(rows){
+  var p=sheet('أخرى',names(rows)),x=field(p,'اكتب اللي تباه',el('textarea')),t=field(p,'التاريخ',dateInp());x.rows=3;x.maxLength=120;
+  ends(p,'حفظ',function(){var v=x.value.replace(/\s+/g,' ').trim();if(!v){err(p,'اكتب شي أول.');x.focus();return;}
+    fresh(rows).forEach(function(r){S.remark(r,v,t.value);});finish('انحفظت');});x.focus();
 }
-function doBack(rows){var p=sheet('رجّعها للسيارة',names(rows));ends(p,'تأكيد',function(){fresh(rows).forEach(function(r){S.back(r);});finish('رجعت للسيارة');});}
+function doBack(rows){var p=sheet('In Truck',names(rows));ends(p,'تأكيد',function(){fresh(rows).forEach(function(r){S.back(r);});finish('In Truck');});}
 function doSend(rows){
   var me=S.me(),p=sheet('إرسال إلى مهندس',names(rows));
   var who=field(p,'المهندس',pick([['','اختر']].concat(S.ENGINEERS.filter(function(n){return n!==me;}).map(function(n){return [n,n];})))),t=field(p,'التاريخ',dateInp());
@@ -238,16 +245,18 @@ function copy(x,a){function old(){a.focus();a.select();try{document.execCommand(
 function detail(r){
   var p=sheet(r.pn,desc(r));p.appendChild(acts([r]));
   var g=el('div','two');p.appendChild(g);
-  var pn=field(g,'P/N',inp('text',r.pn,true)),sn=field(g,'S/N',inp('text',r.sn,true)),rc=field(g,'تاريخ الاستلام',dateInp(r.recv)),dt=field(g,'تاريخ الحركة',dateInp(r.date)),
-      wl=field(g,'الحفرة',inp('text',r.well,true)),cl=field(g,'الشركة',inp('text',r.client,true)),pm=field(g,'PMM',pick([['','-'],['YES','YES'],['NO','NO']],/^(YES|NO)$/.test(r.pmm)?r.pmm:'')),
+  var pn=field(g,'P/N',inp('text',r.pn,true)),sn=field(g,'S/N',inp('text',r.sn,true)),rc=field(g,'Receive Date',dateInp(r.recv)),dt=field(g,'Date',dateInp(r.date)),
+      wl=field(g,'Well#',inp('text',r.well,true)),cl=field(g,'CLIENT',inp('text',r.client,true)),pm=field(g,'PMM',pick([['','-'],['YES','YES'],['NO','NO']],/^(YES|NO)$/.test(r.pmm)?r.pmm:'')),
+      cs=field(g,'Current status',pick([ST.TRUCK,ST.INST,ST.OUT,ST.NA].map(function(x){return [x,x];}),r.status)),
       jb=field(g,'Job Status',pick([['','-'],['PENDING ISSUE','PENDING ISSUE'],['SIGNED OFF','SIGNED OFF']],/^(PENDING ISSUE|SIGNED OFF)$/.test(r.job)?r.job:''));
-  sn.placeholder='بدون سيريال';var nt=field(p,'ملاحظة',inp('text',r.note));
+  sn.placeholder='بدون سيريال';var nt=field(p,'Note',inp('text',r.note));
   var e=el('div','end');
   e.appendChild(btn('حفظ التعديل','p',function(){
     var x=fresh([r])[0];if(!x){shut();render();return;}
     var P=S.cleanPn(pn.value),N=S.cleanSn(sn.value);if(!P){err(p,'البارت نمبر فاضي.');return;}
-    var dup=N&&S.bySn(d,N,P);if(dup&&dup.id!==x.id){err(p,'هذا السيريال موجود في سطر ثاني.');return;}
-    if(x.status===ST.INST&&!S.wellKey(wl.value)){err(p,'القطعة مركبة: اكتب رقم الحفرة.');return;}
+    var dup=N&&S.bySn(d,N,P);if(dup&&dup.id!==x.id&&dup.status===ST.TRUCK&&cs.value===ST.TRUCK){err(p,'هذا السيريال موجود في سطر ثاني.');return;}
+    if(cs.value===ST.INST&&!S.wellKey(wl.value)){err(p,'Installed: اكتب رقم الحفرة.');return;}
+    if(cs.value!==x.status){S.log(x,S.today(),x.status+' ← '+cs.value);x.status=cs.value;delete x.ts;delete x.keep;}
     if(x.pn!==P||x.sn!==N)S.log(x,S.today(),'تعدل الرقم من '+x.pn+(x.sn?' / '+x.sn:''));
     x.pn=P;x.sn=N;x.recv=rc.value;x.date=dt.value;x.well=wl.value.trim().toUpperCase();x.client=cl.value.trim();x.pmm=pm.value;x.job=jb.value;x.note=nt.value.trim();finish('انحفظ التعديل');
   }));
@@ -260,10 +269,18 @@ function detail(r){
 /* ---------- إضافة ---------- */
 function mb(p,t,s,f,c){var b=btn(t,c,f);if(s)b.appendChild(el('small','',s));p.appendChild(b);}
 function menuAdd(){var p=sheet('إضافة');p.className='in menu';
-  mb(p,'رفع ملف','شيت Excel أو PDF أو صور القطع',function(){shut();$('file').click();});
+  mb(p,'رفع ملف','شيت Excel أو PDF أو صور القطع',askDir);
   mb(p,'إضافة قطعة بيدك','P/N وS/N أو عدد',addOne);
   mb(p,'استلام من مهندس','الصق رسالة الواتساب اللي وصلتك',receive);
   p.appendChild(btn('إلغاء','',shut));}
+var dir='in',dirDate='';
+function askDir(){
+  var p=sheet('أخذت أو رجعت؟'),t=field(p,'التاريخ',dateInp());p.className='in menu';
+  function go(x){return function(){dir=x;dirDate=t.value||S.today();shut();$('file').click();};}
+  mb(p,'أخذت: من الستور إلى السيارة','تدخل في ستوكك',go('in'));
+  var b=btn('رجعت: من السيارة إلى الستور','',go('out'));b.appendChild(el('small','','تطلع من عهدتك وترجع للورشة'));b.disabled=!d.rows.length;p.appendChild(b);
+  p.appendChild(btn('إلغاء','',shut));
+}
 function addOne(){
   var p=sheet('إضافة قطعة'),pn=field(p,'P/N',inp('text','',true)),dl=el('datalist');dl.id='pns';pn.setAttribute('list','pns');
   S.catalog().forEach(function(x){var o=el('option');o.value=x;dl.appendChild(o);});p.appendChild(dl);
@@ -276,11 +293,11 @@ function addOne(){
     var C=S.canon(pn.value),P=C.how==='ok'?C.pn:S.cleanPn(pn.value);if(!P){err(p,'اكتب البارت نمبر.');return;}
     if(C.how==='fix'&&confirm(P+' مب في القائمة. الأقرب '+C.pn+'. أستخدمه؟'))P=C.pn;
     if(src.value==='well'&&!S.wellKey(sd.value)){err(p,'اكتب رقم الحفرة.');return;}
-    var W=sd.value.trim().toUpperCase(),note=src.value==='well'?'Pulled from well '+W:src.value==='eng'?'Received from '+en.value:'',first=src.value==='well'?'انسحبت من حفرة '+W:src.value==='eng'?'استلمتها من '+en.value:'مستلمة من الورشة';
-    d=S.load();var list=sn.value.split(/[\/,،\s]+/).map(S.cleanSn).filter(Boolean),n=0,dup=list.filter(function(s,i){return S.bySn(d,s,P)||list.indexOf(s)!==i;});
+    var W=sd.value.trim().toUpperCase(),note=src.value==='well'?'From '+W:src.value==='eng'?'From '+S.short(en.value):'',first=src.value==='well'?'انسحبت من حفرة '+W:src.value==='eng'?'استلمتها من '+en.value:'مستلمة من الورشة';
+    d=S.load();var list=sn.value.split(/[\/,،\s]+/).map(S.cleanSn).filter(Boolean),n=0,dup=list.filter(function(s,i){return S.inTruck(d,s,P)||list.indexOf(s)!==i;});
     if(dup.length){err(p,'موجود عندك من قبل: '+dup.join(', '));return;}
     if(!list.length){var c=Math.max(1,Math.min(200,parseInt(S.latin(q.value),10)||1));while(c--)list.push('');}
-    list.forEach(function(s){d.rows.push(S.makeRow({pn:P,sn:s,recv:t.value||S.today(),note:note,first:first}));n++;});finish(n===1?'انضافت القطعة':'انضافت '+n+' قطع');
+    var bt=S.batch(d,t.value||S.today());list.forEach(function(s){d.rows.push(S.makeRow({b:bt,pn:P,sn:s,recv:t.value||S.today(),note:note,first:first}));n++;});finish(n===1?'انضافت القطعة':'انضافت '+n+' قطع');
   });
 }
 function receive(){
@@ -289,18 +306,19 @@ function receive(){
     var o=S.readTransfer(a.value);if(!o){err(p,'الرسالة ناقصة. انسخها كاملة من أولها لآخرها.');return;}
     var me=S.me();if(me&&o.t!==me&&!confirm('الرسالة مكتوبة لـ '+o.t+' مب لك. تضيفها على ستوكك؟'))return;
     d=S.load();var r=S.acceptTransfer(d,o);if(r.again){err(p,'هذي الرسالة استلمتها من قبل.');return;}
-    finish('استلمت '+(r.added+r.back)+' قطع من '+o.f);
+    finish('استلمت '+r.added+' قطع من '+o.f);
   });
 }
 
 /* ---------- رفع ملف ---------- */
 var PROMPT=['You read stock evidence for ITT BIW field parts. The file is EITHER a stock sheet table (columns P/N, S/N, Receive Date, Current status, Date, Note, CLIENT, Well#, PMM, Job Status) OR photos of parts with labels / engraved nameplates.',
-'Return ONLY compact valid JSON, no markdown:','{"items":[["P/N","S/N",qty,"receive YYYY-MM-DD","status","date YYYY-MM-DD","note","client","well",low]]}','RULES:',
+'Return ONLY compact valid JSON, no markdown:','{"items":[["P/N","S/N",qty,"receive YYYY-MM-DD","status","date YYYY-MM-DD","note","client","well","PMM","job status",batch,low]]}','RULES:',
 '1. S/N: copy exactly as printed, character by character (normally 6 digits). Never guess or complete a serial character; if unreadable give what is certain and low=1.',
 '1b. P/N: parts come from the KNOWN LIST at the end. Labels are often worn, blurred or partly hidden: if what you can read fits exactly ONE known part, return that known P/N and low=1 (example: "A17?-0295" is A177-0295). If it fits several or none, return only what is printed and low=1.',
 '2. A piece with a serial number: one entry each, qty 1.',
 '3. A piece without a serial (sheet shows 1, N/A or blank as S/N): S/N "" and merge identical consecutive rows into one entry whose qty is the exact number of rows / pieces.',
 '4. Sheet dates are printed mm/dd/yy. Use "" for anything empty. status is one of "In Truck","Installed","Removed from Truck","N/A"; use "In Truck" for photos.',
+'4b. batch: number starting at 1; increase it after every full-width coloured or empty separator row of the sheet. Photos: always 1. PMM is "YES","NO" or ""; job status is "PENDING ISSUE","SIGNED OFF" or "".',
 '5. low = 1 if any character of P/N or S/N is unclear or was completed from the list, else 0. The same piece photographed twice (same S/N) is one entry.',
 '6. Trim trailing empty strings only by keeping them as "". Nothing found: {"items":[]}'].join('\n');
 function durl(f){return new Promise(function(a,b){var r=new FileReader();r.onload=function(){a(r.result);};r.onerror=function(){b(new Error('الملف ما انقرا'));};r.readAsDataURL(f);});}
@@ -311,32 +329,33 @@ function readAI(f){
   return (pdf?durl(f).then(function(u){return {type:'document',source:{type:'base64',media_type:'application/pdf',data:u.split(',')[1]}};}):shrink(f).then(function(b){return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}};}))
   .then(function(b){return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':TOKEN},body:JSON.stringify({block:b,prompt:PROMPT+'\nKNOWN LIST: '+S.catalog().join(', ')})});})
   .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!Array.isArray(j.items))throw new Error('القراءة ما ضبطت. إذا الملف طويل قسمه، أو ارفع نسخة Excel.');return j.items;},function(){throw new Error('خدمة القراءة ما ردت. جرب مرة ثانية.');});})
-  .then(function(a){return a.filter(function(x){return Array.isArray(x)&&x[0];}).map(function(x){return {pn:x[0],sn:x[1],qty:x[2],recv:BIWStockXlsx.toIso(x[3]),status:x[4],date:BIWStockXlsx.toIso(x[5]),note:x[6],client:x[7],well:x[8],low:!!x[9]};});});
+  .then(function(a){return a.filter(function(x){return Array.isArray(x)&&x[0];}).map(function(x){return {pn:x[0],sn:x[1],qty:x[2],recv:BIWStockXlsx.toIso(x[3]),status:x[4],date:BIWStockXlsx.toIso(x[5]),note:x[6],client:x[7],well:x[8],pmm:x[9],job:x[10],batch:x[11],low:!!x[12]};});});
 }
 function readFile(f){return /\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)?f.arrayBuffer().then(BIWStockXlsx.read):readAI(f);}
 $('file').addEventListener('change',function(){
   var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;
   var out=[],bad=[],p=sheet('أقرأ الملف');$('sheet').dataset.lock='1';var st=el('p','','');p.appendChild(st);
-  fs.reduce(function(c,f,i){return c.then(function(){st.textContent=(fs.length>1?(i+1)+' من '+fs.length+' · ':'')+f.name;return readFile(f).then(function(r){out=out.concat(r);if(!r.length)bad.push(f.name+': ما لقيت قطع فيه.');},function(e){bad.push(f.name+': '+(e&&/[ء-ي]/.test(e.message)?e.message:'الملف ما انقرا.'));});});},Promise.resolve())
-  .then(function(){delete $('sheet').dataset.lock;if(out.length)review(out,bad);else{var q=sheet('ما انضاف شي');bad.forEach(function(b){q.appendChild(el('div','err',b));});q.appendChild(btn('إغلاق','',shut));}});
+  fs.reduce(function(c,f,i){return c.then(function(){st.textContent=(fs.length>1?(i+1)+' من '+fs.length+' · ':'')+f.name;return readFile(f).then(function(r){r.forEach(function(x){x.batch=i+'/'+(x.batch||1);});out=out.concat(r);if(!r.length)bad.push(f.name+': ما لقيت قطع فيه.');},function(e){bad.push(f.name+': '+(e&&/[ء-ي]/.test(e.message)?e.message:'الملف ما انقرا.'));});});},Promise.resolve())
+  .then(function(){delete $('sheet').dataset.lock;if(out.length)(dir==='out'?reviewOut:review)(out,bad);else{var q=sheet('ما انضاف شي');bad.forEach(function(b){q.appendChild(el('div','err',b));});q.appendChild(btn('إغلاق','',shut));}});
 });
 function review(list,bad){
   /* نفس القطعة بدون سيريال تنجمع بسطر واحد للمراجعة، وتنحفظ كل حبة بسطر */
   var items=[],idx={},seen={};
   list.forEach(function(x){
-    var cn=S.canon(x.pn),it={pn:cn.pn,was:cn.how==='fix'?S.cleanPn(x.pn):'',odd:cn.how==='new',sn:S.cleanSn(x.sn),qty:Math.max(1,Math.min(200,parseInt(x.qty,10)||1)),recv:x.recv||'',status:S.status(x.status),date:x.date||'',note:x.note||'',client:x.client||'',well:x.well||'',pmm:x.pmm||'',job:x.job||'',low:x.low,on:true};
+    var cn=S.canon(x.pn),it={pn:cn.pn,was:cn.how==='fix'?S.cleanPn(x.pn):'',odd:cn.how==='new',sn:S.cleanSn(x.sn),qty:Math.max(1,Math.min(200,parseInt(x.qty,10)||1)),recv:x.recv||'',status:S.status(x.status),date:x.date||'',note:x.note||'',client:x.client||'',well:x.well||'',pmm:x.pmm||'',job:/pending/i.test(x.job)?'PENDING ISSUE':/signed/i.test(x.job)?'SIGNED OFF':'',b:x.batch||'',low:x.low,on:true};
     if(!it.pn)return;
-    if(it.sn){var k=S.pnKey(it.pn)+'|'+it.sn;if(seen[k]){it.on=false;it.twice=true;}seen[k]=1;it.qty=1;items.push(it);return;}
-    var g=[it.pn,it.recv,it.status,it.date,it.note,it.client,it.well,it.pmm,it.job].join('|');if(idx[g]){idx[g].qty+=it.qty;idx[g].low=idx[g].low||it.low;idx[g].was=idx[g].was||it.was;}else{idx[g]=it;items.push(it);}
+    if(it.sn){var k=S.pnKey(it.pn)+'|'+it.sn+'|'+it.b;if(seen[k]){it.on=false;it.twice=true;}seen[k]=1;it.qty=1;items.push(it);return;}
+    var g=[it.pn,it.recv,it.status,it.date,it.note,it.client,it.well,it.pmm,it.job,it.b].join('|');var pv=items[items.length-1];if(pv&&idx[g]===pv){idx[g].qty+=it.qty;idx[g].low=idx[g].low||it.low;idx[g].was=idx[g].was||it.was;}else{idx[g]=it;items.push(it);}
   });
-  var p=sheet('راجع قبل الحفظ'),sm=el('p');p.appendChild(sm);(bad||[]).forEach(function(b){p.appendChild(el('div','err',b));});
+  var p=sheet('من الستور إلى السيارة'),sm=el('p');p.appendChild(sm);(bad||[]).forEach(function(b){p.appendChild(el('div','err',b));});
   var mode=null;if(d.rows.length)mode=field(p,'ستوكك الحالي فيه '+d.rows.length+' قطعة',pick([['add','أضف المحدد على الموجود'],['new','استبدل الستوك كله بهذا الملف']]));
-  var rd=null;if(items.some(function(i){return !i.recv;}))rd=field(p,'تاريخ الاستلام للقطع اللي بدون تاريخ',dateInp());
   var dl=el('datalist');dl.id='pns2';S.catalog().forEach(function(x){var o=el('option');o.value=x;dl.appendChild(o);});p.appendChild(dl);
   var box=el('div');p.appendChild(box);
+  /* موجودة = نفس السطر، أو القطعة في السيارة الحين. إذا رجعت للستور وانأخذت مرة ثانية ينفتح لها سطر جديد */
+  function have(i){return S.inTruck(d,i.sn,i.pn)||d.rows.some(function(r){return r.sn===i.sn&&S.pnKey(r.pn)===S.pnKey(i.pn)&&i.recv&&r.recv===i.recv;});}
   function adding(){return !mode||mode.value==='add';}
   function sum(){var n=0;items.forEach(function(i){if(i.on)n+=i.sn?1:i.qty;});sm.textContent='بينحفظ '+n+' قطعة.';}
-  function check(){items.forEach(function(i){if(i.touched)return;i.on=!i.twice&&!(adding()&&i.sn&&d.rows.length&&S.bySn(d,i.sn,i.pn));});}
+  function check(){items.forEach(function(i){if(i.touched)return;i.on=!i.twice&&!(adding()&&i.sn&&have(i));});}
   function draw(){
     box.textContent='';
     items.forEach(function(i){
@@ -344,27 +363,58 @@ function review(list,bad){
       var a=inp('text',i.pn,true),b=inp(i.sn?'text':'number',i.sn||String(i.qty),true);a.setAttribute('aria-label','P/N');b.setAttribute('aria-label',i.sn?'S/N':'العدد');
       a.oninput=function(){i.pn=S.cleanPn(a.value);};a.setAttribute('list','pns2');b.oninput=function(){if(i.sn!=='')i.sn=S.cleanSn(b.value)||i.sn;else i.qty=Math.max(1,Math.min(200,parseInt(b.value,10)||1));sum();};
       r.appendChild(c);r.appendChild(a);r.appendChild(b);
-      var w=i.twice?'مكررة في الملف':i.sn&&adding()&&S.bySn(d,i.sn,i.pn)?'موجودة عندك من قبل':i.odd?'هذا الرقم مب في القائمة، تأكد منه':i.was?'مكتوب '+i.was+'، انضبط على القائمة':i.low?'القراءة مب واضحة، قارنها بالصورة':i.sn&&!/^\d{6}$/.test(i.sn)?'السيريال مب 6 أرقام، تأكد منه':'';
-      r.appendChild(el('div','x'+(w?' w':''),w||((i.sn?'':'العدد، بدون سيريال · ')+(i.status===ST.TRUCK?'في السيارة':i.status===ST.INST?'مركبة'+(i.well?' في '+i.well:''):i.status===ST.OUT?'طالعة':'N/A')+(i.recv?' · مستلمة '+dmy(i.recv):''))));
+      var w=i.twice?'مكررة في الملف':i.sn&&adding()&&have(i)?'موجودة عندك من قبل':i.odd?'هذا الرقم مب في القائمة، تأكد منه':i.was?'مكتوب '+i.was+'، انضبط على القائمة':i.low?'القراءة مب واضحة، قارنها بالصورة':i.sn&&!/^\d{6}$/.test(i.sn)?'السيريال مب 6 أرقام، تأكد منه':'';
+      r.appendChild(el('div','x'+(w?' w':''),w||((i.sn?'':'العدد، بدون سيريال · ')+'\u2066'+[i.status,i.well,i.note,i.job,dmy(i.recv)].filter(Boolean).join(' · ')+'\u2069')));
       box.appendChild(r);
     });sum();
   }
   if(mode)mode.onchange=function(){check();draw();};check();draw();
   ends(p,'حفظ في الستوك',function(){
     var use=items.filter(function(i){return i.on&&i.pn;});if(!use.length){err(p,'ما حددت ولا قطعة.');return;}
-    var ks={},rep=use.filter(function(i){if(!i.sn)return false;var k=S.pnKey(i.pn)+'|'+i.sn;if(ks[k])return true;ks[k]=1;return false;});
-    d=S.load();if(adding())rep=rep.concat(use.filter(function(i){return i.sn&&S.bySn(d,i.sn,i.pn);}));
+    var ks={},rep=use.filter(function(i){if(!i.sn)return false;var k=S.pnKey(i.pn)+'|'+i.sn+'|'+i.b;if(ks[k])return true;ks[k]=1;return false;});
+    d=S.load();if(adding())rep=rep.concat(use.filter(function(i){return i.sn&&have(i);}));
     if(rep.length){err(p,'مكرر: '+rep.map(function(i){return i.sn;}).join(', ')+'. شيل التحديد عنه أو صححه.');return;}
     if(!adding()){if(!confirm('بينمسح ستوكك الحالي ('+d.rows.length+' قطعة) ويجي مكانه هذا الملف. أكيد؟'))return;
       try{localStorage.setItem(S.PREV,JSON.stringify(d));}catch(e){alert('ما قدرت أحفظ نسخة من القديم، فما غيرت شي.');return;}
       var got=d.got;d=S.blank();d.got=got;}
-    var n=0;use.forEach(function(i){for(var c=i.sn?1:i.qty;c>0;c--){d.rows.push(S.makeRow({pn:i.pn,sn:i.sn,recv:i.recv||(rd&&rd.value)||S.today(),status:i.status,date:i.date,note:i.note,client:i.client,well:i.well,pmm:i.pmm,job:i.job,first:'دخلت الستوك من ملف'}));n++;}});
+    /* الشيت الكامل يحافظ على دفعاته وخطوطه. الصور دفعة وحدة بتاريخها */
+    var bm={},full=use.some(function(i){return i.recv;});
+    function bid(i){if(!full)return bm.x||(bm.x=S.batch(d,dirDate||S.today()));if(!bm[i.b]){bm[i.b]=S.uid();d.batches[bm[i.b]]={d:i.recv||'',h:''};}return bm[i.b];}
+    var n=0;use.forEach(function(i){var bt=bid(i);for(var c=i.sn?1:i.qty;c>0;c--){d.rows.push(S.makeRow({b:bt,pn:i.pn,sn:i.sn,recv:i.recv||(full?'':dirDate||S.today()),status:i.status,date:i.date,note:i.note,client:i.client,well:i.well,pmm:i.pmm,job:i.job,first:'Receive'}));n++;}});
     finish('انحفظت '+n+' قطعة');try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   });
 }
 
+/* رجعت: كل قطعة في الملف تنربط بسطرها في الستوك وتطلع منه */
+function reviewOut(list,bad){
+  d=S.load();var used={},items=[],seen={};
+  list.forEach(function(x){
+    var c=S.canon(x.pn),sn=S.cleanSn(x.sn),n=sn?1:Math.max(1,Math.min(200,parseInt(x.qty,10)||1));if(!c.pn)return;
+    if(sn){var k=S.pnKey(c.pn)+'|'+sn;if(seen[k])return;seen[k]=1;}
+    while(n--)items.push({pn:c.pn,sn:sn,low:x.low||c.how==='fix'});
+  });
+  function find(i){
+    if(i.sn)return S.bySn(d,i.sn,i.pn);
+    var l=d.rows.filter(function(r){return !used[r.id]&&!r.sn&&r.status===ST.TRUCK&&S.pnKey(r.pn)===S.pnKey(i.pn);});return l.filter(S.isIssue)[0]||l[0]||null;
+  }
+  var p=sheet('من السيارة إلى الستور','بترجع للورشة بتاريخ '+dmy(dirDate)+'. شيل الصح عن اللي ما رجعته.'),sm=el('p');p.appendChild(sm);(bad||[]).forEach(function(b){p.appendChild(el('div','err',b));});
+  function sum(){sm.textContent='بيطلع من عهدتك '+items.filter(function(i){return i.on&&i.r;}).length+' قطعة.';}
+  var box=el('div');p.appendChild(box);
+  function link(i){if(i.r)delete used[i.r.id];i.r=find(i);if(i.r&&(used[i.r.id]||i.r.status===ST.OUT)){i.gone=i.r.status===ST.OUT;i.r=null;}else i.gone=false;if(i.r)used[i.r.id]=1;i.on=!!i.r&&i.r.status===ST.TRUCK;}
+  items.forEach(link);
+  items.forEach(function(i){
+    var r=el('div','ri'),c=el('input'),a=inp('text',i.pn,true),b=inp('text',i.sn,true),x=el('div','x');c.type='checkbox';c.setAttribute('aria-label','إرجاع '+i.pn);a.setAttribute('aria-label','P/N');b.setAttribute('aria-label','S/N');b.placeholder='بدون سيريال';
+    function draw(){c.checked=i.on;c.disabled=!i.r;var w=!i.r?(i.gone?'طالعة من ستوكك من قبل':'مب موجودة في ستوكك'):i.r.status!==ST.TRUCK?desc(i.r):i.low?'القراءة مب واضحة، قارنها بالصورة':'';x.className='x'+(w?' w':'');x.textContent=w||desc(i.r);sum();}
+    c.onchange=function(){i.on=c.checked;sum();};a.onchange=b.onchange=function(){i.pn=S.cleanPn(a.value);i.sn=S.cleanSn(b.value);link(i);draw();};
+    r.appendChild(c);r.appendChild(a);r.appendChild(b);r.appendChild(x);box.appendChild(r);draw();
+  });
+  ends(p,'تأكيد الإرجاع',function(){var rs=items.filter(function(i){return i.on&&i.r;}).map(function(i){return i.r;});if(!rs.length){err(p,'ما حددت ولا قطعة موجودة في ستوكك.');return;}
+    var q=fresh(rs);q.forEach(function(r){S.workshop(r,dirDate);});finish('In IBD Store · '+q.length+' قطعة');});
+}
+
 /* ---------- الشيت ---------- */
-function ordered(){var o={},k=[];d.rows.forEach(function(r){if(!o[r.pn]){o[r.pn]=[];k.push(r.pn);}o[r.pn].push(r);});return k.reduce(function(a,x){return a.concat(o[x]);},[]);}
+function ordered(){   /* ترتيب الشيت: دفعة، خط عريض، دفعة */
+  var o=[],p=null;d.rows.forEach(function(r){var k=r.b||'';if(p!==null&&k!==p)o.push({bar:1,h:(d.batches[k]||{}).h||''});p=k;o.push(r);});return o;}
 function fname(x){return 'Oman_Stock_Sheet_'+(S.me()||'BIW').replace(/\s+/g,'_')+'_'+S.today()+'.'+x;}
 function out(blob,name){
   var f=null;try{f=new File([blob],name,{type:blob.type});}catch(e){}
@@ -396,7 +446,8 @@ function pdf(){
     cell(0,2,y,h[3],'',{bg:'#0A3041'});cell(10,11,y,h[3],'RECENTLY Revised / Updated',{bg:'#00B0F0',b:1,z:10,l:1});y+=h[3];
     hd.forEach(function(k,i){cell(i,i+1,y,h[4],k,{bg:i<2?'#8DAADB':'#FFD863',c:i<2?'#104862':'#0070C0',b:1,z:12});});y+=h[4];
     rows.slice(g*per,g*per+per).forEach(function(r){
-      [r.pn,r.sn||'1',mdy(r.recv),r.status,mdy(r.date),r.note,r.client,r.well,r.pmm,r.job].forEach(function(v,i){
+      if(r.bar){for(var j=0;j<10;j++)cell(j,j+1,y,body,j===5?r.h:'',{bg:'#FFC000',b:1,z:11});y+=body;return;}
+      [r.pn,r.sn,mdy(r.recv),r.status,mdy(r.date),r.note,r.client,r.well,r.pmm,r.job].forEach(function(v,i){
         var o={z:12};if(i===0)o={z:9,f:HEL,l:1,nb:1,bg:bg[r.status]};else if(i===3)o={z:12,f:APT,l:1};else if(i===4)o.l=1;
         else if(i===8)o={z:11,f:APT,l:1,bg:v==='NO'?'#92D050':v==='YES'?'#FF0000':''};else if(i===9){o.l=1;o.bg=v==='SIGNED OFF'?'#92D050':v==='PENDING ISSUE'?'#FF0000':'';}
         cell(i,i+1,y,body,v,o);});y+=body;});
@@ -418,10 +469,11 @@ $('bfile').addEventListener('change',function(){var f=this.files[0];this.value='
   if(d.rows.length&&!confirm('النسخة فيها '+o.data.rows.length+' قطعة بتاريخ '+dmy(o.at)+'. بتجي مكان ستوكك الحالي. أكيد؟'))return;swap(o.data,'رجعت النسخة: '+o.data.rows.length+' قطعة');}).catch(function(){toast('هذا مب ملف نسخة احتياطية.');});});
 $('q').addEventListener('input',render);
 function refresh(){if($('sheet').hidden){d=S.load();render();}}
-window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);window.addEventListener('biw-identity',render);
+window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);window.addEventListener('biw-identity',render);window.addEventListener('biw-stock',refresh);
 render();
 window.__stock={review:review,pdf:pdf,ordered:ordered};
 })();
 </script>
+<script src="stock-ask.js"></script>
 </body>
 </html>

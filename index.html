@@ -471,7 +471,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
   <div class="dock-inner">
     <span class="net" id="net"><span class="dot"></span><span id="netTx">ONLINE</span></span>
     <span class="sep"></span>
-    <span class="ver" id="verTx">v3.19.1</span>
+    <span class="ver" id="verTx">v3.20.0</span>
     <span class="sep"></span>
     <span class="ver" id="cacheState">...</span>
   </div>
@@ -540,7 +540,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
 })();
 /* فحص التحديث: تلقائي عند الفتح + يدوي بزر ⟳ */
 (function(){
-  var CUR='3.19.1';                       /* نسخة هذا الملف */
+  var CUR='3.20.0';                       /* نسخة هذا الملف */
   var vt=document.getElementById('verTx');if(vt)vt.textContent='v'+CUR;   /* الرقم المعروض يتبع نسخة الملف دائمًا */
   function toNum(v){var p=String(v).replace(/^v/,'').split('.');return (+p[0]||0)*10000+(+p[1]||0)*100+(+p[2]||0);}
   function doUpdate(btn){
@@ -635,7 +635,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
   function verify(){
     /* نتأكد فعليًا إن كل الصفحات والمكتبات بالكاش */
     if(!window.caches){setState('READY',true);return;}
-    var must=['timesheet.html','checklist.html','report.html','empty-timesheet.html','expenses.html','month-timesheet.html','hospitals.html','libs/jspdf.umd.min.js','libs/html2canvas.min.js','bg.jpg','archive.js','archive-queue.js','stock.html','stock.js','stock-ts.js','stock-xlsx.js'];
+    var must=['timesheet.html','checklist.html','report.html','empty-timesheet.html','expenses.html','month-timesheet.html','hospitals.html','libs/jspdf.umd.min.js','libs/html2canvas.min.js','bg.jpg','archive.js','archive-queue.js','stock.html','stock.js','stock-ts.js','stock-ask.js','stock-xlsx.js'];
     caches.keys().then(function(ks){
       var name=null;
       for(var i=0;i<ks.length;i++){if(ks[i].indexOf('biw-field-tools')===0){name=ks[i];}}
@@ -653,5 +653,6 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
 })();
 </script>
 <script src="archive-queue.js"></script><script src="archive.js"></script>
+<script src="om-parts.js"></script><script src="stock.js"></script><script src="stock-ask.js"></script>
 </body>
 </html>
