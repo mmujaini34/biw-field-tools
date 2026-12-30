@@ -1,5 +1,5 @@
-/* BIW Field Tools — Service Worker v3.18.0 (Safari-proof, redirect-proof, offline-first) */
-const CACHE_NAME = 'biw-field-tools-v3.18.0';
+/* BIW Field Tools — Service Worker v3.19.0 (Safari-proof, redirect-proof, offline-first) */
+const CACHE_NAME = 'biw-field-tools-v3.19.0';
 /* طابور رفع الأرشيف: نفس الكود المستخدم بالصفحات */
 try { importScripts('./archive-queue.js'); } catch (e) {}
 const ASSETS = [
@@ -19,6 +19,10 @@ const ASSETS = [
   './signature-pad.js',
   './ts-share.js',
   './om-parts.js',
+  './stock.html',
+  './stock.js',
+  './stock-ts.js',
+  './stock-xlsx.js',
   './bg.jpg',
   './libs/html2canvas.min.js',
   './libs/jspdf.umd.min.js',

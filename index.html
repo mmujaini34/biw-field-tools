@@ -6,7 +6,7 @@
 <title>BIW Field Tools</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a0f14">
-<meta name="description" content="BIW Field Tools — Time Sheet, Checklist, Installation Report, Empty Timesheet, Expenses, Hospitals">
+<meta name="description" content="BIW Field Tools — Time Sheet, Checklist, Installation Report, Empty Timesheet, Expenses, Hospitals, Stock">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BIW Tools">
@@ -252,7 +252,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
 }
 /* v3.14.0: آيباد — 5 أيقونات بالصف العلوي بدل 4 */
 @media (min-width:760px){
-  .nav-left .glass{width:18.6%}
+  #nav .glass,.nav-left .glass{width:18.6%}
 }
 /* جوال بالعرض: صف واحد لكل الأيقونات (العمودين ما يكفيهم الارتفاع) */
 @media (orientation:landscape) and (max-height:560px){
@@ -261,7 +261,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
   #nav{left:50%;right:0}
   .nav-left{left:0;right:50%}
   .glass,.nav-left .glass{display:inline-block;vertical-align:top;width:25%;max-width:none;margin:0}
-  .nav-left .glass{width:20%}
+  #nav .glass,.nav-left .glass{width:20%}
   .glass-orb{width:56px;height:56px}
   .glass-ico{width:26px;height:26px;margin:-13px 0 0 -13px}
   .glass-en{font-size:9.5px;margin-top:6px}
@@ -430,6 +430,11 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
     <span class="glass-en">EMPTY TS</span>
     <span class="glass-ar">تايم شيت حر</span>
   </a>
+  <a class="glass" href="stock.html">
+    <span class="glass-orb"><svg class="glass-ico" viewBox="0 0 34 34"><rect x="5" y="18" width="11" height="10" rx="1.5"/><rect x="18" y="18" width="11" height="10" rx="1.5"/><rect x="11.5" y="6" width="11" height="10" rx="1.5"/><line x1="10.5" y1="18" x2="10.5" y2="22"/><line x1="23.5" y1="18" x2="23.5" y2="22"/><line x1="17" y1="6" x2="17" y2="10"/></svg></span>
+    <span class="glass-en">STOCK</span>
+    <span class="glass-ar">الستوك</span>
+  </a>
 </nav>
 
 <nav class="nav-left" id="navLeft">
@@ -466,7 +471,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
   <div class="dock-inner">
     <span class="net" id="net"><span class="dot"></span><span id="netTx">ONLINE</span></span>
     <span class="sep"></span>
-    <span class="ver" id="verTx">v3.18.0</span>
+    <span class="ver" id="verTx">v3.19.0</span>
     <span class="sep"></span>
     <span class="ver" id="cacheState">...</span>
   </div>
@@ -535,7 +540,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
 })();
 /* فحص التحديث: تلقائي عند الفتح + يدوي بزر ⟳ */
 (function(){
-  var CUR='3.18.0';                       /* نسخة هذا الملف */
+  var CUR='3.19.0';                       /* نسخة هذا الملف */
   var vt=document.getElementById('verTx');if(vt)vt.textContent='v'+CUR;   /* الرقم المعروض يتبع نسخة الملف دائمًا */
   function toNum(v){var p=String(v).replace(/^v/,'').split('.');return (+p[0]||0)*10000+(+p[1]||0)*100+(+p[2]||0);}
   function doUpdate(btn){
@@ -630,7 +635,7 @@ nav{position:fixed;right:10px;top:50%;z-index:6;
   function verify(){
     /* نتأكد فعليًا إن كل الصفحات والمكتبات بالكاش */
     if(!window.caches){setState('READY',true);return;}
-    var must=['timesheet.html','checklist.html','report.html','empty-timesheet.html','expenses.html','month-timesheet.html','hospitals.html','libs/jspdf.umd.min.js','libs/html2canvas.min.js','bg.jpg','archive.js','archive-queue.js'];
+    var must=['timesheet.html','checklist.html','report.html','empty-timesheet.html','expenses.html','month-timesheet.html','hospitals.html','libs/jspdf.umd.min.js','libs/html2canvas.min.js','bg.jpg','archive.js','archive-queue.js','stock.html','stock.js','stock-ts.js','stock-xlsx.js'];
     caches.keys().then(function(ks){
       var name=null;
       for(var i=0;i<ks.length;i++){if(ks[i].indexOf('biw-field-tools')===0){name=ks[i];}}
