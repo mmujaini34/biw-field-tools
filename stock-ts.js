@@ -21,7 +21,8 @@
     var prev = g.createPdfBlob; if (typeof prev !== 'function' || prev.__stk) return;
     var w = async function () {
       var out = await prev.apply(this, arguments);
-      try { var s = JSON.parse(JSON.stringify(sheet())); try { run(s); } catch (e2) { console.warn('stock', e2); } } catch (e) {}
+      try { var s = JSON.parse(JSON.stringify(sheet())); try { run(s); } catch (e2) { console.warn('stock', e2); }
+        if (S.wellKey(s.well)) out = await S.stampPdf(out, S.cleanSheet(s)).catch(function () { return out; }); } catch (e) {}
       return out;
     };
     w.__stk = 1; g.createPdfBlob = w;

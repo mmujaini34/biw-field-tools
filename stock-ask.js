@@ -1,4 +1,4 @@
-/* BIW Field Tools — "did you install these?" (v3.21.0). Shown on the home page and the Stock page after a time sheet.
+/* BIW Field Tools — "did you install these?" (v3.22.0). Shown on the home page and the Stock page after a time sheet.
    The stock changes only when the engineer presses the confirm button. */
 (function (g) {
   'use strict';
@@ -141,4 +141,5 @@
   if (document.readyState === 'complete') start(); else g.addEventListener('load', start);
   g.addEventListener('pageshow', function (e) { if (e.persisted) { later = {}; close(); start(); } });
   g.addEventListener('online', start);
+  g.BIWStockAsk = function () { later = {}; close(); next(); };
 })(window);

@@ -81,19 +81,27 @@
     d.jobs = d.jobs || []; d.got = d.got || []; delete d.rules; d.pending = d.pending || []; d.batches = d.batches || {};
     d.rows.forEach(function (r) {
       if (r.note === 'Returned to workshop') r.note = 'In IBD Store';
+      if (!isIso(r.at)) r.at = today();
       var m = /^(Sent to|Received from) (.+)$/.exec(r.note || ''); if (m) r.note = (m[1] === 'Sent to' ? 'To ' : 'From ') + short(m[2]);
       if (ALIAS[rawKey(r.pn)]) r.pn = canon(r.pn).pn; });
+    var now = today(); d.rows = d.rows.filter(function (r) { return !yearOver(r, now); });
     return d;
   }
+  /* كل حاجة تبقى سنة كاملة من آخر حركة (تركيب، رجوع، تسليم) وبعدها تنحذف. اللي في السيارة ما ينحذف أبدًا */
+  function yearOver(r, now) {
+    if (r.status === ST.TRUCK) return false;
+    var a = r.at && r.at > (r.date || '') ? r.at : r.date; if (!isIso(a)) return false;
+    return iso(new Date(+a.slice(0, 4) + 1, +a.slice(5, 7) - 1, +a.slice(8))) <= now;
+  }
   /* يرمي خطأ لو الذاكرة ممتلئة: الصفحة لازم تقول للمهندس إنه ما انحفظ */
-  function save(d) { d.updated = today(); localStorage.setItem(KEY, JSON.stringify(d)); return d; }
-  function log(r, date, text) { r.hist = r.hist || []; r.hist.push({ d: date, t: text }); }
+  function save(d) { var live = {}; d.rows.forEach(function (r) { live[r.b] = 1; }); Object.keys(d.batches || {}).forEach(function (k) { if (!live[k]) delete d.batches[k]; }); d.updated = today(); localStorage.setItem(KEY, JSON.stringify(d)); return d; }
+  function log(r, date, text) { r.at = today(); r.hist = r.hist || []; r.hist.push({ d: date, t: text }); }
 
   function makeRow(x) {
     var r = {
       id: uid(), b: x.b || '', pn: cleanPn(x.pn), sn: cleanSn(x.sn), recv: isIso(x.recv) ? x.recv : '', status: x.status || ST.TRUCK,
       date: isIso(x.date) ? x.date : '', note: String(x.note || '').trim(), client: String(x.client || '').trim(),
-      well: String(x.well || '').trim(), pmm: String(x.pmm || '').trim(), job: String(x.job || '').trim(), hist: []
+      well: String(x.well || '').trim(), pmm: String(x.pmm || '').trim(), job: String(x.job || '').trim(), at: today(), hist: []
     };
     log(r, r.recv || today(), x.first || 'دخلت الستوك');
     return r;
@@ -164,6 +172,29 @@
     });
     d.got.push(o.i); if (d.got.length > 200) d.got = d.got.slice(-200);
     return { added: n };
+  }
+
+  /* ---------- بيانات التايم شيت داخل ملف الـPDF ---------- */
+  /* نفس المكتوب في الورقة، تنكتب كتعليق في آخر الملف، عشان تليفون المهندس الثاني يقراها بدون أي غلط */
+  function stampPdf(blob, s) {
+    return blob.arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf), t = ''; for (var i = Math.max(0, b.length - 1024); i < b.length; i++) t += String.fromCharCode(b[i]);
+      var m = t.match(/startxref\s+(\d+)\s+%%EOF\s*$/); if (!m) return blob;
+      return new Blob([buf, '\n%BIWTS:' + b64e(JSON.stringify(s)) + ':\nstartxref\n' + m[1] + '\n%%EOF\n'], { type: 'application/pdf' });
+    });
+  }
+  function readPdf(buf) {
+    var b = new Uint8Array(buf), t = '', from = Math.max(0, b.length - 60000);
+    for (var i = from; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, Math.min(b.length, i + 8192)));
+    var m = t.match(/%BIWTS:([A-Za-z0-9_\-]+):\s*startxref/); if (!m) return null;
+    try { return cleanSheet(JSON.parse(b64d(m[1]))); } catch (e) { return null; }
+  }
+  function cleanSheet(o) {
+    if (!o || !Array.isArray(o.items)) return null;
+    var str = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+    return { well: str(o.well, 30), from: isIso(o.from) ? o.from : '', to: isIso(o.to) ? o.to : '', client: str(o.client, 60).replace(/baker\s*hughes/i, 'BH'), pmm: o.pmm === 'YES' || o.pmm === 'NO' ? o.pmm : '',
+      eng: (Array.isArray(o.eng) ? o.eng : []).filter(function (n) { return ENGINEERS.indexOf(n) !== -1; }),
+      items: o.items.slice(0, 100).filter(Boolean).map(function (i) { return { qty: str(i.qty, 6), part: str(i.part, 40), serial: str(i.serial, 400), serialRequired: i.serialRequired !== false }; }) };
   }
 
   /* ---------- التايم شيت ---------- */
@@ -262,6 +293,6 @@
     KEY: KEY, PREV: PREV, ST: ST, ENGINEERS: ENGINEERS, load: load, save: save, blank: blank, uid: uid, today: today, iso: iso, isIso: isIso,
     cleanPn: cleanPn, cleanSn: cleanSn, pnKey: pnKey, wellKey: wellKey, status: status, me: me, makeRow: makeRow, bySn: bySn, log: log,
     install: install, workshop: workshop, sent: sent, back: back, packTransfer: packTransfer, readTransfer: readTransfer, acceptTransfer: acceptTransfer,
-    applySheet: applySheet, queueSheet: queueSheet, findJob: findJob, lines: lines, sstFor: sstFor, remark: remark, issue: issue, signed: signed, short: short, batch: batch, inTruck: inTruck, isIssue: isIssue, canon: canon, catalog: catalog, latin: latin
+    applySheet: applySheet, queueSheet: queueSheet, stampPdf: stampPdf, readPdf: readPdf, cleanSheet: cleanSheet, findJob: findJob, lines: lines, sstFor: sstFor, remark: remark, issue: issue, signed: signed, short: short, batch: batch, inTruck: inTruck, isIssue: isIssue, canon: canon, catalog: catalog, latin: latin
   };
 })(window);

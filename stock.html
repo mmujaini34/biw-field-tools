@@ -102,6 +102,7 @@ details{margin:10px 0}summary{min-height:48px;display:flex;align-items:center;pa
 <script>
 (function(){
 'use strict';
+try{if(window.OMParts)OMParts.bind([]);}catch(e){}
 var S=BIWStock, ST=S.ST, PROXY='https://szomlyrlpznrdyewknec.supabase.co/functions/v1/claude-proxy', TOKEN='biw-fss-2026';
 var d=S.load(), filter='all', open={}, sel=null, view='pn';
 var $=function(i){return document.getElementById(i);};
@@ -277,10 +278,11 @@ function menuAdd(){var p=sheet('إضافة');p.className='in menu';
   p.appendChild(btn('إلغاء','',shut));}
 var dir='in',dirDate='';
 function askDir(){
-  var p=sheet('أخذت أو رجعت؟'),t=field(p,'التاريخ',dateInp());p.className='in menu';
+  var p=sheet('إيش بترفع؟'),t=field(p,'التاريخ',dateInp());p.className='in menu';
   function go(x){return function(){dir=x;dirDate=t.value||S.today();shut();$('file').click();};}
   mb(p,'أخذت: من الستور إلى السيارة','تدخل في ستوكك',go('in'));
   var b=btn('رجعت: من السيارة إلى الستور','',go('out'));b.appendChild(el('small','','تطلع من عهدتك وترجع للورشة'));b.disabled=!d.rows.length;p.appendChild(b);
+  b=btn('تايم شيت','',go('ts'));b.appendChild(el('small','','سواه مهندس ثاني؟ يقراه ويخصم اللي من عندك'));b.disabled=!d.rows.length;p.appendChild(b);
   p.appendChild(btn('إلغاء','',shut));
 }
 function addOne(){
@@ -326,18 +328,69 @@ var PROMPT=['You read stock evidence for ITT BIW field parts. The file is EITHER
 '6. Trim trailing empty strings only by keeping them as "". Nothing found: {"items":[]}'].join('\n');
 function durl(f){return new Promise(function(a,b){var r=new FileReader();r.onload=function(){a(r.result);};r.onerror=function(){b(new Error('الملف ما انقرا'));};r.readAsDataURL(f);});}
 function shrink(f){return durl(f).then(function(u){return new Promise(function(a,b){var i=new Image();i.onload=function(){var s=Math.min(1,2000/Math.max(i.width,i.height)),c=el('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);a(c.toDataURL('image/jpeg',.9).split(',')[1]);};i.onerror=function(){b(new Error('الصورة ما انفتحت'));};i.src=u;});});}
-function readAI(f){
+function blockOf(f){
   if(navigator.onLine===false)return Promise.reject(new Error('قراءة PDF والصور تحتاج نت. ملف Excel يشتغل بدون نت.'));
   var pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);if(pdf&&f.size>20*1048576)return Promise.reject(new Error('الملف أكبر من 20 ميقا. قسمه على ملفين.'));
-  return (pdf?durl(f).then(function(u){return {type:'document',source:{type:'base64',media_type:'application/pdf',data:u.split(',')[1]}};}):shrink(f).then(function(b){return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}};}))
-  .then(function(b){return Promise.all([askAI(b),askAI(b)]);}).then(compare);
+  return (pdf?durl(f).then(function(u){return {type:'document',source:{type:'base64',media_type:'application/pdf',data:u.split(',')[1]}};}):shrink(f).then(function(b){return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}};}));
 }
+function readAI(f){return blockOf(f).then(function(b){return Promise.all([askAI(b),askAI(b)]);}).then(compare);}
 /* قراءة وحدة */
-function askAI(b,again){
-  return Promise.resolve(b).then(function(b){return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':TOKEN},body:JSON.stringify({block:b,prompt:PROMPT+'\nKNOWN LIST: '+S.catalog().join(', ')})});})
-  .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!Array.isArray(j.items))throw new Error('القراءة ما ضبطت. إذا الملف طويل قسمه، أو ارفع نسخة Excel.');return j.items;},function(){throw new Error('خدمة القراءة ما ردت. جرب مرة ثانية.');});})
-  .then(function(a){return a.filter(function(x){return Array.isArray(x)&&x[0];}).map(function(x){return {pn:x[0],sn:x[1],qty:x[2],recv:BIWStockXlsx.toIso(x[3]),status:x[4],date:BIWStockXlsx.toIso(x[5]),note:x[6],client:x[7],well:x[8],pmm:x[9],job:x[10],batch:x[11],page:parseInt(x[12],10)||0,low:!!x[13],why:String(x[14]||'')};});})
-  .catch(function(e){if(again)throw e;return askAI(b,true);});
+function askAI(b,again,ts){
+  return Promise.resolve(b).then(function(b){return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':TOKEN},body:JSON.stringify({block:b,prompt:(ts?TSPROMPT:PROMPT)+'\nKNOWN LIST: '+S.catalog().join(', ')})});})
+  .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!Array.isArray(ts?j.sheets:j.items))throw new Error(ts?'القراءة ما ضبطت. جرب مرة ثانية.':'القراءة ما ضبطت. إذا الملف طويل قسمه، أو ارفع نسخة Excel.');return ts?j.sheets:j.items;},function(){throw new Error('خدمة القراءة ما ردت. جرب مرة ثانية.');});})
+  .then(function(a){return ts?a:a.filter(function(x){return Array.isArray(x)&&x[0];}).map(function(x){return {pn:x[0],sn:x[1],qty:x[2],recv:BIWStockXlsx.toIso(x[3]),status:x[4],date:BIWStockXlsx.toIso(x[5]),note:x[6],client:x[7],well:x[8],pmm:x[9],job:x[10],batch:x[11],page:parseInt(x[12],10)||0,low:!!x[13],why:String(x[14]||'')};});})
+  .catch(function(e){if(again)throw e;return askAI(b,true,ts);});
+}
+/* ---------- رفع تايم شيت (سواه مهندس ثاني) ---------- */
+var TSPROMPT=['You read ITT BIW INSTALLATION TIME SHEET pages (one time sheet per page). Return ONLY compact valid JSON, no markdown:',
+'{"sheets":[{"page":1,"client":"","well":"","from":"YYYY-MM-DD","to":"YYYY-MM-DD","motor":"","engineers":["exact names from the BIW Engineer box"],"items":[["Part Number",qty,"serials exactly as printed, separated by /"]],"low":0}]}','RULES:',
+'1. Copy Part Number, Serial Number and Well exactly, character by character. Never guess. Serial numbers are 6 digits each; several are separated by "/". Keep the item rows aligned: every quantity, part number and serial belongs to the same line.',
+'2. N/A in the serial column means no serial: use "".','3. Date is day-month-year. If one date only, from = to.','4. motor is the Motor Type box (Induction or PMM), "" if absent.','5. low = 1 if anything on the page is unclear.','6. No time sheet found: {"sheets":[]}'].join('\n');
+function mapEng(a){var o=[];(Array.isArray(a)?a:[]).join('\n').split(/[\n,;&\/]+/).forEach(function(n){var t=n.toLowerCase(),r=/busaidi|^\s*b\.?\s|mohammed b\b/.test(t)?3:/omar|husaini/.test(t)?4:/hamed|sadi/.test(t)?2:/said/.test(t)?1:/mujaini|mohammed m\b/.test(t)?0:-1;if(r>=0&&o.indexOf(S.ENGINEERS[r])===-1)o.push(S.ENGINEERS[r]);});return o;}
+function toSheet(x){
+  var it=(Array.isArray(x.items)?x.items:[]).filter(function(i){return Array.isArray(i)&&i[0];}).map(function(i){var sn=String(i[2]||'').split(/[\/,\s]+/).map(S.cleanSn).filter(function(v){return v&&!/^(N|A)$/.test(v);});return {part:S.cleanPn(i[0]),qty:String(i[1]||1),serial:sn.join('/')||'N/A',serialRequired:sn.length>0};});
+  var m=String(x.motor||''),pmm=/pmm|permanent/i.test(m)||it.some(function(i){return S.pnKey(i.part)==='PMM001';})?'YES':/induc/i.test(m)?'NO':'';
+  return S.cleanSheet({well:String(x.well||'').trim().toUpperCase(),from:BIWStockXlsx.toIso(x.from),to:BIWStockXlsx.toIso(x.to||x.from),client:String(x.client||'').trim(),pmm:pmm,eng:mapEng(x.engineers),items:it});
+}
+function readSheets(fs){
+  var ready=[],ask=[],bad=[],p=sheet('أقرا التايم شيت');$('sheet').dataset.lock='1';var st=el('p','','');p.appendChild(st);
+  fs.reduce(function(c,f){return c.then(function(){
+    st.textContent=f.name;
+    return f.arrayBuffer().then(function(b){
+      var s=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)?S.readPdf(b):null;if(s){ready.push(s);return;}
+      return blockOf(f).then(function(k){return Promise.all([askAI(k,false,true),askAI(k,false,true)]);}).then(function(two){
+        var A=two[0],B=two[1];if(!A.length)bad.push(f.name+': ما لقيت فيه تايم شيت.');
+        A.forEach(function(x,i){var y=B.filter(function(z){return z.page===x.page;})[0]||B[i];ask.push({a:toSheet(x),b:y?toSheet(y):null,low:x.low||(y&&y.low),name:f.name+(A.length>1?' · صفحة '+(x.page||i+1):'')});});});
+    }).catch(function(e){bad.push(f.name+': '+(e&&/[ء-ي]/.test(e.message)?e.message:'الملف ما انقرا.'));});
+  });},Promise.resolve()).then(function(){
+    delete $('sheet').dataset.lock;
+    (function step(){
+      if(ask.length){checkSheet(ask.shift(),function(s){if(s)ready.push(s);step();});return;}
+      shut();d=S.load();var n=0,same=0;
+      ready.forEach(function(s){if(!S.wellKey(s.well)||!s.items.length){bad.push('تايم شيت بدون رقم حفرة أو بدون قطع.');return;}var k=d.pending.length;S.queueSheet(d,s);if(d.pending.length>k||d.pending.some(function(q){return q.s===s;}))n++;else same++;});
+      if(n&&!save())return;render();
+      if(bad.length||!n){var q=sheet(n?'في ملفات ما انقرت':same?'مسجل من قبل':'ما انقرا شي');if(same)q.appendChild(el('p','','هذا التايم شيت أكدته من قبل، وما انخصم مرة ثانية.'));bad.forEach(function(b){q.appendChild(el('div','err',b));});q.appendChild(btn('تمام','p',function(){shut();if(n)BIWStockAsk();}));}
+      else BIWStockAsk();
+    })();
+  });
+}
+/* قريناه مرتين: نسأل عن الخانات اللي اختلفت أو الفاضية بس */
+function checkSheet(q,done){
+  var a=q.a,b=q.b||{items:[],eng:[]},F=[];
+  [['well','رقم الحفرة',function(v){return S.wellKey(v);}],['from','من تاريخ',function(v){return v;}],['to','إلى تاريخ',function(v){return v;}],['client','الشركة',function(v){return v.toUpperCase().replace(/[^A-Z0-9]/g,'');}],['pmm','PMM',function(v){return v;}]].forEach(function(f){
+    var x=f[2](a[f[0]]||''),y=f[2](b[f[0]]||'');if(x!==y||!x&&f[0]!=='client'&&f[0]!=='pmm')F.push({k:f[0],t:f[1],w:x===y?'ما لقيته في الورقة':'قريته مرة '+(a[f[0]]||'فاضي')+' ومرة '+(b[f[0]]||'فاضي')});
+  });
+  var engDiff=a.eng.slice().sort().join()!==b.eng.slice().sort().join()||!a.eng.length;
+  function flat(s){return S.lines(s.items).map(function(l){return {pn:l.pn,sn:l.sn,qty:1};});}
+  function pack(l){var o=[],ix={};l.forEach(function(x){if(x.sn){o.push(x);return;}var k=S.pnKey(x.pn);if(ix[k])ix[k].qty++;else{ix[k]=x;o.push(x);}});return o;}
+  var items=compare([pack(flat(a)),pack(flat(b))]);items.forEach(function(x){x.file=q.name;});
+  function next(){doubts(items,[],function(l){a.items=l.map(function(x){var sn=S.cleanSn(x.sn);return {part:S.cleanPn(x.pn),qty:String(x.qty||1),serial:sn||'N/A',serialRequired:!!sn};});shut();done(a);});}
+  if(!F.length&&!engDiff){next();return;}
+  var p=sheet('مب متأكد من '+(F.length+(engDiff?1:0)),q.name+'. الباقي واضح.');$('sheet').dataset.lock='1';
+  F.forEach(function(f){var i=f.k==='pmm'?pick([['','-'],['YES','YES'],['NO','NO']],a.pmm):inp(f.k==='from'||f.k==='to'?'date':'text',a[f.k],true);field(p,f.t+' · '+f.w,i);f.i=i;});
+  var chosen={};if(engDiff){p.appendChild(el('p','','مهندسين BIW في هذا الجوب؟'));var o=el('div','acts');p.appendChild(o);a.eng.concat(b.eng).forEach(function(n){chosen[n]=1;});S.ENGINEERS.forEach(function(n){var t=btn(S.short(n),chosen[n]?'p':'',function(){if(chosen[n])delete chosen[n];else chosen[n]=1;t.classList.toggle('p',!!chosen[n]);t.setAttribute('aria-pressed',!!chosen[n]);});t.setAttribute('aria-pressed',!!chosen[n]);o.appendChild(t);});}
+  ends(p,'كمل',function(){for(var i=0;i<F.length;i++){var v=F[i].i.value.trim();if(!v&&/well|from|to/.test(F[i].k)){err(p,'كمل '+F[i].t+'.');return;}a[F[i].k]=F[i].k==='well'?v.toUpperCase():v;}if(engDiff)a.eng=Object.keys(chosen);delete $('sheet').dataset.lock;next();});
+  p.querySelector('.end').lastChild.onclick=function(){delete $('sheet').dataset.lock;shut();done(null);};
 }
 /* الملف ينقرا مرتين. أي فرق بين القراءتين = مب متأكد، ونسأل المهندس */
 function compare(two){
@@ -386,11 +439,12 @@ function doubts(list,bad,done){
   });
   ends(p,'كمل',function(){var l=ask.filter(function(q){return !q.ok;}).length;if(l){err(p,'باقي '+l+' ما أكدتهن.');return;}
     delete $('sheet').dataset.lock;ask.forEach(function(q){q.x.low=false;q.x.sure=true;if(q.no)q.x.pn='';});var r=list.filter(function(x){return x.pn;});if(r.length)done(r,[]);else{shut();toast('ما بقى شي للحفظ');}});
-  p.querySelector('.end').lastChild.onclick=function(){delete $('sheet').dataset.lock;shut();};
+  p.querySelector('.end').lastChild.onclick=function(){delete $('sheet').dataset.lock;shut();if(dir==='ts')toast('ما انخصم شي');};
 }
 function readFile(f){return /\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)?f.arrayBuffer().then(BIWStockXlsx.read):readAI(f);}
 $('file').addEventListener('change',function(){
   var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;
+  if(dir==='ts'){readSheets(fs);return;}
   var out=[],bad=[],p=sheet('أقرأ الملف');$('sheet').dataset.lock='1';var st=el('p','','');p.appendChild(st);
   fs.reduce(function(c,f,i){return c.then(function(){st.textContent='أقراه مرتين عشان أتأكد. '+(fs.length>1?(i+1)+' من '+fs.length+' · ':'')+f.name;return readFile(f).then(function(r){var im=/^image\//.test(f.type)?URL.createObjectURL(f):'';r.forEach(function(x){x.batch=i+'/'+(x.batch||1);x.file=f.name;x.img=im;});out=out.concat(r);if(!r.length)bad.push(f.name+': ما لقيت قطع فيه.');},function(e){bad.push(f.name+': '+(e&&/[ء-ي]/.test(e.message)?e.message:'الملف ما انقرا.'));});});},Promise.resolve())
   .then(function(){delete $('sheet').dataset.lock;if(out.length)doubts(out,bad,dir==='out'?reviewOut:review);else{var q=sheet('ما انضاف شي');bad.forEach(function(b){q.appendChild(el('div','err',b));});q.appendChild(btn('إغلاق','',shut));}});
