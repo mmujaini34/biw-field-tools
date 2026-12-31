@@ -77,7 +77,7 @@ h1{margin:0;font-size:30px;line-height:1.2}
 .err{color:var(--red);font-weight:600;margin:8px 0}
 details{margin:10px 0}summary{min-height:48px;display:flex;align-items:center;padding:0 12px;background:#fff;border:1px solid var(--line);border-radius:12px;font-weight:600;cursor:pointer}
 .dq{background:#fff;border:1.5px solid var(--amber);border-radius:12px;padding:12px;margin:10px 0}.dq .s{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}.dq img{display:block;width:100%;max-height:300px;object-fit:contain;background:#eee;border-radius:8px;margin:8px 0}
-.imb{display:block;width:100%;padding:0;border:0;background:#eee;border-radius:8px;cursor:zoom-in}.ph{border-color:var(--line)}.ph img{margin:0;max-height:200px}.ph.big img{max-height:none}.ph.big .imb{overflow:auto;cursor:zoom-out}.pr{display:flex;align-items:center;gap:8px;margin-top:8px}.pr input{min-width:0;flex:1.3;min-height:48px;padding:6px 8px;border:1.5px solid #AEBBB6;border-radius:8px;direction:ltr;text-align:left;font-size:15px}.pr input+input{flex:1}.pr input.need{border-color:var(--red);background:#FFF4F2}.pr .b{min-width:48px;font-size:18px}.qq{background:#FFF3CF;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600}.qq span{display:block;margin-bottom:6px;unicode-bidi:plaintext}.qq .b{margin-inline-end:8px}.qn{min-width:34px;text-align:center;font-size:22px}
+.imb{display:block;width:100%;padding:0;border:0;background:#eee;border-radius:8px;cursor:zoom-in}.ph{border-color:var(--line)}.ph img{margin:0;max-height:200px}.ph.big img{max-height:none}.ph.big .imb{overflow:auto;cursor:zoom-out}.pr{display:flex;align-items:center;gap:8px;margin-top:8px}.pr input{min-width:0;flex:1.3;min-height:48px;padding:6px 8px;border:1.5px solid #AEBBB6;border-radius:8px;direction:ltr;text-align:left;font-size:15px}.pr input+input{flex:1}.pr input.need{border-color:var(--red);background:#FFF4F2}.pr .b{min-width:48px;font-size:18px}.qq{background:#FFF3CF;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600}.qq span{display:block;margin-bottom:6px;unicode-bidi:plaintext}.qq .b{margin-inline-end:8px}.ql{flex:1;min-width:0}.ql .s{display:block;font-size:13px;color:var(--muted)}.pr input[type=number]{flex:none;width:64px;text-align:center;font-size:18px}.qn{min-width:34px;text-align:center;font-size:22px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;max-width:88vw;text-align:center}
 </style>
 </head>
@@ -274,12 +274,33 @@ function detail(r){
 function mb(p,t,s,f,c){var b=btn(t,c,f);if(s)b.appendChild(el('small','',s));p.appendChild(b);}
 function menuAdd(){var p=sheet('إضافة');p.className='in menu';
   mb(p,'رفع ملف','شيت Excel أو PDF أو صور القطع',askDir);
+  mb(p,'Boot Seal وSST بالعدد','تكتب العدد بس، بدون صور',quick);
   mb(p,'إضافة قطعة بيدك','P/N وS/N أو عدد',addOne);
   mb(p,'استلام من مهندس','الصق رسالة الواتساب اللي وصلتك',receive);
   p.appendChild(btn('إلغاء','',shut));}
+/* اللي بدون سيريال: عدد وبس */
+function quick(){
+  var p=sheet('Boot Seal وSST بالعدد'),way='in',o=el('div','acts'),N={},sm=el('p');p.appendChild(o);
+  [['in','أخذت من الستور'],['out','رجعت للستور']].forEach(function(w){var b=btn(w[1],w[0]===way?'p':'',function(){way=w[0];[].forEach.call(o.children,function(z){z.classList.toggle('p',z===b);z.setAttribute('aria-pressed',z===b);});draw();});b.setAttribute('aria-pressed',w[0]===way);o.appendChild(b);});
+  var t=field(p,'التاريخ',dateInp()),box=el('div');p.appendChild(box);p.appendChild(sm);
+  function left(pn){return d.rows.filter(function(r){return !r.sn&&r.status===ST.TRUCK&&S.pnKey(r.pn)===S.pnKey(pn);}).length;}
+  function sum(){sm.textContent='المجموع '+Object.keys(N).reduce(function(a,k){return a+N[k];},0)+' قطعة.';}
+  function draw(){box.textContent='';S.catalog().filter(function(x){return NOSN.test(S.pnKey(x))&&S.pnKey(x)!=='PMM001';}).sort(function(a,b){var f=function(x){return /^P300/.test(x)?0:/^SST/.test(x)?1:2;};return f(a)-f(b)||a.localeCompare(b,'en',{numeric:true});}).forEach(function(pn){
+    var r=el('div','pr'),l=el('div','ql'),i=inp('number',N[pn]?String(N[pn]):'',true);l.appendChild(bdi(pn));l.appendChild(el('span','s','عندك '+left(pn)));i.min=0;i.max=200;i.inputMode='numeric';i.placeholder='0';i.setAttribute('aria-label','عدد '+pn);
+    function set(v){N[pn]=Math.max(0,Math.min(200,v||0));if(!N[pn])delete N[pn];sum();}
+    i.oninput=function(){set(parseInt(S.latin(i.value),10));};
+    var m=btn('−','',function(){set((N[pn]||0)-1);i.value=N[pn]||'';}),y=btn('+','',function(){set((N[pn]||0)+1);i.value=N[pn]||'';});m.setAttribute('aria-label','نقص '+pn);y.setAttribute('aria-label','زيد '+pn);
+    r.appendChild(l);r.appendChild(m);r.appendChild(i);r.appendChild(y);box.appendChild(r);});sum();}
+  draw();
+  ends(p,'حفظ',function(){
+    var k=Object.keys(N);if(!k.length){err(p,'اكتب العدد أول.');return;}var dt=t.value||S.today();
+    if(way==='out'){dirDate=dt;reviewOut(k.map(function(x){return {pn:x,sn:'',qty:N[x],sure:true};}),[]);return;}
+    d=S.load();var bt=S.batch(d,dt),n=0;k.forEach(function(x){for(var c=N[x];c>0;c--){d.rows.push(S.makeRow({b:bt,pn:x,sn:'',recv:dt,first:'Receive'}));n++;}});finish('انضافت '+n+' قطعة');
+  });
+}
 var dir='in',dirDate='';
 function askDir(){
-  var p=sheet('إيش بترفع؟'),t=field(p,'التاريخ',dateInp());p.className='in menu';
+  loadPdf().catch(function(){});var p=sheet('إيش بترفع؟'),t=field(p,'التاريخ',dateInp());p.className='in menu';
   function go(x){return function(){dir=x;dirDate=t.value||S.today();shut();$('file').click();};}
   mb(p,'أخذت: من الستور إلى السيارة','تدخل في ستوكك',go('in'));
   var b=btn('رجعت: من السيارة إلى الستور','',go('out'));b.appendChild(el('small','','تطلع من عهدتك وترجع للورشة'));p.appendChild(b);
@@ -327,21 +348,20 @@ var PROMPT=['You read stock evidence for ITT BIW field parts. The file is EITHER
 '4b. batch: number starting at 1; increase it after every full-width coloured or empty separator row of the sheet. Photos: always 1. PMM is "YES","NO" or ""; job status is "PENDING ISSUE","SIGNED OFF" or "".',
 '5. low = 1 if any character of P/N or S/N is unclear or was completed from the list, else 0. The same piece photographed twice (same S/N) is one entry. page = page number in the file where it is seen. why = when low is 1, a very short reason, else "".',
 '6. Trim trailing empty strings only by keeping them as "". Nothing found: {"items":[]}'].join('\n');
-var PAGE=['This image is ONE page. Decide what it is: "sheet" = a printed stock table; "photo" = photo(s) of real parts, boxes, bags or tubes.',
-'SHEET: return {"kind":"sheet","items":[...]} following the table rules given further below.',
-'PHOTO: return {"kind":"photo","photos":[{"boxes":["1 front row left, label 40","2 ..."],"groups":[{"pn":"P300-0220-40","count":13,"label":"40","hidden":2,"closeup":0,"serials":[]}]}]}',
-'Return ONLY valid JSON, no markdown.',
-'PHOTO RULES. First understand what kind of photo it is; people photograph differently: (1) a group of the same part, (2) different parts mixed together, (3) one piece, (4) a close-up of one label or engraving. Do not assume; look.',
-'a. First fill "boxes": go row by row, front to back, left to right, top layer then lower layers, and write one short entry for EVERY physical piece you can see, numbered. Include pieces that are partly hidden, turned, stacked behind others, cut by the edge, or whose label is faded, rubbed out or unreadable. An edge, corner or lid showing behind another box is a piece too. Then count = the number of entries. Never estimate and never give two possibilities.',
-'b. Same looking pieces together are the same part: a piece whose label is unreadable or hidden takes the part number of the identical looking pieces beside it. In a mixed photo decide by size, shape and packaging, and make one group per part number.',
-'b2. label = the text you ACTUALLY read on the pieces of the group, exactly as written, even if short ("20", "50"). hidden = how many counted pieces had no readable label. closeup = 1 for photo kind 4, else 0.',
-'b3. Handwritten or stuck notes can mix size and quantity ("8 x 50", "50 / 8"): think which number is the size (10,20,40,45,50,60 exist) and which is the quantity, and check it against the boxes you see.',
-'c. Labels are often short or worn: "50" or "...0220-50" on these boxes means P300-0220-50, "40" means P300-0220-40, "A17?-0295" means A177-0295. Always choose the matching part from the KNOWN LIST.',
-'d. Plain stainless steel tubes without a label are SST: count every tube end. pn "SST 60" or "SST 120" if the size is written, else "SST".',
-'e. "serials": only for parts that carry a 6-digit serial number (TLK, ULK, SPT, WK..., RK..., P175-0089, P177-0237). One entry per piece, copied digit by digit. If one digit cannot be read write "?" in its place; if the whole serial cannot be seen write "?". P300, SST, P152, A125 and A177 parts have no serial: leave serials empty and ignore lot numbers, dates and quantities printed on labels. If a label prints a package quantity, still count physical pieces.',
-'f. If the page holds several separate photos, give one entry in "photos" for each. The same pieces photographed twice are counted once.','TABLE RULES (sheet only):'].join('\n');
+/* قراءة وحدة لكل صورة. التعليمات قصيرة عشان التوكن، والذكاء (المقارنة بالستوك، الربط بين الصور، التعلم) في البرنامج */
+var PAGE=['Photo of ITT BIW field parts for a stock list. Return ONLY JSON:',
+'{"photos":[{"groups":[{"pn":"P300-0220-40","rows":[5,5,3],"label":"40","hidden":2,"closeup":0,"sure":1,"serials":[]}]}]}',
+'If it is a printed stock TABLE instead, return only {"kind":"sheet"}.',
+'1. People photograph differently: a group of one part, mixed parts, one piece, or a close-up of a label (closeup=1). Look first.',
+'2. rows = physical pieces in each row or layer, front to back. Count EVERY piece one by one, also partly hidden, stacked, cut by the edge, or with a faded label; a lid or corner showing behind counts.',
+'3. Unreadable pieces take the part number of the identical pieces beside them. One group per part number.',
+'4. label = text actually read, exactly. hidden = pieces with no readable label. sure=0 if the count or part could be wrong.',
+'5. Short labels: "50" = P300-0220-50. A note such as "8 x 50" mixes size (10,20,40,45,50,60) and quantity; check it against the pieces. pn must come from the KNOWN LIST when one fits.',
+'6. Plain steel tubes without label = "SST" ("SST 60"/"SST 120" only if written). Count the tubes.',
+'7. serials: one 6-digit number per piece, digit by digit, only for TLK, ULK, SPT, WK, RK, P175, P177. Put ? for each digit you cannot read; never guess. Other parts: [] and ignore lot numbers and dates.',
+'8. Several photos on the page = several entries. The same piece shown twice counts once.'].join('\n');
 function durl(f){return new Promise(function(a,b){var r=new FileReader();r.onload=function(){a(r.result);};r.onerror=function(){b(new Error('الملف ما انقرا'));};r.readAsDataURL(f);});}
-function shrink(f){return durl(f).then(function(u){return new Promise(function(a,b){var i=new Image();i.onload=function(){var s=Math.min(1,2000/Math.max(i.width,i.height)),c=el('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);a(c.toDataURL('image/jpeg',.9).split(',')[1]);};i.onerror=function(){b(new Error('الصورة ما انفتحت'));};i.src=u;});});}
+function shrink(f){return durl(f).then(function(u){return new Promise(function(a,b){var i=new Image();i.onload=function(){var s=Math.min(1,1600/Math.max(i.width,i.height)),c=el('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);a(c.toDataURL('image/jpeg',.9).split(',')[1]);};i.onerror=function(){b(new Error('الصورة ما انفتحت'));};i.src=u;});});}
 function blockOf(f){
   if(navigator.onLine===false)return Promise.reject(new Error('قراءة PDF والصور تحتاج نت. ملف Excel يشتغل بدون نت.'));
   var pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);if(pdf&&f.size>20*1048576)return Promise.reject(new Error('الملف أكبر من 20 ميقا. قسمه على ملفين.'));
@@ -353,23 +373,60 @@ function loadPdf(){
   if(!pdfLib)pdfLib=new Promise(function(a,b){var s=el('script');s.src='libs/pdf.min.js';s.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc='libs/pdf.worker.min.js';a(pdfjsLib);}catch(e){b(e);}};s.onerror=function(){pdfLib=null;b(new Error('ما قدرت أفتح قارئ PDF. تأكد من النت وجرب مرة ثانية.'));};document.head.appendChild(s);});
   return pdfLib;
 }
-function pagesOf(f,each){   /* each({n,total,data}) لكل صفحة، بالترتيب */
-  var pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
-  if(!pdf)return shrink(f).then(function(b){return each({n:1,total:1,data:b});});
-  return Promise.all([loadPdf(),f.arrayBuffer()]).then(function(x){return x[0].getDocument({data:new Uint8Array(x[1]),isEvalSupported:false}).promise;}).then(function(doc){
-    var i=0;
-    function next(){
-      if(i>=doc.numPages)return null;var n=++i;
-      return doc.getPage(n).then(function(pg){var v=pg.getViewport({scale:1}),k=Math.min(4,2000/Math.max(v.width,v.height)),w=pg.getViewport({scale:k}),c=el('canvas');c.width=Math.round(w.width);c.height=Math.round(w.height);
-        return pg.render({canvasContext:c.getContext('2d'),viewport:w,background:'#fff'}).promise.then(function(){var u=c.toDataURL('image/jpeg',.9);c.width=c.height=1;return each({n:n,total:doc.numPages,data:u.split(',')[1]});});}).then(next);
-    }
-    return Promise.all([next(),next(),next()]).then(function(){doc.destroy();});   /* ثلاث صفحات مع بعض */
+function jpg(c){return new Promise(function(a,b){c.toBlob(function(x){c.width=c.height=1;if(!x){b(new Error('الصورة ما انفتحت'));return;}var r=new FileReader();r.onload=function(){a(String(r.result).split(',')[1]);};r.onerror=b;r.readAsDataURL(x);},'image/jpeg',.82);});}
+function small(blob){   /* التليفون يفك الصورة بنفسه: أسرع بوايد من قارئ PDF */
+  return new Promise(function(a,b){var u=URL.createObjectURL(blob),i=new Image();i.onload=function(){var k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);i.onerror=null;jpg(c).then(a,b);};i.onerror=function(){URL.revokeObjectURL(u);b(new Error('الصورة ما انفتحت'));};i.src=u;});
+}
+/* صور الكاميرا داخل الـPDF ملفات JPEG جاهزة: نطلعها مثل ما هي */
+function innerJpegs(u){
+  var t=new TextDecoder('latin1').decode(u),o=[],i=0;
+  while((i=t.indexOf('stream',i))!==-1){
+    if(t.substr(i-3,3)==='end'){i+=6;continue;}var p=i+6;if(t[p]==='\r')p++;if(t[p]==='\n')p++;
+    if(t.charCodeAt(p)===255&&t.charCodeAt(p+1)===216){var e=t.indexOf('endstream',p);if(e===-1)break;if(e-p>30000)o.push(new Blob([u.subarray(p,e)],{type:'image/jpeg'}));i=e+9;}else i=p;
+  }
+  return o;
+}
+function pagesOf(f,each,run){   /* each({n,total,data}): يجهز صفحة صفحة، ويقرا 4 مع بعض */
+  var pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name),live=[],LANES=4;
+  function feed(n,total,data){
+    var p=each({n:n,total:total,data:data}).then(function(){live.splice(live.indexOf(p),1);});live.push(p);return live.length>=LANES?Promise.race(live):null;
+  }
+  function loop(total,get){var n=0;return (function next(){if(run.dead||n>=total)return Promise.all(live);n++;return get(n).then(function(b){return run.dead?null:feed(n,total,b);}).then(next);})();}
+  if(!pdf)return small(f).then(function(b){return each({n:1,total:1,data:b});});
+  return Promise.all([loadPdf(),f.arrayBuffer()]).then(function(x){
+    var u=new Uint8Array(x[1]),J=innerJpegs(u);
+    return x[0].getDocument({data:u,isEvalSupported:false}).promise.then(function(doc){
+      var N=doc.numPages,ok=J.length===N,q=[];
+      if(ok)for(var i=1;i<=N;i++)q.push(doc.getPage(i).then(function(pg){if(pg.rotate)return false;return pg.getTextContent().then(function(t){return !t.items.length;});}));
+      return Promise.all(q).then(function(r){
+        var fast=ok&&r.every(Boolean);
+        function slow(n){return doc.getPage(n).then(function(pg){var v=pg.getViewport({scale:1}),w=pg.getViewport({scale:Math.min(4,1600/Math.max(v.width,v.height))}),c=el('canvas');c.width=Math.round(w.width);c.height=Math.round(w.height);
+          return pg.render({canvasContext:c.getContext('2d'),viewport:w,background:'#fff'}).promise.then(function(){pg.cleanup();return jpg(c);});});}
+        return loop(N,function(n){return fast?small(J[n-1]).catch(function(){return slow(n);}):slow(n);});
+      }).then(function(v){doc.destroy();return v;},function(e){doc.destroy();throw e;});
+    });
   });
 }
-function askPage(data,again){
-  return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':TOKEN},body:JSON.stringify({block:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:data}},prompt:PAGE+'\n'+PROMPT+'\nKNOWN LIST: '+S.catalog().join(', ')})})
-  .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!(Array.isArray(j.photos)||Array.isArray(j.items)))throw new Error('ما انقرت');return j;});})
-  .catch(function(e){if(again)throw e;return askPage(data,true);});
+/* طلب بحد زمني: إذا النت ضعيف ما يبقى معلق */
+function call(body){
+  var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort();},75000);
+  return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':TOKEN},body:JSON.stringify(body),signal:ac?ac.signal:undefined}).then(function(r){return r.json().then(function(j){clearTimeout(t);return {ok:r.ok,j:j};});}).catch(function(e){clearTimeout(t);throw e;});
+}
+function post(data,prompt,ok,again){
+  return call({block:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:data}},prompt:prompt+'\nKNOWN LIST: '+S.catalog().join(', ')})
+  .then(function(r){if(!r.ok||!r.j||!ok(r.j))throw new Error('ما انقرت');return r.j;})
+  .catch(function(e){if(again)throw e;return post(data,prompt,ok,true);});
+}
+/* نفس الصورة إذا انرفعت مرة ثانية (أخذت ثم رجعت) ما تنقرا من جديد */
+var SEEN='biw_stock_seen';
+function hash(t){var a=2166136261,b=5381;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=Math.imul(a^c,16777619);b=(Math.imul(b,33)+c)|0;}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length.toString(36);}
+function seen(k,v){var o=[];try{o=JSON.parse(localStorage.getItem(SEEN)||'[]');}catch(e){}if(!Array.isArray(o))o=[];if(v===undefined){var h=o.filter(function(x){return x[0]===k;})[0];return h?h[1]:null;}o=o.filter(function(x){return x[0]!==k;});o.push([k,v]);try{localStorage.setItem(SEEN,JSON.stringify(o.slice(-80)));}catch(e){}}
+function askPage(data){
+  var k=hash(data),old=seen(k);if(old)return Promise.resolve(old);
+  return post(data,PAGE,function(j){return Array.isArray(j.photos)||j.kind==='sheet';}).then(function(j){
+    if(Array.isArray(j.photos))return j;
+    return post(data,PROMPT,function(x){return Array.isArray(x.items);});   /* جدول مطبوع: له تعليمات ثانية */
+  }).then(function(j){seen(k,j);return j;});
 }
 var NOSN=/^(P300|SST|P152|A125|A177|PMM)/;
 /* {pn: {n, sn:[], label, hid, close}} */
@@ -377,30 +434,39 @@ function labels(){try{return JSON.parse(localStorage.getItem('biw_stock_labels')
 function tally(j){
   var o={},L=labels();(j.photos||[]).forEach(function(p){(p&&p.groups||[]).forEach(function(g){
     if(!g||!g.pn)return;var lb=S.cleanPn(g.label).slice(0,30),pn=Object.prototype.hasOwnProperty.call(L,lb)&&lb?L[lb]:S.canon(g.pn).pn,k=o[pn]=o[pn]||{n:0,sn:[],label:'',hid:0,close:true};
-    var sn=NOSN.test(S.pnKey(pn))?[]:(Array.isArray(g.serials)?g.serials:[]).map(function(v){return S.latin(v).toUpperCase().replace(/[^0-9A-Z?]/g,'');}).filter(function(v){return /^\d{5,7}$/.test(v);});
-    sn.forEach(function(v){if(k.sn.indexOf(v)===-1)k.sn.push(v);});k.n+=Math.max(0,Math.min(200,parseInt(g.count,10)||0))||sn.length;
+    var sn=NOSN.test(S.pnKey(pn))?[]:(Array.isArray(g.serials)?g.serials:[]).map(function(v){return S.latin(v).toUpperCase().replace(/[^0-9A-Z?]/g,'');}).filter(function(v){return /\d/.test(v)&&v.length<=8;});
+    sn.forEach(function(v){if(k.sn.indexOf(v)===-1)k.sn.push(v);});
+    var rw=(Array.isArray(g.rows)?g.rows:[g.count]).reduce(function(a,v){return a+Math.max(0,parseInt(v,10)||0);},0);k.n+=Math.min(200,rw)||sn.length;if(+g.sure===0&&g.sure!==undefined)k.diff=true;
     /* الليبل ناقص = ما يوصل لبارت نمبر بروحه */
     if(lb&&!k.label&&!L[lb]&&S.pnKey(pn)!=='SST'&&S.canon(lb).pn!==pn)k.label=lb;
     k.hid+=Math.max(0,parseInt(g.hidden,10)||0);if(!(+g.closeup))k.close=false;
   });});return o;
 }
-function same(a,b){function f(o){return JSON.stringify(Object.keys(o).sort().map(function(k){return [k,o[k].n,o[k].sn.slice().sort()];}));}return f(a)===f(b);}
-/* الأغلبية تحسم، وإذا الثلاث مختلفات ناخذ الوسط. نعطي جواب واحد، ونسأل سؤال مفيد إذا احتاج */
-function vote(L){
-  var pns={},out=[];L.forEach(function(o){Object.keys(o).forEach(function(k){pns[k]=1;});});
-  var kinds=0;Object.keys(pns).forEach(function(pn){if(L.filter(function(o){return o[pn];}).length*2>L.length)kinds++;});
-  Object.keys(pns).forEach(function(pn){
-    var ns=L.map(function(o){return o[pn]?o[pn].n:0;}).sort(function(a,b){return a-b;}),n=ns[1],c={},all=[],one=L.filter(function(o){return o[pn];}),m={photo:1,hid:Math.min(n,one.reduce(function(a,o){return Math.max(a,o[pn].hid);},0)),label:(one.filter(function(o){return o[pn].label;})[0]||{})[pn],close:one.every(function(o){return o[pn].close;}),diff:ns[0]!==ns[ns.length-1],mix:kinds>1};
-    m.label=m.label?m.label.label:'';
-    L.forEach(function(o){(o[pn]?o[pn].sn:[]).forEach(function(v){c[v]=(c[v]||0)+1;if(all.indexOf(v)===-1)all.push(v);});});
-    if(!n)return;
+/* جواب واحد لكل صورة، ومعه اللي يحتاج سؤال */
+function answers(o){
+  var out=[],kinds=Object.keys(o).length;
+  Object.keys(o).forEach(function(pn){
+    var g=o[pn],n=g.n,m={photo:1,hid:Math.min(n,g.hid),label:g.label,close:g.close,diff:!!g.diff,mix:kinds>1};if(!n)return;
     function add(x){for(var k in m)x[k]=m[k];out.push(x);}
-    if(NOSN.test(S.pnKey(pn))||!all.length&&S.canon(pn).how!=='ok'){add({pn:pn,sn:'',qty:n});return;}
-    var sure=all.filter(function(v){return c[v]>=2;}),rest=all.filter(function(v){return c[v]<2;});n=Math.max(n,sure.length);
+    if(NOSN.test(S.pnKey(pn))||!g.sn.length&&S.canon(pn).how!=='ok'){add({pn:pn,sn:'',qty:n});return;}
+    var sure=g.sn.filter(function(v){return /^\d{6}$/.test(v);}),part=g.sn.filter(function(v){return !/^\d{6}$/.test(v);});n=Math.max(n,g.sn.length);
     sure.forEach(function(v){add({pn:pn,sn:v,qty:1});});
-    for(var i=sure.length;i<n;i++)add({pn:pn,sn:rest[i-sure.length]||'',qty:1,need:true});
+    for(var i=sure.length;i<n;i++)add({pn:pn,sn:part[i-sure.length]||'',qty:1,need:true});
   });
   return out;
+}
+/* نقارن السيريال بستوكه: رقم ناقص أو مقري غلط ينعرف من اللي عنده. ببلاش وبدون قراءة ثانية */
+function near(a,b){if(a.length!==b.length)return 9;var n=0;for(var i=0;i<a.length;i++)if(a[i]!=='?'&&a[i]!==b[i])n++;return n;}
+function fromStock(l){
+  if(dir!=='out')return;var have=d.rows.filter(function(r){return r.sn&&r.status===ST.TRUCK;}),used={};
+  l.forEach(function(x){if(x.sn&&have.some(function(r){return r.sn===x.sn&&S.pnKey(r.pn)===S.pnKey(x.pn);}))used[x.sn]=1;});
+  l.forEach(function(x){
+    if(!(x.sn||x.need)||used[x.sn])return;
+    var c=have.filter(function(r){return !used[r.sn]&&S.pnKey(r.pn)===S.pnKey(x.pn);}),e=c;
+    if(x.sn){e=c.filter(function(r){return near(x.sn,r.sn)===0;});if(!e.length)e=c.filter(function(r){return near(x.sn,r.sn)===1;});}c=e;
+    if(c.length>1&&c.length<=6){x.was=x.sn;x.need=true;x.opts=c.map(function(r){return r.sn;});return;}
+    if(c.length===1){x.was=x.sn;x.sn=c[0].sn;x.need=true;x.guess=true;used[c[0].sn]=1;}
+  });
 }
 /* نربط الصور ببعض: صورة قريبة لليبل ممكن تكون لقطعة موجودة في صورة ثانية */
 function join(l){
@@ -413,18 +479,12 @@ function join(l){
   return keep.filter(function(x){return !x.gone;});
 }
 function readPage(pg){
-  return Promise.all([askPage(pg.data),askPage(pg.data)]).then(function(t){
-    if(t.some(function(j){return !j.photos;})){
-      var it=t.filter(function(j){return Array.isArray(j.items);}).map(function(j){return rowsOf(j.items);});return {sheet:compare(it.length===2?it:[it[0]||[],it[0]||[]])};
-    }
-    var a=tally(t[0]),b=tally(t[1]);if(same(a,b))return {photo:vote([a,b])};
-    return askPage(pg.data).then(function(j){return {photo:vote([a,b,tally(j)])};},function(){return {photo:vote([a,b])};});
-  });
+  return askPage(pg.data).then(function(j){return j.photos?{photo:answers(tally(j))}:{sheet:rowsOf(j.items)};});
 }
-function readAI(f,say){
+function readAI(f,say,run){
   if(navigator.onLine===false)return Promise.reject(new Error('قراءة PDF والصور تحتاج نت. ملف Excel يشتغل بدون نت.'));
   var got=[],fail=[],done=0;
-  return pagesOf(f,function(pg){return readPage(pg).then(function(r){r.n=pg.n;r.img='data:image/jpeg;base64,'+pg.data;got.push(r);},function(){fail.push(pg.n);}).then(function(){done++;if(say)say(done,pg.total);});}).then(function(){
+  return pagesOf(f,function(pg){if(!done&&say)say(0,pg.total);return readPage(pg).then(function(r){r.n=pg.n;r.img='data:image/jpeg;base64,'+pg.data;got.push(r);},function(){fail.push(pg.n);}).then(function(){done++;if(say)say(done,pg.total);});},run).then(function(){
     got.sort(function(a,b){return a.n-b.n;});var out=[],last=0;
     got.forEach(function(r){
       if(r.sheet){var off=last?last-1:0,mx=last;r.sheet.forEach(function(x){x.batch=(parseInt(x.batch,10)||1)+off;x.page=r.n;x.img=r.img;mx=Math.max(mx,x.batch);out.push(x);});last=mx;return;}
@@ -437,9 +497,9 @@ function readAI(f,say){
 function rowsOf(a){return a.filter(function(x){return Array.isArray(x)&&x[0];}).map(function(x){return {pn:x[0],sn:x[1],qty:x[2],recv:BIWStockXlsx.toIso(x[3]),status:x[4],date:BIWStockXlsx.toIso(x[5]),note:x[6],client:x[7],well:x[8],pmm:x[9],job:x[10],batch:x[11],page:parseInt(x[12],10)||0,low:!!x[13],why:String(x[14]||'')};});}
 /* قراءة وحدة */
 function askAI(b,again){
-  return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':TOKEN},body:JSON.stringify({block:b,prompt:TSPROMPT+'\nKNOWN LIST: '+S.catalog().join(', ')})})
-  .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!Array.isArray(j.sheets))throw new Error('القراءة ما ضبطت. جرب مرة ثانية.');return j.sheets;});})
-  .catch(function(e){if(again)throw e;return askAI(b,true);});
+  return call({block:b,prompt:TSPROMPT+'\nKNOWN LIST: '+S.catalog().join(', ')})
+  .then(function(r){if(!r.ok||!r.j||!Array.isArray(r.j.sheets))throw new Error('القراءة ما ضبطت. جرب مرة ثانية.');return r.j.sheets;})
+  .catch(function(e){if(again)throw /[ء-ي]/.test(e.message)?e:new Error('النت ضعيف أو الخدمة ما ردت. جرب مرة ثانية.');return askAI(b,true);});
 }
 /* ---------- رفع تايم شيت (سواه مهندس ثاني) ---------- */
 var TSPROMPT=['You read ITT BIW INSTALLATION TIME SHEET pages (one time sheet per page). Return ONLY compact valid JSON, no markdown:',
@@ -458,9 +518,9 @@ function readSheets(fs){
     st.textContent=f.name;
     return f.arrayBuffer().then(function(b){
       var s=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)?S.readPdf(b):null;if(s){ready.push(s);return;}
-      return blockOf(f).then(function(k){return Promise.all([askAI(k),askAI(k)]);}).then(function(two){
-        var A=two[0],B=two[1];if(!A.length)bad.push(f.name+': ما لقيت فيه تايم شيت.');
-        A.forEach(function(x,i){var y=B.filter(function(z){return z.page===x.page;})[0]||B[i];ask.push({a:toSheet(x),b:y?toSheet(y):null,low:x.low||(y&&y.low),name:f.name+(A.length>1?' · صفحة '+(x.page||i+1):'')});});});
+      return blockOf(f).then(function(k){return askAI(k);}).then(function(A){
+        if(!A.length)bad.push(f.name+': ما لقيت فيه تايم شيت.');
+        A.forEach(function(x,i){ask.push({a:toSheet(x),low:!!x.low,name:f.name+(A.length>1?' · صفحة '+(x.page||i+1):'')});});});
     }).catch(function(e){bad.push(f.name+': '+(e&&/[ء-ي]/.test(e.message)?e.message:'الملف ما انقرا.'));});
   });},Promise.resolve()).then(function(){
     delete $('sheet').dataset.lock;
@@ -476,43 +536,25 @@ function readSheets(fs){
 }
 /* قريناه مرتين: نسأل عن الخانات اللي اختلفت أو الفاضية بس */
 function checkSheet(q,done){
-  var a=q.a,b=q.b||{items:[],eng:[]},F=[];
+  var a=q.a,F=[];
   [['well','رقم الحفرة',function(v){return S.wellKey(v);}],['from','من تاريخ',function(v){return v;}],['to','إلى تاريخ',function(v){return v;}],['client','الشركة',function(v){return v.toUpperCase().replace(/[^A-Z0-9]/g,'');}],['pmm','PMM',function(v){return v;}]].forEach(function(f){
-    var x=f[2](a[f[0]]||''),y=f[2](b[f[0]]||'');if(x!==y||!x&&f[0]!=='client'&&f[0]!=='pmm')F.push({k:f[0],t:f[1],w:x===y?'ما لقيته في الورقة':'قريته مرة '+(a[f[0]]||'فاضي')+' ومرة '+(b[f[0]]||'فاضي')});
+    var x=f[2](a[f[0]]||'');if(!x&&f[0]!=='client'&&f[0]!=='pmm')F.push({k:f[0],t:f[1],w:'ما لقيته في الورقة'});else if(q.low&&f[0]==='well')F.push({k:'well',t:f[1],w:'الورقة مب واضحة، تأكد منه'});
   });
-  var engDiff=a.eng.slice().sort().join()!==b.eng.slice().sort().join()||!a.eng.length;
+  var engDiff=!a.eng.length;
   function flat(s){return S.lines(s.items).map(function(l){return {pn:l.pn,sn:l.sn,qty:1};});}
   function pack(l){var o=[],ix={};l.forEach(function(x){if(x.sn){o.push(x);return;}var k=S.pnKey(x.pn);if(ix[k])ix[k].qty++;else{ix[k]=x;o.push(x);}});return o;}
-  var items=compare([pack(flat(a)),pack(flat(b))]);items.forEach(function(x){x.file=q.name;});
+  var items=pack(flat(a));items.forEach(function(x){x.file=q.name;});
   function next(){doubts(items,[],function(l){a.items=l.map(function(x){var sn=S.cleanSn(x.sn);return {part:S.cleanPn(x.pn),qty:String(x.qty||1),serial:sn||'N/A',serialRequired:!!sn};});shut();done(a);});}
   if(!F.length&&!engDiff){next();return;}
   var p=sheet('مب متأكد من '+(F.length+(engDiff?1:0)),q.name+'. الباقي واضح.');$('sheet').dataset.lock='1';
   F.forEach(function(f){var i=f.k==='pmm'?pick([['','-'],['YES','YES'],['NO','NO']],a.pmm):inp(f.k==='from'||f.k==='to'?'date':'text',a[f.k],true);field(p,f.t+' · '+f.w,i);f.i=i;});
-  var chosen={};if(engDiff){p.appendChild(el('p','','مهندسين BIW في هذا الجوب؟'));var o=el('div','acts');p.appendChild(o);a.eng.concat(b.eng).forEach(function(n){chosen[n]=1;});S.ENGINEERS.forEach(function(n){var t=btn(S.short(n),chosen[n]?'p':'',function(){if(chosen[n])delete chosen[n];else chosen[n]=1;t.classList.toggle('p',!!chosen[n]);t.setAttribute('aria-pressed',!!chosen[n]);});t.setAttribute('aria-pressed',!!chosen[n]);o.appendChild(t);});}
+  var chosen={};if(engDiff){p.appendChild(el('p','','مهندسين BIW في هذا الجوب؟'));var o=el('div','acts');p.appendChild(o);S.ENGINEERS.forEach(function(n){var t=btn(S.short(n),chosen[n]?'p':'',function(){if(chosen[n])delete chosen[n];else chosen[n]=1;t.classList.toggle('p',!!chosen[n]);t.setAttribute('aria-pressed',!!chosen[n]);});t.setAttribute('aria-pressed',!!chosen[n]);o.appendChild(t);});}
   ends(p,'كمل',function(){for(var i=0;i<F.length;i++){var v=F[i].i.value.trim();if(!v&&/well|from|to/.test(F[i].k)){err(p,'كمل '+F[i].t+'.');return;}a[F[i].k]=F[i].k==='well'?v.toUpperCase():v;}if(engDiff)a.eng=Object.keys(chosen);delete $('sheet').dataset.lock;next();});
   p.querySelector('.end').lastChild.onclick=function(){delete $('sheet').dataset.lock;shut();done(null);};
 }
-/* الملف ينقرا مرتين. أي فرق بين القراءتين = مب متأكد، ونسأل المهندس */
-function compare(two){
-  var A=two[0],B=two[1],out=[];
-  function key(x){return S.pnKey(S.canon(x.pn).pn)+'|'+S.cleanSn(x.sn);}
-  function sum(l,k){return l.reduce(function(a,x){return a+(!S.cleanSn(x.sn)&&key(x)===k?Math.max(1,parseInt(x.qty,10)||1):0);},0);}
-  var bk={};B.forEach(function(x){bk[key(x)]=1;});var ak={};A.forEach(function(x){ak[key(x)]=1;});
-  var extra=B.filter(function(x){return !ak[key(x)];}),told={};
-  A.forEach(function(x){
-    var k=key(x),sn=S.cleanSn(x.sn);
-    if(sn){if(!bk[k]){var j=-1;extra.some(function(y,i){if(S.cleanSn(y.sn)&&(S.pnKey(S.canon(y.pn).pn)===k.split('|')[0]||S.cleanSn(y.sn)===sn)&&(!x.page||!y.page||x.page===y.page)){j=i;return true;}return false;});
-        x.low=true;x.why=j>=0?'قريته مرة '+[S.cleanPn(x.pn),sn].join(' ')+' ومرة '+[S.cleanPn(extra[j].pn),S.cleanSn(extra[j].sn)].join(' '):'شفته في قراءة وحدة بس';if(j>=0)extra.splice(j,1);}
-      else if(B.some(function(y){return key(y)===k&&y.low;}))x.low=true;}
-    else{var a=sum(A,k),b=sum(B,k);if(a!==b&&!told[k]){told[k]=1;x.low=true;x.why=b?'عديته مرة '+a+' ومرة '+b:'شفته في قراءة وحدة بس';}}
-    out.push(x);
-  });
-  extra.forEach(function(x){x.low=true;x.why='شفته في قراءة وحدة بس';out.push(x);});
-  return out;
-}
 /* كل صورة ومعها اللي فيها والعدد. العدد محسوم، والمهندس يعدله إذا شاف غير */
 function photos(list,bad,done){
-  list=join(list);var p=sheet('القطع اللي في الصور'),sm=el('p');p.appendChild(sm);$('sheet').dataset.lock='1';(bad||[]).forEach(function(b){p.appendChild(el('div','err',b));});
+  list=join(list);fromStock(list);var p=sheet('القطع اللي في الصور'),sm=el('p');p.appendChild(sm);$('sheet').dataset.lock='1';(bad||[]).forEach(function(b){p.appendChild(el('div','err',b));});
   var dl=el('datalist');dl.id='pns4';S.catalog().forEach(function(x){var o=el('option');o.value=x;dl.appendChild(o);});p.appendChild(dl);
   var draws=[];function redraw(){draws.forEach(function(f){f();});}
   function learn(k,pn){var o=labels();o[k]=pn;try{localStorage.setItem('biw_stock_labels',JSON.stringify(o));}catch(e){}}
@@ -524,9 +566,11 @@ function photos(list,bad,done){
     var box=el('div');c.appendChild(box);
     function ask(x){   /* السؤال ومعه الجواب اللي وصلت له */
       if(x.ok||x.no||S.pnKey(x.pn)==='SST')return '';
-      if(x.serial){var g=l.filter(function(y){return y.serial&&!y.no&&S.pnKey(y.pn)===S.pnKey(x.pn);}),n=g.filter(function(y){return y.need&&!y.from;}).length;
+      if(x.serial){var g=l.filter(function(y){return y.serial&&!y.no&&S.pnKey(y.pn)===S.pnKey(x.pn);}),n=g.filter(function(y){return y.need&&!y.from&&!y.guess&&!y.opts;}).length;
+        if(x.guess)return (x.was?'قريت السيريال '+x.was+' وما هو عندك. ':'السيريال ما بان في الصورة. ')+'عندك '+x.pn+' رقم '+x.sn+'. هو هذا؟';
+        if(x.opts&&x.need)return (x.was?'قريت السيريال '+x.was+' وما هو عندك':'السيريال ما بان في الصورة')+'. أي '+x.pn+' من اللي عندك؟';
         if(x.from)return 'السيريال '+x.sn+' أخذته من صورة '+x.from+'. هو لهذي القطعة؟';
-        if(!x.need||g.filter(function(y){return y.need&&!y.from;})[0]!==x)return '';
+        if(!x.need||g.filter(function(y){return y.need&&!y.from&&!y.guess&&!y.opts;})[0]!==x)return '';
         return 'حصلت '+x.pn+' عدد '+g.length+'، '+(n===1?'وواحد منهن السيريال ما واضح':'و'+n+' منهن السيريال ما واضح')+'. أكيد '+g.length+'؟ اكتب السيريال'+(n>1?'ات':'')+'، أو × إذا مب موجود.';}
       if(x.twin)return 'هذي صورة قريبة لـ '+x.pn+'. هي نفسها من اللي في صورة '+x.twin+'؟';
       if(x.label)return 'المكتوب «'+x.label+'». يعني '+x.pn+(x.diff?'، والعدد '+x.qty:'')+'؟';
@@ -536,14 +580,16 @@ function photos(list,bad,done){
     function draw(){
       box.textContent='';
       l.forEach(function(x){
-        if(x.no)return;var qq=ask(x);x.q=qq&&!(x.serial&&!x.from);
+        if(x.no)return;var qq=ask(x);x.q=qq&&!(x.serial&&!x.from&&!x.guess);
         if(qq){var qd=el('div','qq');qd.appendChild(el('span','',qq));box.appendChild(qd);
           if(x.twin){qd.appendChild(btn('نعم، نفسها','p',function(){x.no=true;draw();}));qd.appendChild(btn('لا، زيادة','',function(){x.ok=true;draw();}));}
+          else if(x.opts&&x.need)x.opts.forEach(function(v){if(!list.some(function(y){return y!==x&&!y.no&&y.sn===v&&!y.need;}))qd.appendChild(btn(v,'',function(){x.sn=v;x.need=false;x.ok=true;redraw();}));});
+          else if(x.guess){qd.appendChild(btn('نعم، هو','p',function(){x.guess=false;x.need=false;x.ok=true;draw();}));qd.appendChild(btn('لا','',function(){x.guess=false;x.sn=x.was||'';x.need=!/^\d{6}$/.test(x.sn);x.ok=!x.need;draw();}));}
           else if(x.q)qd.appendChild(btn('نعم','p',function(){if(x.from)x.need=false;if(x.label){learn(x.label,x.pn);list.forEach(function(y){if(y.label===x.label&&y.pn===x.pn&&!y.diff)y.ok=true;});}x.ok=true;redraw();}));}
         var r=el('div','pr');box.appendChild(r);
         if(S.pnKey(x.pn)==='SST'){r.appendChild(el('b','','SST'));['SST 60','SST 120'].forEach(function(n){r.appendChild(btn(n,'',function(){x.pn=n;draw();}));});}
         else{var a=inp('text',x.pn,true);a.setAttribute('list','pns4');a.setAttribute('aria-label','P/N');a.onchange=function(){x.pn=S.canon(a.value).pn;x.edited=1;if(x.label&&S.catalog().indexOf(x.pn)!==-1){learn(x.label,x.pn);x.label='';}draw();};r.appendChild(a);}
-        if(x.serial){var s=inp('text',x.sn,true);s.inputMode='numeric';s.placeholder='اكتب السيريال';s.setAttribute('aria-label','S/N');if(x.need)s.classList.add('need');s.oninput=function(){x.sn=S.cleanSn(s.value);x.need=!/^\d{6}$/.test(x.sn);s.classList.toggle('need',x.need);};r.appendChild(s);if(x.need&&x.sn&&!x.from)r.appendChild(btn('صح','',function(){x.need=!/^\d{6}$/.test(x.sn);draw();}));
+        if(x.serial){var s=inp('text',x.sn,true);s.inputMode='numeric';s.placeholder='اكتب السيريال';s.setAttribute('aria-label','S/N');if(x.need)s.classList.add('need');s.oninput=function(){x.guess=false;x.from=0;x.sn=S.cleanSn(s.value);x.need=!/^\d{6}$/.test(x.sn);s.classList.toggle('need',x.need);};r.appendChild(s);if(x.need&&/^\d{6}$/.test(x.sn)&&!x.from&&!x.guess)r.appendChild(btn('صح','',function(){x.need=!/^\d{6}$/.test(x.sn);draw();}));
           var z=btn('×','',function(){x.no=true;draw();});z.setAttribute('aria-label','شيل القطعة');r.appendChild(z);}
         else{var m=btn('−','',function(){if(x.qty>1)x.qty--;else x.no=true;x.diff=x.hid=0;draw();}),q=el('b','qn',String(x.qty)),y=btn('+','',function(){x.qty++;x.diff=x.hid=0;draw();});m.setAttribute('aria-label','نقص');y.setAttribute('aria-label','زيد');r.appendChild(m);r.appendChild(q);r.appendChild(y);}
       });
@@ -591,20 +637,21 @@ function doubts(list,bad,done){
     delete $('sheet').dataset.lock;ask.forEach(function(q){q.x.low=false;q.x.sure=true;if(q.no)q.x.pn='';});var r=list.filter(function(x){return x.pn;});if(r.length)done(r,[]);else{shut();toast('ما بقى شي للحفظ');}});
   p.querySelector('.end').lastChild.onclick=function(){delete $('sheet').dataset.lock;shut();if(dir==='ts')toast('ما انخصم شي');};
 }
-function readFile(f,say){return /\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)?f.arrayBuffer().then(BIWStockXlsx.read):readAI(f,say);}
+function readFile(f,say,run){return /\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)?f.arrayBuffer().then(BIWStockXlsx.read):readAI(f,say,run);}
 $('file').addEventListener('change',function(){
   var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;
   if(dir==='ts'){readSheets(fs);return;}
-  var out=[],bad=[],p=sheet('أقرأ الملف');$('sheet').dataset.lock='1';var st=el('p','','');p.appendChild(st);
+  var out=[],bad=[],run={},p=sheet('أقرأ الملف');$('sheet').dataset.lock='1';var st=el('p','',''),pr=el('progress');pr.style.cssText='width:100%;height:14px';p.appendChild(st);p.appendChild(pr);
+  p.appendChild(btn('إلغاء','',function(){run.dead=true;delete $('sheet').dataset.lock;shut();}));
   fs.reduce(function(c,f,i){return c.then(function(){
-    var nm=(fs.length>1?(i+1)+' من '+fs.length+' · ':'')+f.name;st.textContent=nm;
-    return readFile(f,function(a,b){st.textContent=nm+(b>1?' · صورة '+a+' من '+b:'');}).then(function(r){
+    if(run.dead)return;var nm=(fs.length>1?(i+1)+' من '+fs.length+' · ':'')+f.name;st.textContent=nm+' · أفتح الملف';pr.removeAttribute('value');
+    return readFile(f,function(a,b){st.textContent=nm+' · خلصت '+a+' من '+b;if(a){pr.max=b;pr.value=a;}},run).then(function(r){
       r.forEach(function(x){x.batch=i+'/'+(x.batch||1);x.file=f.name;});out=out.concat(r);
       if(r.fail&&r.fail.length)bad.push(f.name+': صفحة '+r.fail.join('، ')+' ما انقرت. ارفعها مرة ثانية بروحها.');if(!r.length)bad.push(f.name+': ما لقيت قطع فيه.');
     },function(e){bad.push(f.name+': '+(e&&/[ء-ي]/.test(e.message)?e.message:'الملف ما انفتح.'));});
   });},Promise.resolve())
   .then(function(){
-    delete $('sheet').dataset.lock;if(!out.length){var q=sheet('ما انضاف شي');bad.forEach(function(b){q.appendChild(el('div','err',b));});q.appendChild(btn('إغلاق','',shut));return;}
+    if(run.dead)return;delete $('sheet').dataset.lock;if(!out.length){var q=sheet('ما انضاف شي');bad.forEach(function(b){q.appendChild(el('div','err',b));});q.appendChild(btn('إغلاق','',shut));return;}
     var ph=out.filter(function(x){return x.photo;}),rs=out.filter(function(x){return !x.photo;}),go=dir==='out'?reviewOut:review;
     function then(l,b){if(ph.length)photos(ph,b,function(p2){go(l.concat(p2),[]);});else go(l,b);}
     if(rs.length)doubts(rs,bad,then);else then([],bad);

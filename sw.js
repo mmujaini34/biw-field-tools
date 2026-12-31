@@ -1,5 +1,5 @@
-/* BIW Field Tools — Service Worker v3.23.0 (Safari-proof, redirect-proof, offline-first) */
-const CACHE_NAME = 'biw-field-tools-v3.23.0';
+/* BIW Field Tools — Service Worker v3.24.0 (Safari-proof, redirect-proof, offline-first) */
+const CACHE_NAME = 'biw-field-tools-v3.24.0';
 /* طابور رفع الأرشيف: نفس الكود المستخدم بالصفحات */
 try { importScripts('./archive-queue.js'); } catch (e) {}
 const ASSETS = [
@@ -27,6 +27,8 @@ const ASSETS = [
   './bg.jpg',
   './libs/html2canvas.min.js',
   './libs/jspdf.umd.min.js',
+  './libs/pdf.min.js',
+  './libs/pdf.worker.min.js',
   './assets/timesheet-image-1.webp',
   './assets/timesheet-image-2.webp',
   './assets/timesheet-image-3.webp',
@@ -118,7 +120,7 @@ async function handle(request, url) {
   try {
     const cached = await smartMatch(url);
     if (cached) {
-      refreshInBackground(request, url);
+      if (url.pathname.indexOf('/libs/') === -1) refreshInBackground(request, url);   /* المكتبات ثابتة: ما ننزلها كل مرة */
       return await cleanResponse(cached);
     }
   } catch (e) {}
