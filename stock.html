@@ -33,7 +33,7 @@ h1{margin:0;font-size:30px;line-height:1.2}
 .tab b{font-size:26px}.tab span{font-size:14px;color:var(--muted)}
 .tab.i{background:var(--inst)}.tab.i span{color:#4A4210}.tab.x{background:var(--iss);color:#fff}.tab.x span{color:#fff}
 .tab.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tl{display:flex;justify-content:space-between;gap:12px}.lk{min-height:44px;padding:0 2px;border:0;background:none;color:var(--green);font-weight:600}
+.tl{display:flex;justify-content:space-between;gap:12px}.lk{min-height:44px;padding:0 2px;border:0;background:none;color:var(--green);font-weight:600}.lk.del{color:var(--red)}
 .none{text-align:center;color:var(--muted);padding:34px 0;font-size:18px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 .ch{display:flex;align-items:center;gap:12px}.ct{min-width:0;flex:1}.ct bdi{font-weight:700;font-size:17px}.ct .s{display:block;font-size:14px;color:var(--muted)}.ltr{direction:ltr;text-align:right}
@@ -202,7 +202,8 @@ function render(){
     else{
       var tl=el('div','tl');
       if(filter==='t'){var vb=el('button','lk',view==='date'?'حسب القطعة':'حسب التاريخ');vb.type='button';vb.onclick=function(){view=view==='date'?'pn':'date';render();};tl.appendChild(vb);}
-      var sb=el('button','lk',sel?'إلغاء التحديد':'تحديد كم قطعة');sb.type='button';sb.onclick=function(){sel=sel?null:{};render();};tl.appendChild(sb);L.appendChild(tl);
+      var sb=el('button','lk',sel?'إلغاء التحديد':'تحديد كم قطعة');sb.type='button';sb.onclick=function(){sel=sel?null:{};render();};tl.appendChild(sb);
+      if(!sel){var db=el('button','lk del','حذف الجميع');db.type='button';db.onclick=wipe;tl.appendChild(db);}L.appendChild(tl);
       if(filter==='i')blocks(rows,L,function(r){return (r.date||'0')+'|'+r.well;},function(r){return [r.well||'?',[dmy(r.date),r.client].filter(Boolean).join(' · ')];});
       else if(filter==='o')blocks(rows,L,function(r){return (r.date||'0')+'|'+r.note;},function(r){return [dmy(r.date)||'بدون تاريخ',r.note];});
       else if(filter==='t'&&view==='date')blocks(rows,L,function(r){return r.recv||'';},function(r){return [dmy(r.recv)||'بدون تاريخ',''];});
@@ -835,6 +836,10 @@ function menuMore(){var p=sheet('نسخة احتياطية');p.className='in men
   var pv=null;try{pv=JSON.parse(localStorage.getItem(S.PREV)||'null');}catch(e){}
   if(pv&&pv.rows)mb(p,'رجّع الستوك القديم','اللي كان قبل آخر استبدال ('+pv.rows.length+' قطعة)',function(){if(!confirm('بيرجع القديم مكان الحالي. أكيد؟'))return;swap(pv,'رجع الستوك القديم');});
   p.appendChild(btn('إلغاء','',shut));}
+/* حذف الجميع: القديم ينحفظ نسخة وحدة يقدر يرجعها. والصور تنقرا من جديد */
+function wipe(){var n=d.rows.length,p=sheet('حذف الجميع','بتنحذف كل القطع ('+n+'): اللي في السيارة والمركبة والطالعة، ويبدأ الستوك فاضي.');
+  p.appendChild(el('p','','إذا غيرت رأيك: نسخة احتياطية، ثم «رجّع الستوك القديم».'));
+  ends(p,'احذف الجميع',function(){try{localStorage.removeItem(SEEN);}catch(e){}filter='';view='pn';$('q').value='';swap(S.blank(),'انحذف الجميع');},'d');}
 function swap(n,msg){var cur=S.load();try{if(cur.rows.length)localStorage.setItem(S.PREV,JSON.stringify(cur));}catch(e){alert('الذاكرة ممتلئة، ما تغير شي.');return;}d=n;d.jobs=d.jobs||[];d.got=d.got||[];if(save())d=S.load();finish(msg);}
 $('bfile').addEventListener('change',function(){var f=this.files[0];this.value='';if(!f)return;f.text().then(function(t){var o=JSON.parse(t);if(!o||!o.biwStock||!o.data||!Array.isArray(o.data.rows))throw 0;
   if(d.rows.length&&!confirm('النسخة فيها '+o.data.rows.length+' قطعة بتاريخ '+dmy(o.at)+'. بتجي مكان ستوكك الحالي. أكيد؟'))return;swap(o.data,'رجعت النسخة: '+o.data.rows.length+' قطعة');}).catch(function(){toast('هذا مب ملف نسخة احتياطية.');});});
