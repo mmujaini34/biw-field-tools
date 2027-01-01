@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html class="t-report" lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@ body{margin:0;background:#eef1f5;color:#0f172a;font-family:Arial,sans-serif}
 .app{max-width:1180px;margin:0 auto;padding:16px}
 .panel{background:#fff;border:1px solid #d9e2ec;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
 h1{margin:0 0 4px;font-size:24px;font-weight:900}
-html[dir="ltr"] .input-panel>h1{margin-top:30px}   /* بالإنجليزي: العنوان تحت زر HOME و ⟳ بدل ما يتغطى */
+html[dir="ltr"] .input-panel>h1{margin-top:30px}   /* بالإنجليزي: العنوان تحت زر HOME و بدل ما يتغطى */
 .note{margin:0 0 14px;color:#64748b;font-size:13px;line-height:1.45}
 .section{border:1px solid #e2e8f0;border-radius:16px;background:#fbfdff;padding:14px;margin:12px 0}
 .section h2{margin:0 0 10px;font-size:17px}
@@ -24,15 +24,14 @@ input,select,textarea{width:100%;min-height:42px;border:1px solid #cbd5e1;border
 textarea{min-height:90px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.16)}
 .btn{border:0;border-radius:11px;min-height:42px;padding:10px 14px;font-weight:900;cursor:pointer}
-.btn-primary{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111827}
+.btn-primary{background:var(--u-accent);color:#111827}
 .btn-secondary{background:#e2e8f0;color:#0f172a}
 .btn-danger{background:#fee2e2;color:#991b1b}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .status{font-size:13px;font-weight:800;color:#334155;margin-top:10px;white-space:pre-line}
 .item-row,.elec-row{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
-.unit-title{margin:12px 0 6px;padding:6px 10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:900;font-size:13px}
+.unit-title{margin:12px 0 6px;padding:6px 10px;border-radius:10px;background:var(--tint);color:#17262B;font-weight:600;font-size:14px}
 .unit-grid{padding:0 2px}
-body.ir-dark .unit-title{background:#1f2937;border-color:rgba(245,158,11,.45);color:#fbbf24}
 .item-title,.elec-title{font-weight:900;margin-bottom:8px;color:#0f172a;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .item-grid{display:grid;grid-template-columns:1.8fr .55fr .95fr .95fr .95fr .95fr .75fr;gap:9px;align-items:start}
 .elec-grid{display:grid;grid-template-columns:1fr 1fr .9fr .9fr;gap:9px}
@@ -75,11 +74,11 @@ body.ir-dark .unit-title{background:#1f2937;border-color:rgba(245,158,11,.45);co
 @media print{body{background:#fff}.panel,.input-panel{display:none!important}.app{padding:0}.preview-wrap{border:0;padding:0;overflow:hidden}.report-page{transform:none!important}}
 
 /* ===== UI THEME TOGGLE - INPUT UI ONLY, PDF TEMPLATE UNCHANGED ===== */
-.themebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 16px;padding:12px;border:1px solid rgba(245,158,11,.35);border-radius:16px;background:linear-gradient(135deg,#fff7ed,#ffffff);box-shadow:0 8px 22px rgba(245,158,11,.10)}
+.themebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 16px;padding:12px;border:1px solid rgba(245,158,11,.35);border-radius:16px;background:var(--u-surface);box-shadow:0 8px 22px rgba(245,158,11,.10)}
 .themebar-title{font-size:13px;font-weight:900;color:#9a3412;line-height:1.35}
 .themebar-actions{display:flex;gap:8px;flex-wrap:wrap}
 .theme-btn{border:1px solid rgba(245,158,11,.45);border-radius:999px;min-height:38px;padding:8px 13px;background:#fff;color:#0f172a;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.06)}
-.theme-btn.active{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111827;border-color:#f59e0b}
+.theme-btn.active{background:var(--u-accent);color:#111827;border-color:#f59e0b}
 body.ir-dark{background:#050816;color:#e5e7eb}
 body.ir-dark .panel,
 body.ir-dark .section,
@@ -104,10 +103,10 @@ body.ir-dark input:focus,
 body.ir-dark select:focus,
 body.ir-dark textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.22)}
 body.ir-dark .btn-secondary{background:#1e293b;color:#f8fafc;border:1px solid rgba(245,158,11,.35)}
-body.ir-dark .themebar{background:linear-gradient(135deg,#111827,#1f2937);border-color:rgba(245,158,11,.45);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+body.ir-dark .themebar{background:var(--u-surface);border-color:rgba(245,158,11,.45);box-shadow:0 10px 26px rgba(0,0,0,.28)}
 body.ir-dark .themebar-title{color:#fed7aa}
 body.ir-dark .theme-btn{background:#020617;color:#f8fafc;border-color:#475569}
-body.ir-dark .theme-btn.active{background:linear-gradient(135deg,#f59e0b,#fb923c);color:#111827;border-color:#f59e0b}
+body.ir-dark .theme-btn.active{background:var(--u-accent);color:#111827;border-color:#f59e0b}
 body.ir-dark .preview-wrap{background:#111827;border-color:#334155}
 body.ir-dark .report-page,
 body.ir-dark .report-page *{color:inherit}
@@ -118,15 +117,15 @@ body.ir-dark .report-page *{color:inherit}
 /* ===== V7 WIZARD UI - INPUT ONLY, PDF UNCHANGED ===== */
 .app{max-width:900px}
 .input-panel{padding:18px}
-.wizard-head{margin:14px 0 16px;padding:14px;border:1px solid rgba(245,158,11,.35);border-radius:18px;background:linear-gradient(135deg,#fff7ed,#ffffff);box-shadow:0 8px 22px rgba(245,158,11,.09)}
+.wizard-head{margin:14px 0 16px;padding:14px;border:1px solid rgba(245,158,11,.35);border-radius:18px;background:var(--u-surface);box-shadow:0 8px 22px rgba(245,158,11,.09)}
 .wizard-topline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
 .wizard-title{font-weight:900;color:#9a3412;font-size:14px;line-height:1.35}
 .wizard-count{font-weight:900;color:#0f172a;background:#fff;border:1px solid rgba(245,158,11,.35);border-radius:999px;padding:7px 10px;font-size:12px;white-space:nowrap}
 .wizard-progress{height:8px;border-radius:999px;background:#ffedd5;overflow:hidden;margin-bottom:12px}
-.wizard-progress-fill{height:100%;width:16.66%;background:linear-gradient(90deg,#f59e0b,#ea580c);border-radius:999px;transition:width .22s ease}
+.wizard-progress-fill{height:100%;width:16.66%;background:var(--u-accent);border-radius:999px;transition:width .22s ease}
 .wizard-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
 .wizard-tab{border:1px solid #fed7aa;background:#fff;color:#334155;border-radius:999px;padding:9px 12px;min-height:38px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer}
-.wizard-tab.active{background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#f59e0b;color:#111827}
+.wizard-tab.active{background:var(--u-accent);border-color:#f59e0b;color:#111827}
 .wizard-step{display:none!important;margin:0!important}
 .wizard-step.active{display:block!important;animation:wizardFade .18s ease}
 @keyframes wizardFade{from{opacity:.35}to{opacity:1}}
@@ -134,12 +133,12 @@ body.ir-dark .report-page *{color:inherit}
 .wizard-controls .left,.wizard-controls .right{display:flex;gap:8px;flex-wrap:wrap}
 .pdf-actions{display:none!important}
 .pdf-actions.active{display:flex!important}
-body.ir-dark .wizard-head{background:linear-gradient(135deg,#111827,#1f2937);border-color:rgba(245,158,11,.45);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+body.ir-dark .wizard-head{background:var(--u-surface);border-color:rgba(245,158,11,.45);box-shadow:0 10px 26px rgba(0,0,0,.28)}
 body.ir-dark .wizard-title{color:#fed7aa}
 body.ir-dark .wizard-count{background:#020617;color:#f8fafc;border-color:rgba(245,158,11,.35)}
 body.ir-dark .wizard-progress{background:#431407}
 body.ir-dark .wizard-tab{background:#020617;color:#e5e7eb;border-color:#475569}
-body.ir-dark .wizard-tab.active{background:linear-gradient(135deg,#f59e0b,#fb923c);color:#111827;border-color:#f59e0b}
+body.ir-dark .wizard-tab.active{background:var(--u-accent);color:#111827;border-color:#f59e0b}
 body.ir-dark .wizard-controls{border-top-color:#334155}
 @media(max-width:850px){.app{max-width:100%;padding:10px}.input-panel{padding:14px}.wizard-topline{align-items:flex-start;flex-direction:column}.wizard-count{align-self:flex-start}.wizard-controls{position:sticky;bottom:0;background:rgba(255,255,255,.96);z-index:20;padding:10px;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 -6px 18px rgba(15,23,42,.08)}body.ir-dark .wizard-controls{background:rgba(15,23,42,.96);border-color:#334155}}
 /* ===== end V7 wizard UI ===== */
@@ -266,14 +265,14 @@ body.ir-dark .report-page .dynamic-table td,
 /* ===== end V8 fix ===== */
 
 /* ===== V10 reset button + report completion bar - UI only ===== */
-.top-tools{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:12px 0 14px;padding:12px;border:1px solid rgba(245,158,11,.28);border-radius:16px;background:linear-gradient(135deg,#ffffff,#fff7ed);box-shadow:0 6px 18px rgba(15,23,42,.06)}
+.top-tools{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:12px 0 14px;padding:12px;border:1px solid rgba(245,158,11,.28);border-radius:16px;background:var(--u-surface);box-shadow:0 6px 18px rgba(15,23,42,.06)}
 .completion-box{min-width:0}
 .completion-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px;font-size:13px;font-weight:900;color:#9a3412}
 .completion-track{height:9px;border-radius:999px;background:#ffedd5;overflow:hidden;border:1px solid rgba(245,158,11,.20)}
-.completion-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#ea580c);transition:width .22s ease}
+.completion-fill{height:100%;width:0%;border-radius:999px;background:var(--u-accent);transition:width .22s ease}
 .reset-btn{border:1px solid rgba(239,68,68,.28);border-radius:12px;min-height:42px;padding:10px 14px;background:#fff1f2;color:#991b1b;font-weight:900;cursor:pointer;white-space:nowrap}
 .reset-btn:hover{filter:brightness(.98)}
-body.ir-dark .top-tools{background:linear-gradient(135deg,#111827,#1f2937);border-color:rgba(245,158,11,.40);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+body.ir-dark .top-tools{background:var(--u-surface);border-color:rgba(245,158,11,.40);box-shadow:0 10px 24px rgba(0,0,0,.22)}
 body.ir-dark .completion-head{color:#fed7aa}
 body.ir-dark .completion-track{background:#431407;border-color:rgba(245,158,11,.30)}
 body.ir-dark .reset-btn{background:#2b0b0b;color:#fecaca;border-color:rgba(248,113,113,.35)}
@@ -315,7 +314,7 @@ window.addEventListener('error',function(ev){
     if(!b){b=document.createElement('div');b.id='biwErrBar';
       b.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:999999;background:#b91c1c;color:#fff;font:12px/1.5 monospace;padding:8px 12px;word-break:break-all;direction:ltr;text-align:left';
       document.body.appendChild(b);}
-    b.textContent='⚠ '+(ev.message||'error')+' @ '+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'');
+    b.textContent=''+(ev.message||'error')+' @ '+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'');
   }catch(e){}
 });
 </script>
@@ -329,9 +328,11 @@ window.addEventListener('error',function(ev){
 .biw-topbar a:active,.biw-topbar button:active{background:rgba(232,163,61,.35)}
 @media print{.biw-topbar{display:none!important}}
 </style>
+<link rel="stylesheet" href="ui.css">
 <div class="biw-topbar">
-  <a href="index.html">&#8962; HOME</a>
-  <button type="button" onclick="location.reload()">&#10227;</button>
+  <a href="index.html" data-ico="home">HOME</a>
+  <button type="button" onclick="location.reload()" data-ico="reload" data-solo></button>
+  <span class="biw-title" data-noi18n><span class="e">Report · KSA</span><span class="a">التقرير · السعودية</span></span>
 </div>
 
 <div class="app">
@@ -349,14 +350,14 @@ window.addEventListener('error',function(ev){
         </div>
         <div class="completion-track"><div class="completion-fill" id="completionFill"></div></div>
       </div>
-      <button class="reset-btn" type="button" onclick="resetReportForm()">↻ تجديد / Reset</button>
+      <button class="reset-btn" type="button" onclick="resetReportForm()" data-ico="reload">تجديد / Reset</button>
     </div>
 
     <div class="themebar" aria-label="Theme controls">
       <div class="themebar-title">وضع العرض / Display Mode<br><span style="font-weight:800;color:inherit">هذا التغيير للواجهة فقط، ولا يغير شكل الـ PDF.</span></div>
       <div class="themebar-actions">
-        <button class="theme-btn" id="lightModeBtn" type="button" onclick="setUiTheme('light')">☀️ نهاري / Light</button>
-        <button class="theme-btn" id="darkModeBtn" type="button" onclick="setUiTheme('dark')">🌙 ليلي / Night</button>
+        <button class="theme-btn" id="lightModeBtn" type="button" onclick="setUiTheme('light')" data-ico="sun">نهاري / Light</button>
+        <button class="theme-btn" id="darkModeBtn" type="button" onclick="setUiTheme('dark')" data-ico="moon">ليلي / Night</button>
       </div>
     </div>
 
@@ -396,7 +397,7 @@ window.addEventListener('error',function(ev){
     <div class="section wizard-step" data-step="1"><h2>2) BIW Part Number Table <span class="ar">/ جدول قطع BIW</span></h2>
       <div class="ar-tip" style="margin-bottom:10px">اختر Description من القائمة عشان تعرف القطعة، لكن في الـ PDF يظهر Part Number فقط. العدد اختياري؛ إذا تركته فاضي يعتبر 1 ولا يظهر بجانب البارت نمبر.</div>
       <div id="partsEditor"></div>
-      <div class="actions"><button class="btn btn-secondary" type="button" onclick="addPartRow()">+ Add Part Number / إضافة قطعة</button> <button class="btn btn-secondary" type="button" onclick="ksaOpenParts()">📋 قائمة القطع — تعديل / إضافة</button></div>
+      <div class="actions"><button class="btn btn-secondary" type="button" onclick="addPartRow()">+ Add Part Number / إضافة قطعة</button> <button class="btn btn-secondary" type="button" onclick="ksaOpenParts()">قائمة القطع — تعديل / إضافة</button></div>
     </div>
 
     <div class="section wizard-step" data-step="2"><h2>3) Cable <span class="ar">/ الكيبل</span></h2>
@@ -1092,23 +1093,23 @@ document.addEventListener('DOMContentLoaded',()=>{
     var range = st.dateFrom ? ('<bdi>'+escH(fmt(st.dateFrom))+'</bdi>' + (st.dateTo && st.dateTo!==st.dateFrom ? ' إلى <bdi>' + escH(fmt(st.dateTo)) + '</bdi>' : '')) : '';
     var info=[n+' قطعة']; if(st.selectedClient) info.push('<bdi>'+escH(st.selectedClient)+'</bdi>'); if(range) info.push(range);
     bar=document.createElement('div'); bar.id='tsStoreBar'; bar.setAttribute('data-state','offer');
-    bar.setAttribute('style','position:sticky;top:46px;z-index:50;margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:#ecfdf5;border:1.5px solid #0f766e;color:#0b3b33;direction:'+((window.KSAi18n&&KSAi18n.lang()==='en')?'ltr;text-align:left':'rtl;text-align:right')+';display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-shadow:0 8px 22px rgba(15,118,110,.18)');
-    var who = (e.fromCloud && e.by && (!window.BIWTsShare || e.by!==window.BIWTsShare.me())) ? ' <span style="font-weight:700;font-size:12.5px;color:#0f766e">(من جوال <bdi>'+escH(e.by)+'</bdi>)</span>' : '';
-    bar.innerHTML='<div style="flex:1 1 auto;min-width:0;font-size:14px;line-height:1.55"><b style="font-size:15.5px">تايم شيت <span dir="ltr">'+escH(e.well||'')+'</span> موجود</b>'+who+'<br>'+info.join('، ')+
-      '<br><span style="color:#5b6b6e;font-size:12.5px">محفوظ لين <span dir="ltr">'+fmt(until)+'</span> وبعدها ينحذف</span></div>'+
-      '<button type="button" id="tsStoreUse" style="font:inherit;font-weight:900;font-size:16px;padding:11px 16px;border-radius:11px;border:0;background:#0f766e;color:#fff;cursor:pointer;flex:none">استخدام</button>'+
-      '<button type="button" id="tsStoreX" aria-label="إغلاق" style="font:inherit;font-size:18px;line-height:1;width:34px;height:34px;border-radius:9px;border:1px solid #94a3b8;background:#fff;color:#334155;cursor:pointer;flex:none">×</button>';
+    bar.setAttribute('style','position:sticky;top:64px;z-index:50;margin:10px 0 12px;padding:12px 14px;border-radius:12px;background:var(--u-ok-bg);color:var(--u-ink);direction:'+((window.KSAi18n&&KSAi18n.lang()==='en')?'ltr;text-align:left':'rtl;text-align:right')+';display:flex;align-items:center;gap:8px;flex-wrap:nowrap');
+    var who = (e.fromCloud && e.by && (!window.BIWTsShare || e.by!==window.BIWTsShare.me())) ? ' <span style="font-size:14px;color:var(--u-muted)">(من جوال <bdi>'+escH(e.by)+'</bdi>)</span>' : '';
+    bar.innerHTML='<div style="flex:1 1 auto;min-width:0;font-size:14px;line-height:1.55"><b style="font-size:16px">تايم شيت <span dir="ltr">'+escH(e.well||'')+'</span> موجود</b>'+who+'<br>'+info.join('، ')+
+      '<br><span style="color:var(--u-muted);font-size:14px">محفوظ لين <span dir="ltr">'+fmt(until)+'</span> وبعدها ينحذف</span></div>'+
+      '<button type="button" id="tsStoreUse" style="font:inherit;font-weight:600;font-size:16px;min-height:48px;padding:8px 16px;border-radius:12px;border:0;background:var(--u-accent);color:var(--u-on-accent);cursor:pointer;flex:none">استخدام</button>'+
+      '<button type="button" id="tsStoreX" aria-label="إغلاق" style="font:inherit;font-size:18px;line-height:1;width:44px;height:44px;border-radius:8px;border:0;background:none;color:inherit;cursor:pointer;flex:none">×</button>';
     var note=host.querySelector('.note'); if(note) note.insertAdjacentElement('afterend', bar); else host.insertBefore(bar, host.firstChild);
     document.getElementById('tsStoreX').onclick=function(){ dismissed[id]=1; hide(); };
     document.getElementById('tsStoreUse').onclick=function(){
       if(hasParts() && !confirm('التقرير فيه قطع من قبل. تبي تستبدلها بقطع التايم شيت '+(e.well||'')+'؟')) return;
       var res=apply(st);
       try{ localStorage.setItem(APPLIED, id); }catch(err){}
-      bar.style.background='#f0fdf4'; bar.style.borderColor='#16a34a'; bar.setAttribute('data-state','done');
-      bar.innerHTML='<div style="flex:1 1 auto;min-width:0;font-size:14px;line-height:1.6"><b style="font-size:15.5px">تم ✓</b> انعبت '+res.n+' قطعة مع السيريال وبيانات التايم شيت. عدّل أو ضيف أو احذف براحتك.'+
-        '<br><span style="font-size:12.5px;color:#5b6b6e">باقي عليك: تاريخ التركيب لكل قطعة، و Used / New.</span>'+
-        (res.skipped.length ? '<br><span style="color:#b45309;font-weight:800">اختار هذي القطع بنفسك: '+escH(res.skipped.join('، '))+'</span>' : '')+
-        '</div><button type="button" id="tsStoreX2" aria-label="إغلاق" style="font:inherit;font-size:18px;width:34px;height:34px;border-radius:9px;border:1px solid #94a3b8;background:#fff;cursor:pointer;flex:none;align-self:flex-start">×</button>';
+      bar.setAttribute('data-state','done');
+      bar.innerHTML='<div style="flex:1 1 auto;min-width:0;font-size:14px;line-height:1.6"><b style="font-size:16px">تم ✓</b> انعبت '+res.n+' قطعة مع السيريال وبيانات التايم شيت. عدّل أو ضيف أو احذف براحتك.'+
+        '<br><span style="font-size:14px;color:var(--u-muted)">باقي عليك: تاريخ التركيب لكل قطعة، و Used / New.</span>'+
+        (res.skipped.length ? '<br><span style="color:var(--u-warn);font-weight:600">اختار هذي القطع بنفسك: '+escH(res.skipped.join('، '))+'</span>' : '')+
+        '</div><button type="button" id="tsStoreX2" aria-label="إغلاق" style="font:inherit;font-size:18px;width:44px;height:44px;border-radius:8px;border:0;background:none;color:inherit;cursor:pointer;flex:none;align-self:flex-start">×</button>';
       document.getElementById('tsStoreX2').onclick=hide;
       var doneBar=bar; setTimeout(function(){ if(bar===doneBar) hide(); }, 15000);
     };
@@ -1245,17 +1246,17 @@ document.addEventListener('DOMContentLoaded',()=>{
       var ov=document.createElement('div');
       ov.setAttribute('style','position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;direction:'+((window.KSAi18n&&KSAi18n.lang()==='en')?'ltr':'rtl'));
       var rows=list.map(function(x){
-        return '<div style="border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6">'+
+        return '<div style="background:var(--u-warn-bg);border-radius:8px;padding:12px;margin:8px 0;font-size:14px;line-height:1.6">'+
           '<b>Item '+(x.i+1)+' — <bdi>'+escH(x.part)+'</bdi></b><br>'+
           'في التقرير: <b dir="ltr">'+escH(x.rep)+'</b><br>'+
-          (x.ts ? 'في التايم شيت: <b dir="ltr">'+escH(x.ts)+'</b>' : '<span style="color:#b45309">القطعة هذي مو موجودة في التايم شيت</span>')+'</div>';
+          (x.ts ? 'في التايم شيت: <b dir="ltr">'+escH(x.ts)+'</b>' : '<span style="color:var(--u-warn)">القطعة هذي مو موجودة في التايم شيت</span>')+'</div>';
       }).join('');
-      ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:86vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit">'+
-        '<div style="font-weight:900;font-size:18px;color:#b45309;margin-bottom:4px">⚠ في خطأ في السيريال نمبر</div>'+
-        '<div style="font-size:14px;color:#334155">السيريال مو مطابق للتايم شيت حق البئر <b dir="ltr">'+escH(well)+'</b>. تأكد منه:</div>'+rows+
+      ov.innerHTML='<div style="background:var(--u-surface);color:var(--u-ink);border-radius:16px;max-width:440px;width:100%;max-height:86vh;overflow:auto;padding:24px;box-shadow:0 16px 40px rgba(0,0,0,.2);font-family:var(--u-font)">'+
+        '<div style="font-weight:600;font-size:20px;color:var(--u-warn);margin-bottom:4px" data-ico="alert">في خطأ في السيريال نمبر</div>'+
+        '<div style="font-size:14px;color:var(--u-muted)">السيريال مو مطابق للتايم شيت حق البئر <b dir="ltr">'+escH(well)+'</b>. تأكد منه:</div>'+rows+
         '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">'+
-        '<button type="button" id="snFix" style="flex:2 1 160px;font:inherit;font-weight:900;font-size:15px;padding:12px;border-radius:12px;border:0;background:#0f766e;color:#fff;min-height:48px;cursor:pointer">أرجع وأصلّح</button>'+
-        '<button type="button" id="snGo" style="flex:1 1 120px;font:inherit;font-weight:700;font-size:14px;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;min-height:48px;cursor:pointer">كمّل كذا</button></div></div>';
+        '<button type="button" id="snFix" style="flex:2 1 160px;font:inherit;font-weight:600;font-size:16px;padding:12px;border-radius:12px;border:0;background:var(--u-accent);color:var(--u-on-accent);min-height:48px;cursor:pointer">أرجع وأصلّح</button>'+
+        '<button type="button" id="snGo" style="flex:1 1 120px;font:inherit;font-weight:600;font-size:16px;padding:12px;border-radius:12px;border:0;background:var(--u-subtle);color:var(--u-ink);min-height:48px;cursor:pointer">كمّل كذا</button></div></div>';
       document.body.appendChild(ov);
       ov.querySelector('#snFix').onclick=function(){ ov.remove(); resolve(false); };
       ov.querySelector('#snGo').onclick=function(){ ov.remove(); resolve(true); };

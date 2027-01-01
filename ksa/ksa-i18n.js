@@ -140,12 +140,12 @@
   function pick(cb) {
     var host = document.createElement('div');
     host.setAttribute('data-noi18n', '1');
-    host.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,5,9,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif';
-    host.innerHTML = '<div style="width:100%;max-width:340px;background:#17121a;border:1px solid rgba(255,196,106,.45);border-radius:20px;padding:24px 18px 18px;color:#fff;text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.65)">' +
-      '<div style="font-size:20px;font-weight:800;color:#ffc46a;margin-bottom:4px">اختر اللغة</div>' +
-      '<div style="font-size:16px;font-weight:700;color:#ffc46a;margin-bottom:16px;direction:ltr">Choose your language</div>' +
-      '<button type="button" data-l="ar" style="display:block;width:100%;margin:8px 0 0;padding:15px;border-radius:13px;border:1px solid #ffc46a;background:#ffc46a;color:#1a1208;font:inherit;font-size:18px;font-weight:800;cursor:pointer">العربية</button>' +
-      '<button type="button" data-l="en" style="display:block;width:100%;margin:10px 0 0;padding:15px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer">English</button>' +
+    host.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,25,.6);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif';
+    host.innerHTML = '<div style="width:100%;max-width:340px;background:#fff;border-radius:16px;padding:24px 18px 18px;color:#17262B;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.2)">' +
+      '<div style="font-size:20px;font-weight:800;color:#17262B;margin-bottom:4px">اختر اللغة</div>' +
+      '<div style="font-size:16px;font-weight:700;color:#17262B;margin-bottom:16px;direction:ltr">Choose your language</div>' +
+      '<button type="button" data-l="ar" style="display:block;width:100%;margin:8px 0 0;padding:15px;border-radius:12px;border:0;background:#F59E0B;color:#17262B;font:inherit;font-size:18px;font-weight:800;cursor:pointer">العربية</button>' +
+      '<button type="button" data-l="en" style="display:block;width:100%;margin:10px 0 0;padding:15px;border-radius:12px;border:0;background:#E8ECE9;color:#17262B;font:inherit;font-size:18px;font-weight:800;cursor:pointer">English</button>' +
       '</div>';
     host.addEventListener('click', function (e) {
       var b = e.target.closest('[data-l]'); if (!b) return;

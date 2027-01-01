@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="t-mle" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MLE Length · BIW KSA</title>
-<meta name="theme-color" content="#14101a">
+<meta name="theme-color" content="#6D28D9">
 <link rel="manifest" href="manifest.json">
 <script>var LANG=(function(){if(false)return "en";try{var v=localStorage.getItem("ksa_lang");return v==="en"?"en":"ar"}catch(e){return "ar"}})();
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
@@ -12,24 +12,24 @@ function T(en,ar){return LANG==="ar"?ar:en}</script>
 <script src="libs/jspdf.umd.min.js"></script>
 <script src="ksa-queue.js"></script><script src="ksa-archive.js"></script>
 <style>
-:root{--ink:#1a1a1a;--muted:#555;--blue:#1d4ed8;--orange:#c2410c;--line:#d6d3cc;--bg:#f6f5f1;--card:#fff}
+:root{--ink:#17262B;--muted:#56666A;--blue:#1d4ed8;--orange:#c2410c;--line:#CFD8D2;--bg:#F3F5F2;--card:#fff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Helvetica,Arial,sans-serif;padding-bottom:130px}
-header{padding:52px 16px 6px;max-width:1180px;margin:0 auto}
-h1{font-size:20px;margin:0 0 2px;letter-spacing:.01em}
-header p{margin:0;color:var(--muted);font-size:13px}
-.biw-topbar{position:fixed;top:8px;left:8px;z-index:99990;font-family:Arial,sans-serif;direction:ltr}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--u-font);padding-bottom:130px}
+header{padding:24px 16px 8px;max-width:1180px;margin:0 auto}
+h1{font-size:28px;line-height:1.25;margin:0 0 4px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.biw-topbar{position:fixed;top:8px;left:8px;z-index:99990}
 .biw-topbar a,.biw-topbar button{display:inline-block;vertical-align:middle;margin-right:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(120,130,150,.45);background:rgba(20,26,38,.82);color:#fff;font-size:12px;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .biw-topbar a:active,.biw-topbar button:active{background:rgba(232,163,61,.35)}
-.ksa-badge{display:inline-block;vertical-align:middle;margin-inline-start:6px;padding:2px 8px;border-radius:999px;background:#14101a;color:#ffc46a;font-size:11px;letter-spacing:.06em}
-main{max-width:1180px;margin:0 auto;padding:8px 12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:1000px){main{grid-template-columns:400px minmax(0,1fr);align-items:start}.preview{position:sticky;top:10px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--muted)}
-.f{display:block;font-size:12px;color:var(--muted);margin:0 0 3px}
-input,select{font:inherit;font-size:16px;width:100%;padding:8px 9px;border:1px solid #c9c5bb;border-radius:7px;background:#fff;color:var(--ink);min-height:40px}
-input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.ksa-badge{display:inline-block;vertical-align:middle;margin-inline-start:6px;padding:4px 12px;border-radius:999px;background:#006c35;color:#fff;font-size:14px;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:8px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){main{grid-template-columns:400px minmax(0,1fr);align-items:start}.preview{position:sticky;top:72px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:20px;line-height:1.35;font-weight:600;margin:0 0 12px}
+.f{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:48px}
+input:focus,select:focus{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fieldrow{margin-bottom:10px}
 .mrow{display:grid;grid-template-columns:1fr 92px;gap:8px}
@@ -39,18 +39,18 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0;border-c
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .seg label{position:relative;display:block}
 .seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;border:1px solid #c9c5bb;border-radius:8px;background:#fff;font-size:20px;font-weight:700;text-align:center;line-height:1.25;direction:ltr}
-.seg span i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted)}
-.seg input:checked+span{border:2px solid var(--blue);background:#eef3ff;color:var(--blue)}
+.seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:20px;font-weight:700;text-align:center;line-height:1.25;direction:ltr}
+.seg span i{font-style:normal;font-size:14px;font-weight:400;color:var(--muted)}
+.seg input:checked+span{border:2px solid var(--tool);background:var(--tint);color:var(--tool)}
 .seg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
-.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
 .seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.add{border:1px dashed #9a968c;background:#fff;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;color:var(--ink);min-height:44px;width:100%;margin-top:10px}
+.add{border:1px dashed var(--tool);background:var(--tint);border-radius:12px;padding:8px 16px;font-size:16px;font-weight:600;color:var(--tool);min-height:48px;width:100%;margin-top:10px}
 .erow{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.ehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--muted)}
-.x{width:40px;height:40px;border:1px solid #c9c5bb;border-radius:7px;background:#fff;color:var(--muted);font-size:20px;line-height:1}
+.ehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px;font-weight:600}
+.x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:20px;line-height:1}
 .esum{margin-top:8px;font-size:14px;color:var(--blue);font-weight:700;direction:ltr;text-align:start}
-.tot{margin-top:4px;font-size:14px;color:var(--muted);direction:ltr;text-align:start}
+.tot{margin-top:4px;font-size:14px;color:var(--muted);unicode-bidi:plaintext;text-align:start}
 .tot b{color:var(--blue);font-size:22px}
 button{font:inherit;cursor:pointer}
 .preview .svgwrap{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:auto}
@@ -58,29 +58,31 @@ button{font:inherit;cursor:pointer}
 .preview.zoom svg{width:240%}
 .pbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
 .btn{border:0;border-radius:8px;padding:10px 16px;font-weight:700;min-height:44px}
-.primary{background:var(--blue);color:#fff}
-.ghost{background:#fff;border:1px solid #c9c5bb;color:var(--ink)}
-.msg{font-size:13px;margin-top:8px;min-height:18px}
+.primary{background:var(--tool);color:#fff}
+.ghost{background:var(--u-subtle);color:var(--ink)}
+.msg{font-size:14px;margin-top:8px;min-height:18px}
 .msg.err{color:#b42318}.msg.ok{color:#067647}
-.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;z-index:5}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
 .sticky .in{max-width:1180px;margin:0 auto;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;direction:ltr;font-variant-numeric:tabular-nums}
-.sticky div{font-size:12px;color:var(--muted)}
+.sticky div{font-size:14px;color:var(--muted)}
 .sticky b{display:block;font-size:16px;color:var(--ink)}
 .sticky .mle b{color:var(--orange);font-size:18px}
 .sticky .total b{color:var(--blue);font-size:20px}
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="ui.css">
 <div class="biw-topbar">
-  <a href="index.html">&#8962; HOME</a>
-  <button type="button" aria-label="New — clear everything and start again" title="New" onclick="window.__mleNew=1;try{localStorage.removeItem(KEY)}catch(e){}location.reload()">&#10227;</button>
+  <a href="index.html" data-ico="home"><span data-ar="الرئيسية">HOME</span></a>
+  <button type="button" aria-label="New — clear everything and start again" title="New" onclick="window.__mleNew=1;try{localStorage.removeItem(KEY)}catch(e){}location.reload()" data-ico="reload" data-solo></button>
+  <span class="biw-title" data-ar="طول الـ MLE · السعودية">MLE Length · KSA</span>
 </div>
 <header>
 <h1><span data-ar="طول الـ MLE">MLE Length</span><span class="ksa-badge">KSA</span></h1>
 <p data-ar="اكتب طول الـ MLE والسكندري بور جوينت، واختر الفيدثرو والإكستنشن — يطلع لك الطول الكلي من تحت الباكر لين البوت هيد و PDF فيه الرسمة. ملف الـ PDF يطلع إنجليزي.">Type the MLE length and the secondary bore joint, pick the feedthru and any extension — you get the total length from the packer bottom to the pothead and a PDF drawing.</p>
 </header>
 <main>
-<section style="display:grid;gap:14px">
+<section style="display:grid;gap:16px">
   <div class="card">
     <h2 data-ar="بيانات الشغل">Job</h2>
     <div class="fieldrow"><label class="f" for="well" data-ar="البئر">Well</label><input id="well" placeholder="Well name" data-ar-ph="اسم البئر"></div>

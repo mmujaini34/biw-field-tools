@@ -47,7 +47,7 @@
     var foot = el('div', 'flex:none;display:flex;gap:10px;padding:10px 14px;border-top:1px solid #e2e8f0;background:#f8fafc');
     var bUndo = el('button', 'flex:1;font:inherit;font-size:15px;font-weight:700;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;min-height:48px', T('Undo', 'تراجع'));
     var bClear = el('button', 'flex:1;font:inherit;font-size:15px;font-weight:700;padding:12px;border-radius:12px;border:1px solid #fecaca;background:#fff;color:#b91c1c;min-height:48px', T('Clear', 'مسح'));
-    var bSave = el('button', 'flex:2;font:inherit;font-size:16px;font-weight:900;padding:12px;border-radius:12px;border:0;background:#0f766e;color:#fff;min-height:48px', T('Save signature', 'حفظ التوقيع'));
+    var bSave = el('button', 'flex:2;font:inherit;font-size:16px;font-weight:900;padding:12px;border-radius:12px;border:0;background:var(--u-accent,#F59E0B);color:var(--u-on-accent,#17262B);min-height:48px', T('Save signature', 'حفظ التوقيع'));
     [bUndo, bClear, bSave].forEach(function (b) { b.type = 'button'; foot.appendChild(b); });
     ov.appendChild(head); ov.appendChild(area); ov.appendChild(foot);
     root.appendChild(ov);
@@ -143,14 +143,15 @@
     function save(v) { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch (e) {} }
 
     var box = el('div', 'margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;direction:rtl');
-    var btn = el('button', 'font:inherit;font-size:14px;font-weight:800;padding:10px 14px;border-radius:12px;border:1.5px solid #0f766e;background:#ecfdf5;color:#0b3b33;cursor:pointer;min-height:44px');
+    var btn = el('button', 'font:inherit;font-size:16px;font-weight:600;padding:8px 16px;border-radius:12px;border:0;background:var(--u-subtle,#E8ECE9);color:var(--u-ink,#17262B);cursor:pointer;min-height:48px');
+    btn.setAttribute('data-ico', 'pen');
     btn.type = 'button';
     var thumb = el('div', 'display:none;width:150px;height:54px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;align-items:center;justify-content:center;padding:4px');
     var timg = el('img', 'max-width:100%;max-height:100%;object-fit:contain;display:block'); timg.alt = '';
     thumb.appendChild(timg);
-    var del = el('button', 'display:none;font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid #fecaca;background:#fff;color:#b91c1c;cursor:pointer;min-height:40px', 'مسح التوقيع');
+    var del = el('button', 'display:none;font:inherit;font-size:16px;font-weight:600;padding:8px 16px;border-radius:12px;border:0;background:none;color:var(--u-bad,#B3122A);cursor:pointer;min-height:48px', 'مسح التوقيع');
     del.type = 'button';
-    var note = el('div', 'flex-basis:100%;font-size:12.5px;color:#b45309;font-weight:700;display:none');
+    var note = el('div', 'flex-basis:100%;font-size:14px;color:var(--u-warn,#8A4A00);font-weight:600;display:none');
     box.appendChild(btn); box.appendChild(thumb); box.appendChild(del); box.appendChild(note);
     var host = input.closest('.field, .form-field, .modal-field, .form-group, label') || input.parentNode;
     if (host === input.parentNode) input.insertAdjacentElement('afterend', box); else host.appendChild(box);
@@ -160,7 +161,7 @@
       var valid = !!(s && s.sig && norm(s.name) === norm(name) && norm(name));
       if (valid) { img.src = s.sig; img.style.display = 'block'; }
       else { img.removeAttribute('src'); img.style.display = 'none'; }
-      btn.textContent = s && s.sig ? '✍️ وقّع من جديد' : '✍️ توقيع ' + (cfg.label || 'ESP Engineer') + ' (اختياري)';
+      btn.textContent = s && s.sig ? 'وقّع من جديد' : 'توقيع ' + (cfg.label || 'ESP Engineer') + ' (اختياري)';
       thumb.style.display = s && s.sig ? 'flex' : 'none'; if (s && s.sig) timg.src = s.sig;
       del.style.display = s && s.sig ? 'inline-block' : 'none';
       note.style.display = 'none';
