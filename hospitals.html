@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hospitals — أقرب مستشفى</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#F3F5F2">
+<meta name="theme-color" content="#17262B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -14,11 +14,11 @@
     --paper: #F3F5F2;
     --ink: #17262B;
     --green: #0E6B57;
-    --green-ink: #0A4E40;
+    --green-ink: #17262B;
     --red: #C8102E;
     --sand: #EAE1CD;
-    --muted: #5B6B6E;
-    --line: #D6DDD8;
+    --muted: #56666A;
+    --line: #CFD8D2;
     --amber: #8A4A00;
   }
   * { box-sizing: border-box; }
@@ -28,7 +28,7 @@
     font-family: -apple-system, "SF Arabic", "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
     font-size: 16px; line-height: 1.55;
   }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 22px 18px 48px; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
   .kicker { margin: 0; color: var(--muted); font-size: 14px; }
   h1 { font-size: clamp(30px, 8vw, 42px); line-height: 1.12; margin: 6px 0 8px; font-weight: 700; }
   .lede { color: var(--muted); margin: 0 0 18px; }
@@ -42,7 +42,7 @@
   }
   .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
   .search input::placeholder { color: #8A9799; }
-  .search input:focus { outline: 3px solid var(--green); outline-offset: 2px; }
+  .search input:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
   .search .icon { position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
   .search .clear {
     position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
@@ -54,7 +54,7 @@
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex: none; font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 999px;
+    flex: none; font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px;
     border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
   }
   .chip:hover { border-color: var(--ink); }
@@ -69,7 +69,7 @@
     width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); height: 46px; padding: 0 12px;
     border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
   }
-  .field select:focus { outline: 3px solid var(--green); outline-offset: 1px; }
+  .field select:focus { outline: 3px solid var(--ink); outline-offset: 1px; }
   .gps { margin-top: 8px; font: inherit; font-size: 14px; color: var(--green-ink); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; }
   .gps[hidden] { display: none; }
 
@@ -93,14 +93,13 @@
   ol.results { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .r { display: grid; grid-template-columns: 66px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .sign {
-    height: 66px; border-radius: 9px; background: var(--green); color: #fff;
-    box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 5px #fff;
+    height: 66px; border-radius: 12px; background: var(--u-subtle); color: var(--ink);
     display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .sign b { font-size: 23px; font-weight: 700; direction: ltr; unicode-bidi: isolate; }
   .sign span { font-size: 12px; margin-top: 5px; }
-  .sign.unknown { background: var(--muted); box-shadow: inset 0 0 0 3px var(--muted), inset 0 0 0 5px #fff; }
+  .sign.unknown { color: var(--muted); }
   .r h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
   .meta { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; }
   .meta .type { color: var(--green-ink); font-weight: 600; }
@@ -111,7 +110,7 @@
   .phones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
   .tel {
     display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 600; color: var(--ink);
-    text-decoration: none; background: #fff; border: 1.5px solid var(--ink); border-radius: 10px; padding: 6px 12px;
+    text-decoration: none; background: #fff; border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 12px; min-height: 44px;
     font-variant-numeric: tabular-nums;
   }
   .tel svg { width: 16px; height: 16px; color: var(--green); }
@@ -127,7 +126,7 @@
 
   footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); line-height: 1.75; }
   footer p { margin: 0 0 6px; }
-  :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (min-width: 560px) {
@@ -136,8 +135,8 @@
     .sign { height: 76px; }
     .sign b { font-size: 26px; }
   }
-  .wrap { padding-top: calc(54px + env(safe-area-inset-top)); }
-  @media (min-width: 560px) { .wrap { padding-top: calc(58px + env(safe-area-inset-top)); } }
+  .wrap { padding-top: 24px; }
+  @media (min-width: 560px) { .wrap { padding-top: 32px; } }
 </style>
 <style>
 .biw-topbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:99990;font-family:Arial,sans-serif;direction:ltr}
@@ -163,12 +162,14 @@ window.addEventListener('error',function(ev){
 });
 </script>
 
+<link rel="stylesheet" href="ui.css">
 <div class="biw-topbar">
-  <a href="index.html">&#8962; HOME</a>
-  <button type="button" onclick="location.reload()">&#10227;</button>
+  <a href="index.html" data-ico="home">HOME</a>
+  <button type="button" onclick="location.reload()" data-ico="reload" data-solo aria-label="تحديث الصفحة"></button>
+  <span class="biw-title">Hospitals</span>
 </div>
 
-<div class="wrap">
+<div class="wrap hosp">
   <header>
     <p class="kicker">شبكة Liva الطبية في عُمان، قائمة يناير 2026</p>
     <h1>وين أقرب مستشفى؟</h1>

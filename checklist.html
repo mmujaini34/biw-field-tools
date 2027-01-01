@@ -50,13 +50,13 @@ body.dark #resetBtn{background:#1e2d40;color:#93c5fd;border-color:#2a3a4d}
 .brand .itt{color:#f1b500}.brand .biw{color:#0b3b8c}
 .contact{margin-top:8px;font-size:13px;line-height:1.5;color:#333}
 
-.hero{padding:16px 20px;background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;border-bottom:4px solid var(--gold)}
+.hero{padding:16px 20px;background:var(--u-accent);color:#fff;border-bottom:4px solid var(--gold)}
 .hero h1{margin:0;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:.2px}
 .content{padding:18px 20px 26px}
 .section{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px;background:#fff}
 .section:first-child{margin-top:0}
-.section-title{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;padding:12px 16px;font-size:19px;font-weight:700;letter-spacing:.3px}
-.section-body{padding:16px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)}
+.section-title{background:var(--u-accent);color:#fff;padding:12px 16px;font-size:19px;font-weight:700;letter-spacing:.3px}
+.section-body{padding:16px;background:var(--u-surface)}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .field{display:flex;flex-direction:column;gap:8px}
 .field label{font-size:15px;font-weight:700;color:#172b4d}
@@ -92,12 +92,12 @@ body.dark .sig-ok{color:#4ade80}
 body.dark .modal-box{background:#1a2535;color:#e2e8f0}
 .modal-box h3{margin:0 0 16px;color:var(--blue)}
 
-.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:22px 20px 28px;border-top:1px solid var(--line);background:linear-gradient(180deg,#fff 0%,#f8fbff 100%)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:22px 20px 28px;border-top:1px solid var(--line);background:var(--u-surface)}
 /* Progress bar */
 .progress-wrap{padding:10px 20px 0;background:var(--bg)}
 .progress-bar-bg{background:#e2e8f0;border-radius:999px;height:8px;overflow:hidden;margin-bottom:4px}
 body.dark .progress-bar-bg{background:#2a3a4d}
-.progress-bar-fill{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--blue),#f1b500);transition:width .4s ease}
+.progress-bar-fill{height:8px;border-radius:999px;background:var(--u-accent);transition:width .4s ease}
 .progress-label{font-size:12px;color:var(--muted);text-align:right;padding:0 2px}
 /* status near button */
 .status-inline{text-align:center;font-size:14px;font-weight:600;padding:6px 20px 0;min-height:18px}
@@ -117,7 +117,7 @@ body.dark .val-warn{background:#1f1a00;border-color:#7c4f00;color:#fbbf24}
 body.dark .pill-btn{background:#1e2d40;border-color:#2a3a4d;color:#cbd5e1}
 body.dark .pill-btn.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn{border:none;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer}
-.btn-primary{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;min-width:200px}
+.btn-primary{background:var(--u-accent);color:#fff;min-width:200px}
 .btn-secondary{background:#eef4ff;color:var(--blue);border:1px solid #d2def4}
 .btn:disabled{opacity:.6;cursor:wait}
 .status{text-align:center;font-size:14px;color:var(--muted);padding:0 20px 20px;min-height:20px}
@@ -171,7 +171,7 @@ body.dark .wizard-step-title{color:#93c5fd}
 @keyframes wizardFade{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .wizard-nav{
   display:flex;gap:12px;align-items:center;justify-content:space-between;
-  padding:18px 20px;border-top:1px solid var(--line);background:linear-gradient(180deg,#fff 0%,#f8fbff 100%);flex-wrap:wrap
+  padding:18px 20px;border-top:1px solid var(--line);background:var(--u-surface);flex-wrap:wrap
 }
 body.dark .wizard-nav{background:var(--card)}
 .wizard-nav .btn{min-width:150px}
@@ -213,9 +213,11 @@ window.addEventListener('error',function(ev){
 /* v3.13.4: date boxes never grow past their column on phones/tablets */
 input[type=date]{min-width:0;max-width:100%}
 </style>
+<link rel="stylesheet" href="ui.css">
 <div class="biw-topbar">
-  <a href="index.html">&#8962; HOME</a>
-  <button type="button" onclick="location.reload()">&#10227;</button>
+  <a href="index.html" data-ico="home">HOME</a>
+  <button type="button" onclick="location.reload()" data-ico="reload" data-solo aria-label="تحديث الصفحة"></button>
+  <span class="biw-title">Checklist</span>
 </div>
 
 <div class="page">
@@ -226,8 +228,8 @@ input[type=date]{min-width:0;max-width:100%}
   <div class="progress-label" id="progressLabel">0 / 0 completed</div>
 </div>
 <div class="top-bar">
-  <button class="dark-btn" id="darkBtn" onclick="toggleDark()">🌙 Dark Mode</button>
-  <button onclick="confirmReset()" id="resetBtn">🔄 تجديد / New Job</button>
+  <button class="dark-btn" id="darkBtn" onclick="toggleDark()" data-ico="moon">Dark Mode</button>
+  <button onclick="confirmReset()" id="resetBtn" data-ico="reload">تجديد / New Job</button>
 </div>
 
 <!-- Header with image -->
@@ -419,14 +421,14 @@ input[type=date]{min-width:0;max-width:100%}
 
 <!-- Signature -->
 <div class="section">
-  <div class="section-title">✍️ Engineer Signature / توقيع المهندس</div>
+  <div class="section-title">Engineer Signature / توقيع المهندس</div>
   <div class="section-body">
     <div class="canvas-wrap"><canvas id="sigCanvas" width="900" height="160"></canvas></div>
     <div class="sig-actions">
-      <button class="btn-clear" onclick="clearSig()">🗑 Clear / مسح</button>
-      <button class="btn-confirm" onclick="confirmSig()">✅ Confirm / تأكيد</button>
+      <button class="btn-clear" onclick="clearSig()" data-ico="trash">Clear / مسح</button>
+      <button class="btn-confirm" onclick="confirmSig()" data-ico="check">Confirm / تأكيد</button>
     </div>
-    <div id="sigOk" class="sig-ok hidden">✅ Signature captured / تم التقاط التوقيع</div>
+    <div id="sigOk" class="sig-ok hidden" data-ico="check">Signature captured / تم التقاط التوقيع</div>
   </div>
 </div>
 
@@ -434,15 +436,15 @@ input[type=date]{min-width:0;max-width:100%}
 
 
 <div class="wizard-nav" id="wizardNav">
-  <button class="btn btn-secondary" id="wizardBack" type="button" onclick="wizardPrev()">⬅ Back / السابق</button>
+  <button class="btn btn-secondary" id="wizardBack" type="button" onclick="wizardPrev()">Back / السابق</button>
   <div class="wizard-counter" id="wizardCounter">Step 1 / 1</div>
-  <button class="btn btn-primary" id="wizardNext" type="button" onclick="wizardNext()">Next / التالي ➜</button>
+  <button class="btn btn-primary" id="wizardNext" type="button" onclick="wizardNext()">Next / التالي</button>
 </div>
 
-<div class="val-warn" id="valWarn">⚠️ Please fill in: <span id="valList"></span></div>
+<div class="val-warn" id="valWarn" data-ico="alert">Please fill in: <span id="valList"></span></div>
 <div class="status-inline" id="statusInline"></div>
 <div class="actions">
-  <button class="btn btn-primary" id="pdfBtn" onclick="generateAndSharePdf()">📄 Generate &amp; Share PDF</button>
+  <button class="btn btn-primary" id="pdfBtn" onclick="generateAndSharePdf()" data-ico="file">Generate &amp; Share PDF</button>
 </div>
 <div class="status" id="statusText" style="display:none"></div>
 </div><!-- end page -->
@@ -450,11 +452,11 @@ input[type=date]{min-width:0;max-width:100%}
 <!-- Reset Confirmation Modal -->
 <div id="resetModal" class="modal-bg hidden">
   <div class="modal-box">
-    <h3 style="color:#991b1b">🔄 New Job / تجديد</h3>
-    <p style="font-size:14px;color:#5a6a85;margin:0 0 16px">This will clear all fields and start fresh.<br>هذا سيمسح جميع البيانات ويبدأ من جديد.</p>
+    <h3>New Job / تجديد</h3>
+    <p style="font-size:14px;color:var(--u-muted);margin:0 0 16px">This will clear all fields and start fresh.<br>هذا سيمسح جميع البيانات ويبدأ من جديد.</p>
     <div style="display:flex;gap:10px">
-      <button onclick="doReset()" style="flex:1;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;background:#991b1b;color:#fff">Yes, Clear / نعم</button>
-      <button onclick="cancelReset()" style="flex:1;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;background:#e2e8f0;color:#18212f">Cancel / إلغاء</button>
+      <button onclick="doReset()" style="flex:1;border:none;border-radius:10px;padding:12px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer;background:var(--u-bad-bg);color:var(--u-bad)">Yes, Clear / نعم</button>
+      <button onclick="cancelReset()" style="flex:1;border:none;border-radius:10px;padding:12px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer;background:var(--u-subtle);color:var(--u-ink)">Cancel / إلغاء</button>
     </div>
   </div>
 </div>
@@ -503,7 +505,7 @@ function rv(name){
 }
 function tv(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 /* setStatus معرفة أدناه في قسم STATUS INLINE (النسخة الفعالة) */
-function setBusy(b){var btn=document.getElementById('pdfBtn');btn.disabled=b;btn.textContent=b?'Preparing...':'📄 Generate & Share PDF';}
+function setBusy(b){var btn=document.getElementById('pdfBtn');btn.disabled=b;btn.textContent=b?'Preparing...':'Generate & Share PDF';}
 
 // ── FORMAT ─────────────────────────────────────────────────
 function fmtDT(d){
@@ -628,7 +630,7 @@ function setPillValue(id, val){
 function toggleDark(){
   var d=document.body.classList.toggle('dark');
   var btn=document.getElementById('darkBtn');
-  btn.textContent=d?'☀️ Light Mode':'🌙 Dark Mode';
+  btn.textContent=d?'Light Mode':'Dark Mode';
   btn.classList.toggle('on',d);
   try{localStorage.setItem('biw_old_dark',d?'1':'');}catch(e){}
 }
@@ -906,7 +908,7 @@ async function generateAndSharePdf(){
 function setStatus(m){
   var el=document.getElementById('statusInline');
   var old=document.getElementById('statusText');
-  if(el){el.textContent=m;el.className='status-inline'+(m.includes('✅')?' ok':m.includes('Error')||m.includes('failed')?' err':'');}
+  if(el){el.textContent=m.replace(/^(✅|⚠️)\s*/,'');el.className='status-inline'+(m.includes('✅')?' ok':m.includes('Error')||m.includes('failed')?' err':'');}
   if(old)old.textContent=m;
 }
 
@@ -1076,7 +1078,7 @@ function updateWizardUI(){
   if(back)back.disabled=wizardIndex===0;
   if(next){
     var last=wizardIndex===wizardPages.length-1;
-    next.textContent=last?'Finish / النهاية':'Next / التالي ➜';
+    next.textContent=last?'Finish / النهاية':'Next / التالي';
   }
   var actions=document.querySelector('.actions');
   if(actions)actions.style.display=(wizardIndex===wizardPages.length-1)?'flex':'none';

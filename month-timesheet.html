@@ -4,99 +4,99 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Month Time Sheet — BIW Field Tools</title>
-<meta name="theme-color" content="#1a0f14">
+<meta name="theme-color" content="#17262B">
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="libs/html2canvas.min.js"></script>
 <script src="libs/jspdf.umd.min.js"></script><script src="archive-queue.js"></script><script src="archive.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#1a0f14;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+body{background:var(--u-bg);color:var(--u-ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 .topbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;
   padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-  background:rgba(14,9,13,.82);border-bottom:1px solid rgba(255,255,255,.12);
+  background:var(--u-surface);border-bottom:1px solid var(--u-line);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .tbtn{display:inline-block;padding:8px 15px;border-radius:999px;font-size:12px;letter-spacing:1px;
-  font-family:"Courier New",monospace;direction:ltr;text-decoration:none;cursor:pointer;border:1px solid rgba(255,196,106,.6);
-  background:rgba(255,170,80,.14);color:#ffdcae}
-.tbtn:active{background:rgba(255,170,80,.32)}
-.ttitle{margin-inline-start:auto;font-size:12px;font-weight:800;letter-spacing:1.5px;color:#ffc46a;direction:ltr}
+  font-family:"Courier New",monospace;direction:ltr;text-decoration:none;cursor:pointer;border:1px solid var(--u-line);
+  background:var(--u-warn-bg);color:var(--u-ink)}
+.tbtn:active{background:var(--u-warn-bg)}
+.ttitle{margin-inline-start:auto;font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--u-ink);direction:ltr}
 .wrap{max-width:900px;margin:0 auto;padding:16px 14px 80px}
-.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:16px;
+.card{background:var(--u-surface);border:1px solid var(--u-line);border-radius:16px;
   padding:14px;margin-top:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.card h2{font-size:14px;color:#ffdcae;margin-bottom:10px;font-weight:700}
+.card h2{font-size:14px;color:var(--u-ink);margin-bottom:10px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:rgba(255,232,205,.9)}
-.inp{font-family:inherit;font-size:13.5px;color:#fff;background:rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:9px 10px;width:100%;direction:ltr}
-.inp:focus{outline:none;border-color:#ffc46a}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--u-ink)}
+.inp{font-family:inherit;font-size:13.5px;color:var(--u-ink);background:var(--u-surface);
+  border:1px solid var(--u-line);border-radius:9px;padding:9px 10px;width:100%;direction:ltr}
+.inp:focus{outline:none;border-color:var(--u-accent)}
 select.inp{cursor:pointer}
 select.inp option{color:#000;background:#fff}
-.fixed-note{font-size:10.5px;color:rgba(255,255,255,.45);margin-top:9px;direction:ltr;letter-spacing:.3px}
-.drop{border:2px dashed rgba(255,196,106,.5);border-radius:16px;padding:20px 14px;text-align:center;background:rgba(255,170,80,.05)}
-.drop.on{border-color:#ffc46a;background:rgba(255,170,80,.14)}
+.fixed-note{font-size:10.5px;color:var(--u-muted);margin-top:9px;direction:ltr;letter-spacing:.3px}
+.drop{border:2px dashed var(--u-line);border-radius:16px;padding:20px 14px;text-align:center;background:var(--u-surface)}
+.drop.on{border-color:var(--u-accent);background:var(--u-warn-bg)}
 .drop .big{font-size:32px}
 .drop .t1{font-weight:700;font-size:15px;margin-top:6px}
-.drop .t2{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px}
+.drop .t2{font-size:12px;color:var(--u-muted);margin-top:4px}
 .btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 20px;cursor:pointer;
-  border:1.5px solid rgba(255,196,106,.7);background:rgba(255,170,80,.14);color:#ffdcae;margin-top:10px}
-.btn:active{background:rgba(255,170,80,.32)}
+  border:1.5px solid var(--u-line);background:var(--u-warn-bg);color:var(--u-ink);margin-top:10px}
+.btn:active{background:var(--u-warn-bg)}
 .btn:disabled{opacity:.45}
-.btn.gold{background:#ffc46a;color:#3a2308;border-color:#ffc46a}
-.btn.gold:active{background:#e8ad52}
-.btn.red{border-color:rgba(255,120,110,.7);background:rgba(255,90,80,.12);color:#ffb9b2}
-.qrow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);direction:ltr}
+.btn.gold{background:var(--u-accent);color:var(--u-on-accent);border-color:var(--u-accent)}
+.btn.gold:active{background:var(--u-accent)}
+.btn.red{border-color:var(--u-bad);background:var(--u-warn-bg);color:var(--u-bad)}
+.qrow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--u-line);direction:ltr}
 .qicon{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px}
 .qtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .qname{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
-.qst{color:rgba(255,255,255,.6)}
-.qst.err{color:#ff9d94}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,196,106,.35);border-top-color:#ffc46a;border-radius:50%;animation:sp .8s linear infinite}
+.qst{color:var(--u-muted)}
+.qst.err{color:var(--u-bad)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--u-line);border-top-color:var(--u-accent);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* تكتات المراجعة */
 .thead,.trowx{display:flex;align-items:center;gap:6px}
-.thead{font-size:11px;font-weight:800;color:#ffdcae;padding:4px 2px;letter-spacing:.4px}
-.trowx{padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}
-.trowx.low{background:rgba(255,196,106,.20);border:1.5px solid rgba(255,196,106,.75);border-radius:10px;margin:4px 0;padding:5px 6px}
-.cell{font-family:inherit;font-size:12.5px;color:#fff;background:transparent;border:1px solid transparent;border-radius:7px;padding:7px 6px;width:100%;direction:ltr}
-.cell:focus{outline:none;border-color:#ffc46a;background:rgba(0,0,0,.4)}
+.thead{font-size:11px;font-weight:800;color:var(--u-ink);padding:4px 2px;letter-spacing:.4px}
+.trowx{padding:3px 0;border-top:1px solid var(--u-line)}
+.trowx.low{background:var(--u-warn-bg);border:1.5px solid var(--u-line);border-radius:10px;margin:4px 0;padding:5px 6px}
+.cell{font-family:inherit;font-size:12.5px;color:var(--u-ink);background:transparent;border:1px solid transparent;border-radius:7px;padding:7px 6px;width:100%;direction:ltr}
+.cell:focus{outline:none;border-color:var(--u-accent);background:var(--u-surface)}
 .c-field{flex:1;min-width:0}
 .c-well{flex:0 0 88px}
 .c-d{flex:0 0 118px}
-.del{flex:0 0 26px;height:26px;border:none;background:transparent;color:rgba(255,255,255,.4);font-size:18px;cursor:pointer;border-radius:7px;line-height:1}
-.del:active{color:#ff9d94}
+.del{flex:0 0 26px;height:26px;border:none;background:transparent;color:var(--u-muted);font-size:18px;cursor:pointer;border-radius:7px;line-height:1}
+.del:active{color:var(--u-bad)}
 
 /* شريط تأكيد/تعديل أيام العمل لكل تكت */
 .wbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 10px;padding:8px 10px;border-radius:10px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:12px}
-.wbar.pending{border-color:rgba(255,196,106,.65);background:rgba(255,196,106,.10)}
-.wbar .wq{color:rgba(255,255,255,.85);font-weight:700}
+  background:var(--u-surface);border:1px solid var(--u-line);font-size:12px}
+.wbar.pending{border-color:var(--u-line);background:var(--u-warn-bg)}
+.wbar .wq{color:var(--u-ink);font-weight:700}
 .wbar button{border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;font-family:inherit}
-.wbar .wAll{border:1.5px solid #7fd1a0;background:rgba(90,200,140,.15);color:#a8f0c8}
-.wbar .wAll.on{background:rgba(90,200,140,.5);color:#03170c}
-.wbar .wEdit{border:1.5px solid #ffc46a;background:rgba(255,196,106,.14);color:#ffdcae}
-.wbar .wEdit.on{background:rgba(255,196,106,.55);color:#2a1006}
+.wbar .wAll{border:1.5px solid var(--u-ok);background:var(--u-ok-bg);color:var(--u-ok)}
+.wbar .wAll.on{background:var(--u-ok-bg);color:var(--u-on-accent)}
+.wbar .wEdit{border:1.5px solid var(--u-accent);background:var(--u-warn-bg);color:var(--u-ink)}
+.wbar .wEdit.on{background:var(--u-warn-bg);color:var(--u-on-accent)}
 .wbar .wrange{display:flex;align-items:center;gap:6px;width:100%}
-.wbar .wrange input{font-family:inherit;font-size:12px;color:#fff;background:rgba(0,0,0,.35);
-  border:1px solid rgba(255,196,106,.5);border-radius:8px;padding:6px;direction:ltr;flex:1}
-.wbar .wsum{color:#8fe3cf;font-weight:800}
-.wbar .wsum.bad{color:#ffb3a1}
+.wbar .wrange input{font-family:inherit;font-size:12px;color:var(--u-ink);background:var(--u-surface);
+  border:1px solid var(--u-line);border-radius:8px;padding:6px;direction:ltr;flex:1}
+.wbar .wsum{color:var(--u-ok);font-weight:800}
+.wbar .wsum.bad{color:var(--u-bad)}
 .ovlNote{margin:10px 0 6px;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;direction:rtl;text-align:right;
   background:#fff3d6;border:1.5px solid #e8a33d;color:#7a4a00;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ts tr.ovl td{background:#fff6e0!important}
 @media print{.ovlNote{display:none}}
-.lowbar{display:flex;align-items:center;gap:10px;background:rgba(255,196,106,.14);border:1px dashed rgba(255,196,106,.55);
-  border-radius:9px;margin:2px 0 8px;padding:7px 10px;font-size:12px;color:#ffdcae}
-.lowbar .confirm{margin-inline-start:auto;border:1.5px solid #7fd1a0;background:rgba(90,200,140,.15);color:#a8f0c8;
+.lowbar{display:flex;align-items:center;gap:10px;background:var(--u-warn-bg);border:1px dashed var(--u-line);
+  border-radius:9px;margin:2px 0 8px;padding:7px 10px;font-size:12px;color:var(--u-ink)}
+.lowbar .confirm{margin-inline-start:auto;border:1.5px solid var(--u-ok);background:var(--u-ok-bg);color:var(--u-ok);
   border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
-.lowbar .confirm:active{background:rgba(90,200,140,.35)}
+.lowbar .confirm:active{background:var(--u-ok-bg)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.hint{font-size:11px;color:rgba(255,255,255,.4);text-align:center;margin-top:12px}
+.hint{font-size:11px;color:var(--u-muted);text-align:center;margin-top:12px}
 .flash{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99;
   -webkit-transform:translateX(-50%);transform:translateX(-50%);
-  background:rgba(40,12,10,.96);border:1.5px solid rgba(255,140,120,.8);
-  color:#ffd2cc;border-radius:12px;padding:12px 18px;font-size:13.5px;font-weight:700;
+  background:var(--u-bad-bg);border:1.5px solid var(--u-bad);
+  color:var(--u-bad);border-radius:12px;padding:12px 18px;font-size:13.5px;font-weight:700;
   max-width:min(92vw,480px);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}
-.empty{text-align:center;color:rgba(255,255,255,.35);margin-top:30px;font-size:13px}
+.empty{text-align:center;color:var(--u-muted);margin-top:30px;font-size:13px}
 /* ===== الشيت (أبيض، ستايل إكسل) ===== */
 #sheetStage{display:none}
 #sheetStage.on{display:block}
@@ -148,6 +148,7 @@ input[type=date]{min-width:0;max-width:100%}
   .wbar .wrange .wsum{flex:1 1 100%}
 }
 </style>
+<link rel="stylesheet" href="ui.css">
 <style id="biwPdfCenter">/* v3.16.1 PDF: كل رقم وكلام في نص خانته */
 #sheet .ts th,#sheet .ts td,#sheet .ts td.r,#sheet .ts td.planTap{text-align:center !important;vertical-align:middle !important;padding-left:4px !important;padding-right:4px !important}
 </style>
@@ -155,8 +156,8 @@ input[type=date]{min-width:0;max-width:100%}
 <body>
 
 <div class="topbar no-print">
-  <a class="tbtn" href="index.html">◂ HOME</a>
-  <button class="tbtn" type="button" onclick="location.reload()">⟳</button>
+  <a class="tbtn" href="index.html" data-ico="home">HOME</a>
+  <button class="tbtn" type="button" onclick="location.reload()" data-ico="reload" data-solo aria-label="من جديد"></button>
   <span class="ttitle">MONTH TIME SHEET</span>
 </div>
 
@@ -195,7 +196,7 @@ input[type=date]{min-width:0;max-width:100%}
   <div class="card">
     <h2>رفع التكتات</h2>
     <div class="drop" id="drop">
-      <div class="big">🎫</div>
+      <div class="big" data-ico="upload"></div>
       <div class="t1">اسحب تكتات ITT هنا (PDF أو صور)</div>
       <div class="t2">كل صفحة = تكت — يستخرج: Field, Well, التواريخ, الأيام</div>
       <button class="btn gold" type="button" onclick="document.getElementById('file').click()" id="pickBtn">اختيار ملفات</button>
@@ -215,23 +216,23 @@ input[type=date]{min-width:0;max-width:100%}
     </div>
     <div id="rowsBox"></div>
     <div class="actions">
-      <button class="btn gold" type="button" onclick="approve()">✅ اعتماد وتوليد الشيت</button>
+      <button class="btn gold" type="button" onclick="approve()">اعتماد وتوليد الشيت</button>
       <button class="btn" type="button" onclick="addTicket()">＋ تكت يدوي</button>
       <button class="btn red" type="button" onclick="clearAll()">مسح الكل</button>
     </div>
     <div class="hint">تأكد من الفترة (من–إلى) فوق قبل التوليد — الجدول يغطيها يوم بيوم</div>
   </div>
 
-  <p class="empty" id="emptyMsg">ما في تكتات بعد — ارفع أول ملف ⬆</p>
+  <p class="empty" id="emptyMsg">ما في تكتات بعد — ارفع أول ملف</p>
 </div>
 
 <!-- ===== الشيت النهائي ===== -->
 <div class="wrap" id="sheetStage">
   <div class="sheetbar no-print">
-    <button class="btn" type="button" onclick="backToEdit()">→ رجوع للتعديل</button>
-    <button class="btn gold" type="button" onclick="previewPdf()">👁 معاينة ومشاركة PDF</button>
+    <button class="btn" type="button" onclick="backToEdit()">رجوع للتعديل</button>
+    <button class="btn gold" type="button" onclick="previewPdf()" data-ico="eye">معاينة ومشاركة PDF</button>
   </div>
-  <div class="tapnote no-print">💡 اضغط No of Days: 1 → 2 → 0.5 → أزرق بدون مبلغ → انتظار • واضغط نص الخطة لتعديله (مثلاً: Work in Nizwa)</div>
+  <div class="tapnote no-print">اضغط No of Days: 1 → 2 → 0.5 → أزرق بدون مبلغ → انتظار • واضغط نص الخطة لتعديله (مثلاً: Work in Nizwa)</div>
   <div class="sheetScroll"><div class="sheet" id="sheet"></div></div>
 </div>
 
@@ -240,9 +241,9 @@ input[type=date]{min-width:0;max-width:100%}
 <!-- ===== معاينة PDF ===== -->
 <div class="pmodal no-print" id="pmodal">
   <div class="pmhead">
-    <button class="tbtn" type="button" onclick="closePreview()">✕ إغلاق</button>
-    <button class="tbtn" type="button" id="shareBtn">📤 مشاركة</button>
-    <a class="tbtn" id="dlBtn" download>⬇️ تنزيل</a>
+    <button class="tbtn" type="button" onclick="closePreview()">إغلاق</button>
+    <button class="tbtn" type="button" id="shareBtn" data-ico="share">مشاركة</button>
+    <a class="tbtn" id="dlBtn" download data-ico="down">تنزيل</a>
     <span class="ttitle" id="pmName"></span>
   </div>
   <div class="pmframe"><img id="pimg" alt="PDF preview"></div>
@@ -353,7 +354,7 @@ function qAdd(name){
   div.querySelector('.qname').textContent=name;
   box.appendChild(div);
   return {status:function(s){div.querySelector('.qst').textContent=s;},
-    done:function(s,kind){div.querySelector('.qicon').textContent=kind==='err'?'❌':(kind==='warn'?'⚠️':'✅');
+    done:function(s,kind){(function(q){q.textContent='';q.setAttribute('data-ico',kind==='err'?'x':(kind==='warn'?'alert':'check'));q.setAttribute('data-solo','');})(div.querySelector('.qicon'));
       var st=div.querySelector('.qst');st.textContent=s;if(kind==='err')st.className='qst err';}};
 }
 function handleFiles(list){
@@ -426,8 +427,8 @@ function render(){
     box.appendChild(buildWorkBar(t));
     if(t.low){
       var bar=document.createElement('div');bar.className='lowbar';
-      var tx=document.createElement('span');tx.textContent='⚠️ غير مؤكد — عدّل أو أكد';
-      var ok=document.createElement('button');ok.type='button';ok.className='confirm';ok.textContent='✓ تأكيد';
+      var tx=document.createElement('span');tx.textContent='غير مؤكد — عدّل أو أكد';
+      var ok=document.createElement('button');ok.type='button';ok.className='confirm';ok.textContent='تأكيد';
       ok.addEventListener('click',function(){t.low=false;render();});
       bar.appendChild(tx);bar.appendChild(ok);box.appendChild(bar);
     }
@@ -441,12 +442,12 @@ function buildWorkBar(t){
   bar.className='wbar'+(t.wmode?'':' pending');
   var total=daysBetween(t.from,t.to);
   var q=document.createElement('span');q.className='wq';
-  q.textContent=t.wmode?'أيام العمل:':'⚠️ اشتغلت كل أيام التكت ('+(total||'?')+' يوم)؟';
+  q.textContent=t.wmode?'أيام العمل:':'اشتغلت كل أيام التكت ('+(total||'?')+' يوم)؟';
   var bAll=document.createElement('button');bAll.type='button';bAll.className='wAll'+(t.wmode==='all'?' on':'');
-  bAll.textContent='✓ تأكيد كل الأيام';
+  bAll.textContent='تأكيد كل الأيام';
   bAll.addEventListener('click',function(){t.wmode='all';t.wf='';t.wt='';render();});
   var bEdit=document.createElement('button');bEdit.type='button';bEdit.className='wEdit'+(t.wmode==='range'?' on':'');
-  bEdit.textContent='✎ تعديل الأيام';
+  bEdit.textContent='تعديل الأيام';
   bEdit.addEventListener('click',function(){t.wmode='range';if(!t.wf)t.wf=t.from;if(!t.wt)t.wt=t.to;render();});
   bar.appendChild(q);bar.appendChild(bAll);bar.appendChild(bEdit);
   if(t.wmode==='all'&&total){
@@ -564,7 +565,7 @@ function approve(){
   try{
     if(!tickets.length){flash("ما في تكتات — ارفع ملف أول");return;}
     if(hasLow()){
-      flash("⚠️ في تكتات صفراء — اضغط ✓ تأكيد عليها أو عدّل بياناتها ثم اعتمد");
+      flash("في تكتات صفراء — اضغط ✓ تأكيد عليها أو عدّل بياناتها ثم اعتمد");
       var firstLow=document.querySelector('#rowsBox .trowx.low');
       if(firstLow&&firstLow.scrollIntoView)firstLow.scrollIntoView({behavior:'smooth',block:'center'});
       return;
@@ -573,7 +574,7 @@ function approve(){
     if(missing.length){flash("في تكت بدون تواريخ — كمّلها أو احذفه");return;}
     for(var wi=0;wi<tickets.length;wi++){
       var werr=workRangeError(tickets[wi],wi+1);
-      if(werr){flash("⚠️ "+werr);return;}
+      if(werr){flash(""+werr);return;}
     }
     buildDays();
     renderSheet();
@@ -690,7 +691,7 @@ function makePdf(el,done,fail){
 }
 function previewPdf(){
   var el=document.getElementById('sheet');
-  flash("⏳ جاري توليد الـ PDF…");
+  flash("جاري توليد الـ PDF…");
   makePdf(el,function(blob,canvas){
     pdfBlob=blob;
     if(pdfBlobUrl)URL.revokeObjectURL(pdfBlobUrl);
@@ -709,7 +710,7 @@ function doShare(){
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file],title:pdfName()}).catch(function(){});
   }else{
-    flash("المشاركة غير مدعومة بهذا المتصفح — استخدم ⬇️ تنزيل");
+    flash("المشاركة غير مدعومة بهذا المتصفح — استخدم تنزيل");
   }
 }
 document.addEventListener('click',function(e){

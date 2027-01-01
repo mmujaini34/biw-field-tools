@@ -4,105 +4,105 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Expenses — BIW Field Tools</title>
-<meta name="theme-color" content="#1a0f14">
+<meta name="theme-color" content="#17262B">
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="libs/html2canvas.min.js"></script>
 <script src="libs/jspdf.umd.min.js"></script><script src="archive-queue.js"></script><script src="archive.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#1a0f14;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+body{background:var(--u-bg);color:var(--u-ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 
 /* ===== الشريط العلوي (نفس باقي الأدوات) ===== */
 .topbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;
   padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-  background:rgba(14,9,13,.82);border-bottom:1px solid rgba(255,255,255,.12);
+  background:var(--u-surface);border-bottom:1px solid var(--u-line);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .tbtn{display:inline-block;padding:8px 15px;border-radius:999px;font-size:12px;letter-spacing:1px;
   font-family:"Courier New",monospace;direction:ltr;text-decoration:none;cursor:pointer;
-  border:1px solid rgba(255,196,106,.6);background:rgba(255,170,80,.14);color:#ffdcae}
-.tbtn:active{background:rgba(255,170,80,.32)}
-.ttitle{margin-inline-start:auto;font-size:13px;font-weight:800;letter-spacing:2px;color:#ffc46a;direction:ltr}
+  border:1px solid var(--u-line);background:var(--u-warn-bg);color:var(--u-ink)}
+.tbtn:active{background:var(--u-warn-bg)}
+.ttitle{margin-inline-start:auto;font-size:13px;font-weight:800;letter-spacing:2px;color:var(--u-ink);direction:ltr}
 
 .wrap{max-width:880px;margin:0 auto;padding:16px 14px 70px}
 
 /* ===== البطاقات الزجاجية ===== */
-.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:16px;
+.card{background:var(--u-surface);border:1px solid var(--u-line);border-radius:16px;
   padding:14px;margin-top:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.card h2{font-size:14px;color:#ffdcae;margin-bottom:10px;font-weight:700}
+.card h2{font-size:14px;color:var(--u-ink);margin-bottom:10px;font-weight:700}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:rgba(255,232,205,.9)}
-.inp{font-family:inherit;font-size:13.5px;color:#fff;background:rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:9px 10px;width:100%;direction:ltr}
-.inp:focus{outline:none;border-color:#ffc46a}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--u-ink)}
+.inp{font-family:inherit;font-size:13.5px;color:var(--u-ink);background:var(--u-surface);
+  border:1px solid var(--u-line);border-radius:9px;padding:9px 10px;width:100%;direction:ltr}
+.inp:focus{outline:none;border-color:var(--u-accent)}
 select.inp{cursor:pointer}
 select.inp option{color:#000;background:#fff}
-.fixed-note{font-size:10.5px;color:rgba(255,255,255,.45);margin-top:9px;direction:ltr;letter-spacing:.3px}
+.fixed-note{font-size:10.5px;color:var(--u-muted);margin-top:9px;direction:ltr;letter-spacing:.3px}
 
 /* ===== منطقة الرفع ===== */
-.drop{border:2px dashed rgba(255,196,106,.5);border-radius:16px;padding:22px 14px;text-align:center;
-  background:rgba(255,170,80,.05)}
-.drop.on{border-color:#ffc46a;background:rgba(255,170,80,.14)}
+.drop{border:2px dashed var(--u-line);border-radius:16px;padding:22px 14px;text-align:center;
+  background:var(--u-surface)}
+.drop.on{border-color:var(--u-accent);background:var(--u-warn-bg)}
 .drop .big{font-size:34px}
 .drop .t1{font-weight:700;font-size:15px;margin-top:6px}
-.drop .t2{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px}
+.drop .t2{font-size:12px;color:var(--u-muted);margin-top:4px}
 .btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 20px;cursor:pointer;
-  border:1.5px solid rgba(255,196,106,.7);background:rgba(255,170,80,.14);color:#ffdcae;margin-top:10px}
-.btn:active{background:rgba(255,170,80,.32)}
+  border:1.5px solid var(--u-line);background:var(--u-warn-bg);color:var(--u-ink);margin-top:10px}
+.btn:active{background:var(--u-warn-bg)}
 .btn:disabled{opacity:.45}
-.btn.gold{background:#ffc46a;color:#3a2308;border-color:#ffc46a}
-.btn.gold:active{background:#e8ad52}
-.btn.red{border-color:rgba(255,120,110,.7);background:rgba(255,90,80,.12);color:#ffb9b2}
+.btn.gold{background:var(--u-accent);color:var(--u-on-accent);border-color:var(--u-accent)}
+.btn.gold:active{background:var(--u-accent)}
+.btn.red{border-color:var(--u-bad);background:var(--u-warn-bg);color:var(--u-bad)}
 
 /* ===== قائمة الحالة ===== */
-.qrow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);direction:ltr}
+.qrow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--u-line);direction:ltr}
 .qicon{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px}
 .qtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .qrow:last-child{border-bottom:none}
 .qname{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
-.qst{color:rgba(255,255,255,.6)}
-.qst.err{color:#ff9d94}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,196,106,.35);
-  border-top-color:#ffc46a;border-radius:50%;animation:sp .8s linear infinite}
+.qst{color:var(--u-muted)}
+.qst.err{color:var(--u-bad)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--u-line);
+  border-top-color:var(--u-accent);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ===== جدول المراجعة ===== */
 .lhead,.lrow{display:flex;align-items:center;gap:6px}
-.lhead{font-size:11px;font-weight:800;color:#ffdcae;padding:4px 2px;letter-spacing:.4px}
-.lrow{padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}
-.lrow.low{background:rgba(255,196,106,.20);border:1.5px solid rgba(255,196,106,.75);
+.lhead{font-size:11px;font-weight:800;color:var(--u-ink);padding:4px 2px;letter-spacing:.4px}
+.lrow{padding:3px 0;border-top:1px solid var(--u-line)}
+.lrow.low{background:var(--u-warn-bg);border:1.5px solid var(--u-line);
   border-radius:10px;margin:4px 0;padding:5px 6px}
-.lowbar{display:flex;align-items:center;gap:10px;background:rgba(255,196,106,.14);
-  border:1px dashed rgba(255,196,106,.55);border-radius:9px;margin:2px 0 8px;
-  padding:7px 10px;font-size:12px;color:#ffdcae}
-.lowbar .confirm{margin-inline-start:auto;border:1.5px solid #7fd1a0;background:rgba(90,200,140,.15);
-  color:#a8f0c8;border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;
+.lowbar{display:flex;align-items:center;gap:10px;background:var(--u-warn-bg);
+  border:1px dashed var(--u-line);border-radius:9px;margin:2px 0 8px;
+  padding:7px 10px;font-size:12px;color:var(--u-ink)}
+.lowbar .confirm{margin-inline-start:auto;border:1.5px solid var(--u-ok);background:var(--u-ok-bg);
+  color:var(--u-ok);border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;
   font-family:inherit;cursor:pointer;white-space:nowrap}
-.lowbar .confirm:active{background:rgba(90,200,140,.35)}
-.cell{font-family:inherit;font-size:12.5px;color:#fff;background:transparent;border:1px solid transparent;
+.lowbar .confirm:active{background:var(--u-ok-bg)}
+.cell{font-family:inherit;font-size:12.5px;color:var(--u-ink);background:transparent;border:1px solid transparent;
   border-radius:7px;padding:7px 6px;width:100%;direction:ltr}
-.cell:focus{outline:none;border-color:#ffc46a;background:rgba(0,0,0,.4)}
+.cell:focus{outline:none;border-color:var(--u-accent);background:var(--u-surface)}
 .c-date{flex:0 0 118px}
 .c-desc{flex:1.3;min-width:0}
 .c-rec{flex:0 0 82px}
 .c-amt{flex:0 0 84px;font-weight:700;text-align:left}
 /* v3.17.0: عملة الفاتورة — أي عملة غير العماني تتحول لريال عماني */
 .c-cur{flex:0 0 66px}
-select.cell{cursor:pointer;text-align:center;border-color:rgba(255,255,255,.18);background:rgba(0,0,0,.25)}
+select.cell{cursor:pointer;text-align:center;border-color:var(--u-line);background:var(--u-surface)}
 select.cell option{color:#000;background:#fff}
-select.cell.fx{border-color:rgba(130,180,255,.85);color:#cfe2ff;background:rgba(110,170,255,.14)}
-.fxbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;background:rgba(110,170,255,.10);
-  border:1px dashed rgba(130,180,255,.6);border-radius:9px;margin:2px 0 8px;padding:7px 10px;
-  font-size:12px;color:#cfe2ff;direction:ltr}
-.fxbar b{color:#fff;font-variant-numeric:tabular-nums}
-.fxbar .fxr{width:92px;font-family:inherit;font-size:12px;color:#fff;background:rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 6px;direction:ltr}
-.fxbar .fxr:focus{outline:none;border-color:#ffc46a}
-.fxbar .fxsrc{color:rgba(207,226,255,.6);font-size:11px}
-.fxbar .fxneed{color:#ffb9b2;font-weight:700}
-.del{flex:0 0 26px;height:26px;border:none;background:transparent;color:rgba(255,255,255,.4);
+select.cell.fx{border-color:var(--u-line);color:var(--u-ink);background:var(--u-subtle)}
+.fxbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;background:var(--u-subtle);
+  border:1px dashed var(--u-line);border-radius:9px;margin:2px 0 8px;padding:7px 10px;
+  font-size:12px;color:var(--u-ink);direction:ltr}
+.fxbar b{color:var(--u-ink);font-variant-numeric:tabular-nums}
+.fxbar .fxr{width:92px;font-family:inherit;font-size:12px;color:var(--u-ink);background:var(--u-surface);
+  border:1px solid var(--u-line);border-radius:7px;padding:5px 6px;direction:ltr}
+.fxbar .fxr:focus{outline:none;border-color:var(--u-accent)}
+.fxbar .fxsrc{color:var(--u-muted);font-size:11px}
+.fxbar .fxneed{color:var(--u-bad);font-weight:700}
+.del{flex:0 0 26px;height:26px;border:none;background:transparent;color:var(--u-muted);
   font-size:18px;cursor:pointer;border-radius:7px;line-height:1}
-.del:active{color:#ff9d94}
+.del:active{color:var(--u-bad)}
 /* v3.13.5: invoice review on phones — Date/OMR on one line, Description/Receipt under them, nothing squeezed */
 input[type=date]{min-width:0;max-width:100%}
 @media(max-width:600px){
@@ -113,18 +113,18 @@ input[type=date]{min-width:0;max-width:100%}
   .c-cur{flex:0 0 66px}
   .c-date{order:1}.c-amt{order:2}.del,.lhead>span:last-child{order:3}.c-desc{order:4}.c-rec{order:5}.c-cur{order:6}
 }
-.trow{display:flex;align-items:center;margin-top:10px;padding-top:10px;border-top:2px solid rgba(255,196,106,.5)}
-.stamp{margin-inline-start:auto;font-weight:800;font-size:16.5px;color:#ffc46a;border:2px solid #ffc46a;
+.trow{display:flex;align-items:center;margin-top:10px;padding-top:10px;border-top:2px solid var(--u-line)}
+.stamp{margin-inline-start:auto;font-weight:800;font-size:16.5px;color:var(--u-ink);border:2px solid var(--u-accent);
   border-radius:9px;padding:4px 13px;direction:ltr;font-variant-numeric:tabular-nums;transform:rotate(-1.5deg)}
-.lownote{font-size:12px;color:#ffd79a;margin-top:9px}
-.hint{font-size:11px;color:rgba(255,255,255,.4);text-align:center;margin-top:12px}
+.lownote{font-size:12px;color:var(--u-ink);margin-top:9px}
+.hint{font-size:11px;color:var(--u-muted);text-align:center;margin-top:12px}
 .flash{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99;
   -webkit-transform:translateX(-50%);transform:translateX(-50%);
-  background:rgba(40,12,10,.96);border:1.5px solid rgba(255,140,120,.8);
-  color:#ffd2cc;border-radius:12px;padding:12px 18px;font-size:13.5px;font-weight:700;
+  background:var(--u-bad-bg);border:1.5px solid var(--u-bad);
+  color:var(--u-bad);border-radius:12px;padding:12px 18px;font-size:13.5px;font-weight:700;
   max-width:min(92vw,480px);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.empty{text-align:center;color:rgba(255,255,255,.35);margin-top:30px;font-size:13px}
+.empty{text-align:center;color:var(--u-muted);margin-top:30px;font-size:13px}
 
 /* ===== النموذج الرسمي (أبيض) ===== */
 #formStage{display:none}
@@ -170,6 +170,7 @@ table.ft{width:100%;border-collapse:collapse;margin-top:13px;font-size:10.5px}
   .cell{font-size:11.5px;padding:6px 4px}
 }
 </style>
+<link rel="stylesheet" href="ui.css">
 <style id="biwPdfCenter">/* v3.16.1 PDF: كل رقم وكلام في نص خانته */
 #sheet .ft th,#sheet .ft td,#sheet .ft td.r{text-align:center !important;vertical-align:middle !important;padding-left:4px !important;padding-right:4px !important}
 #sheet .sumbox{text-align:center !important}
@@ -178,8 +179,8 @@ table.ft{width:100%;border-collapse:collapse;margin-top:13px;font-size:10.5px}
 <body>
 
 <div class="topbar no-print">
-  <a class="tbtn" href="index.html">◂ HOME</a>
-  <button class="tbtn" type="button" onclick="resetAll()">⟳</button>
+  <a class="tbtn" href="index.html" data-ico="home">HOME</a>
+  <button class="tbtn" type="button" onclick="resetAll()" data-ico="reload" data-solo aria-label="من جديد"></button>
   <span class="ttitle">EXPENSES</span>
 </div>
 
@@ -211,7 +212,7 @@ table.ft{width:100%;border-collapse:collapse;margin-top:13px;font-size:10.5px}
   <div class="card">
     <h2>رفع الفواتير</h2>
     <div class="drop" id="drop">
-      <div class="big">🧾</div>
+      <div class="big" data-ico="upload"></div>
       <div class="t1">اسحب ملفات PDF أو صور هنا</div>
       <div class="t2">PDF متعدد الصفحات أو صور — أكثر من ملف مرة وحدة</div>
       <button class="btn gold" type="button" onclick="document.getElementById('file').click()" id="pickBtn">اختيار ملفات</button>
@@ -236,25 +237,25 @@ table.ft{width:100%;border-collapse:collapse;margin-top:13px;font-size:10.5px}
       <span style="font-weight:800">Balance Amount</span>
       <span class="stamp" id="balTx">0.000 OMR</span>
     </div>
-    <div class="lownote" id="lowNote" style="display:none">⚠️ الصفوف المظللة: الـ AI مو متأكد ١٠٠٪ — راجع المبلغ ورقم الفاتورة (أول تعديل يشيل التظليل)</div>
+    <div class="lownote" id="lowNote" style="display:none">الصفوف المظللة: الـ AI مو متأكد ١٠٠٪ — راجع المبلغ ورقم الفاتورة (أول تعديل يشيل التظليل)</div>
     <div class="actions">
-      <button class="btn gold" type="button" onclick="approve()">✅ اعتماد وتوليد النموذج</button>
+      <button class="btn gold" type="button" onclick="approve()">اعتماد وتوليد النموذج</button>
       <button class="btn" type="button" onclick="addRow()">＋ صف يدوي</button>
       <button class="btn red" type="button" onclick="clearRows()">مسح الكل</button>
     </div>
     <div class="hint">البيانات ما تنحفظ بعد إغلاق الصفحة — ولّد النموذج واحفظه PDF</div>
   </div>
 
-  <p class="empty" id="emptyMsg">ما في فواتير بعد — ارفع أول ملف ⬆</p>
+  <p class="empty" id="emptyMsg">ما في فواتير بعد — ارفع أول ملف</p>
 </div>
 
 <!-- ================= مرحلة النموذج ================= -->
 <div class="wrap" id="formStage">
   <div class="sheetbar no-print">
-    <button class="btn" type="button" onclick="backToEdit()">→ رجوع للتعديل</button>
-    <button class="btn gold" type="button" onclick="previewPdf()">👁 معاينة ومشاركة PDF</button>
-    <button class="btn" type="button" onclick="savePdf()">🖨 طباعة</button>
-    <span style="font-size:11.5px;color:rgba(255,255,255,.55)">من نافذة الطباعة اختر «حفظ كـ PDF»</span>
+    <button class="btn" type="button" onclick="backToEdit()">رجوع للتعديل</button>
+    <button class="btn gold" type="button" onclick="previewPdf()" data-ico="eye">معاينة ومشاركة PDF</button>
+    <button class="btn" type="button" onclick="savePdf()" data-ico="print">طباعة</button>
+    <span style="font-size:14px;color:var(--u-muted)">من نافذة الطباعة اختر «حفظ كـ PDF»</span>
   </div>
   <div class="sheetScroll"><div class="sheet" id="sheet"></div></div>
 </div>
@@ -264,9 +265,9 @@ table.ft{width:100%;border-collapse:collapse;margin-top:13px;font-size:10.5px}
 <!-- ===== معاينة PDF ===== -->
 <div class="pmodal no-print" id="pmodal">
   <div class="pmhead">
-    <button class="tbtn" type="button" onclick="closePreview()">✕ إغلاق</button>
-    <button class="tbtn" type="button" id="shareBtn">📤 مشاركة</button>
-    <a class="tbtn" id="dlBtn" download>⬇️ تنزيل</a>
+    <button class="tbtn" type="button" onclick="closePreview()">إغلاق</button>
+    <button class="tbtn" type="button" id="shareBtn" data-ico="share">مشاركة</button>
+    <a class="tbtn" id="dlBtn" download data-ico="down">تنزيل</a>
     <span class="ttitle" id="pmName"></span>
   </div>
   <div class="pmframe"><img id="pimg" alt="PDF preview"></div>
@@ -504,7 +505,7 @@ function qAdd(name){
   return {
     status:function(s){div.querySelector('.qst').textContent=s;},
     done:function(s,kind){
-      div.querySelector('.qicon').textContent = kind==='err'?'❌':(kind==='warn'?'⚠️':'✅');
+      (function(q){q.textContent='';q.setAttribute('data-ico',kind==='err'?'x':(kind==='warn'?'alert':'check'));q.setAttribute('data-solo','');})(div.querySelector('.qicon'));
       var st=div.querySelector('.qst');st.textContent=s;
       if(kind==='err')st.className='qst err';
     }
@@ -610,8 +611,8 @@ function render(){
     }
     if(r.low){
       var bar=document.createElement('div');bar.className='lowbar';
-      var t=document.createElement('span');t.textContent='⚠️ غير مؤكد — عدّل أو أكد';
-      var ok=document.createElement('button');ok.type='button';ok.className='confirm';ok.textContent='✓ تأكيد';
+      var t=document.createElement('span');t.textContent='غير مؤكد — عدّل أو أكد';
+      var ok=document.createElement('button');ok.type='button';ok.className='confirm';ok.textContent='تأكيد';
       ok.addEventListener('click',function(){r.low=false;render();});
       bar.appendChild(t);bar.appendChild(ok);
       box.appendChild(bar);
@@ -628,11 +629,11 @@ function refresh(){
   document.getElementById('balTx').textContent=fmt3(balance())+" OMR";
   rows.forEach(function(r){
     if(!r._fx)return;
-    r._fx.a.textContent='💱 '+fmtCur(r.amount,r.cur)+' '+r.cur;
+    r._fx.a.textContent=''+fmtCur(r.amount,r.cur)+' '+r.cur;
     if(needsRate(r)){
       r._fx.o.textContent='—';
       r._fx.s.className='fxsrc fxneed';
-      r._fx.s.textContent='⚠️ اكتب سعر الصرف: كم ريال عماني لكل \u20661 '+r.cur+'\u2069';
+      r._fx.s.textContent='اكتب سعر الصرف: كم ريال عماني لكل \u20661 '+r.cur+'\u2069';
     }else{
       r._fx.o.textContent=fmt3(omrOf(r))+' OMR';
       r._fx.s.className='fxsrc';
@@ -658,14 +659,14 @@ function approve(){
   try{
     if(!rows.length){flash("ما في فواتير — ارفع ملف أول");return;}
     if(hasLow()){
-      flash("⚠️ في صفوف صفراء — اضغط ✓ تأكيد عليها أو عدّل بياناتها ثم اعتمد");
+      flash("في صفوف صفراء — اضغط ✓ تأكيد عليها أو عدّل بياناتها ثم اعتمد");
       var firstLow=document.querySelector('#rowsBox .lrow.low');
       if(firstLow&&firstLow.scrollIntoView){firstLow.scrollIntoView({behavior:'smooth',block:'center'});}
       return;
     }
     for(var k=0;k<rows.length;k++){
       if(needsRate(rows[k])){
-        flash("⚠️ فاتورة بعملة "+rows[k].cur+" بدون سعر صرف — اكتب السعر في الشريط الأزرق ثم اعتمد");
+        flash("فاتورة بعملة "+rows[k].cur+" بدون سعر صرف — اكتب السعر في الشريط الأزرق ثم اعتمد");
         var lr=document.querySelectorAll('#rowsBox .lrow')[k];
         if(lr&&lr.scrollIntoView){lr.scrollIntoView({behavior:'smooth',block:'center'});}
         return;
@@ -762,7 +763,7 @@ function makePdf(el,done,fail){
 }
 function previewPdf(){
   var el=document.getElementById('sheet');
-  flash("⏳ جاري توليد الـ PDF…");
+  flash("جاري توليد الـ PDF…");
   makePdf(el,function(blob,canvas){
     pdfBlob=blob;
     if(pdfBlobUrl)URL.revokeObjectURL(pdfBlobUrl);
@@ -781,7 +782,7 @@ function doShare(){
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file],title:pdfName()}).catch(function(){});
   }else{
-    flash("المشاركة غير مدعومة بهذا المتصفح — استخدم ⬇️ تنزيل");
+    flash("المشاركة غير مدعومة بهذا المتصفح — استخدم تنزيل");
   }
 }
 document.addEventListener('click',function(e){

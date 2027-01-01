@@ -41,6 +41,7 @@ const ASSETS = [
   './icon-512.png',
   './icon-maskable-192.png',
   './icon-maskable-512.png',
+  './ui.css',
   './manifest.json'
 ];
 
