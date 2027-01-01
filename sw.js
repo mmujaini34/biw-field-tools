@@ -24,7 +24,7 @@ const ASSETS = [
   './stock-ts.js',
   './stock-ask.js',
   './stock-xlsx.js',
-  './bg.jpg',
+  './hero.webp',
   './libs/html2canvas.min.js',
   './libs/jspdf.umd.min.js',
   './libs/pdf.min.js',

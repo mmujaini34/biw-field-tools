@@ -112,7 +112,7 @@ body{background:var(--u-bg)!important}
 .btn-danger:active,.ui-pill.danger:active,.reset-btn:active,.item-remove-btn:active,.btn.red:active,#resetBtn:active{background:var(--u-bad-bg)!important}
 button:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--u-ink)!important;outline-offset:2px}
-.biw-topbar :focus-visible,.topbar :focus-visible,.bar :focus-visible{outline-color:var(--u-accent)!important}
+.biw-topbar :focus-visible,.topbar :focus-visible,.bar :focus-visible{outline-color:#fff!important}
 .form-actions,.input-panel .actions{gap:8px!important;margin-top:16px!important}
 .input-panel>.form-actions .btn,.pdf-actions .btn{flex:1 1 160px}
 
@@ -303,3 +303,27 @@ html body.dark #darkBtn{background:var(--u-subtle)!important}
 html body.dark .field label,html body.dark .item-title,html body.dark .sub-title,html body.dark .wizard-step-title,html body.dark .hint{color:var(--u-ink)!important}
 html body.dark .check-item,html body.dark .sub-card,html body.dark .actions,html body.dark .wizard-nav{background:none!important}
 html body.dark .modal-box{background:var(--u-surface)!important;color:var(--u-ink)!important}
+
+/* لون خاص لكل أداة: نفسه في مربعها بالرئيسية وشريطها وأزرارها */
+.t-timesheet{--tool:#B45309;--tint:#FFE9C7}
+.t-checklist{--tool:#15803D;--tint:#DDF5E4}
+.t-report{--tool:#1D4ED8;--tint:#DEE8FF}
+.t-empty{--tool:#6D28D9;--tint:#EBE4FF}
+.t-stock{--tool:#0E7490;--tint:#D3F3F7}
+.t-expenses{--tool:#8A5A00;--tint:#FFF1C2}
+.t-month{--tool:#BE185D;--tint:#FFE0EC}
+.t-delivery{--tool:#9A3412;--tint:#FFE3D3}
+.t-hospitals{--tool:#C81E1E;--tint:#FFE0E0}
+.t-admin{--tool:#12355B;--tint:#DFE8F2}
+html[class^=t-]{--u-accent:var(--tool);--u-on-accent:#fff}
+html[class^=t-] .biw-topbar,html[class^=t-] .topbar,html[class^=t-] .bar{background:var(--tool)!important}
+html[class^=t-] .biw-topbar a,html[class^=t-] .biw-topbar button,html[class^=t-] .topbar .tbtn,html[class^=t-] .bar .tb,html[class^=t-] .bar a{background:rgba(0,0,0,.22)!important}
+html[class^=t-] .biw-topbar a:active,html[class^=t-] .biw-topbar button:active,html[class^=t-] .topbar .tbtn:active,html[class^=t-] .bar .tb:active,html[class^=t-] .bar a:active{background:rgba(0,0,0,.4)!important}
+html[class^=t-] .btn-primary:hover,html[class^=t-] .done-btn:hover,html[class^=t-] .btn.gold:hover,html[class^=t-] .btn-primary:active,html[class^=t-] .done-btn:active,html[class^=t-] .btn.gold:active{background:var(--tool)!important;filter:brightness(.88)}
+html[class^=t-] .input-panel .step-badge,html[class^=t-] .item-counter-badge,html[class^=t-] .wizard-tab.active{background:var(--tool)!important;border-color:var(--tool)!important;color:#fff!important}
+html[class^=t-] .completion-fill,html[class^=t-] .progress-bar-fill,html[class^=t-] .wizard-dot.active{background:var(--tool)!important}
+html[class^=t-] .dn-drop,html[class^=t-] #uiStage .drop{border-color:var(--tool)!important;background:var(--tint)!important}
+html[class^=t-] .drop .big::before{color:var(--tool)!important}
+html[class^=t-] .content .option:has(input:checked),html[class^=t-] .content .pill-btn.selected{border-color:var(--tool)!important;background:var(--tint)!important;color:#17262B!important}
+html[class^=t-] .content .option input{accent-color:var(--tool)!important}
+body.ui-night .dn-drop,body.dark .dn-drop{background:none!important}

@@ -47,7 +47,7 @@
     var foot = el('div', 'flex:none;display:flex;gap:10px;padding:10px 14px;border-top:1px solid #e2e8f0;background:#f8fafc');
     var bUndo = el('button', 'flex:1;font:inherit;font-size:15px;font-weight:700;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;min-height:48px', 'تراجع');
     var bClear = el('button', 'flex:1;font:inherit;font-size:15px;font-weight:700;padding:12px;border-radius:12px;border:1px solid #fecaca;background:#fff;color:#b91c1c;min-height:48px', 'مسح');
-    var bSave = el('button', 'flex:2;font:inherit;font-size:16px;font-weight:900;padding:12px;border-radius:12px;border:0;background:#F59E0B;color:#17262B;min-height:48px', 'حفظ التوقيع');
+    var bSave = el('button', 'flex:2;font:inherit;font-size:16px;font-weight:900;padding:12px;border-radius:12px;border:0;background:var(--u-accent,#F59E0B);color:var(--u-on-accent,#17262B);min-height:48px', 'حفظ التوقيع');
     [bUndo, bClear, bSave].forEach(function (b) { b.type = 'button'; foot.appendChild(b); });
     ov.appendChild(head); ov.appendChild(area); ov.appendChild(foot);
     root.appendChild(ov);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BIW Field Tools</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#17262B">
+<meta name="theme-color" content="#007F90">
 <meta name="description" content="BIW Field Tools — Time Sheet, Checklist, Installation Report, Empty Timesheet, Expenses, Hospitals, Stock">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,132 +19,56 @@
 html,body{min-height:100%}
 body{font-family:var(--u-font)}
 
-/* ============ المشهد الحي (صورة + طبقات حركة مثبتة على بكسلات الصورة) ============ */
-.stage{position:relative;height:34vh;min-height:216px;overflow:hidden;background:#17262B}
-#scene{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;will-change:transform}
-#kb{position:absolute;left:0;top:0;width:100%;height:100%;
-  -webkit-animation:kenburns 36s ease-in-out infinite alternate;animation:kenburns 36s ease-in-out infinite alternate}
-#kb>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-@-webkit-keyframes kenburns{from{-webkit-transform:scale(1)}to{-webkit-transform:scale(1.055) translateY(-8px)}}
-@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.055) translateY(-8px)}}
-
-/* ---- نواسة متحركة على الأفق (نفس لون سلويت النواسات الأصلية) ---- */
-.pj{position:absolute;overflow:visible}
-.pj .beam{transform-origin:38px 22px;-webkit-animation:pjnod 5.6s ease-in-out infinite;animation:pjnod 5.6s ease-in-out infinite}
-.pj .crank{transform-origin:58px 46px;-webkit-animation:pjspin 5.6s linear infinite;animation:pjspin 5.6s linear infinite}
-@-webkit-keyframes pjnod{0%,100%{-webkit-transform:rotate(-7deg)}50%{-webkit-transform:rotate(7deg)}}
-@keyframes pjnod{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-@-webkit-keyframes pjspin{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(360deg)}}
-@keyframes pjspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-
-/* ---- طيور تعبر السما ---- */
-.flock{position:absolute;will-change:transform}
-.flock .wing{transform-origin:center;-webkit-animation:flap .5s ease-in-out infinite;animation:flap .5s ease-in-out infinite}
-@-webkit-keyframes flap{0%,100%{-webkit-transform:scaleY(.35)}50%{-webkit-transform:scaleY(1)}}
-@keyframes flap{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-#flock1{-webkit-animation:fly1 34s linear infinite;animation:fly1 34s linear infinite}
-#flock2{-webkit-animation:fly2 47s linear -18s infinite;animation:fly2 47s linear -18s infinite}
-@-webkit-keyframes fly1{0%{-webkit-transform:translate(1740px,275px);opacity:0}3%{opacity:.85}46%{opacity:.85}55%{-webkit-transform:translate(-160px,205px);opacity:0}100%{-webkit-transform:translate(-160px,205px);opacity:0}}
-@keyframes fly1{0%{transform:translate(1740px,275px);opacity:0}3%{opacity:.85}46%{opacity:.85}55%{transform:translate(-160px,205px);opacity:0}100%{transform:translate(-160px,205px);opacity:0}}
-@-webkit-keyframes fly2{0%{-webkit-transform:translate(1760px,150px) scale(.6);opacity:0}4%{opacity:.7}55%{opacity:.7}62%{-webkit-transform:translate(-140px,230px) scale(.6);opacity:0}100%{-webkit-transform:translate(-140px,230px) scale(.6);opacity:0}}
-@keyframes fly2{0%{transform:translate(1760px,150px) scale(.6);opacity:0}4%{opacity:.7}55%{opacity:.7}62%{transform:translate(-140px,230px) scale(.6);opacity:0}100%{transform:translate(-140px,230px) scale(.6);opacity:0}}
-
-/* ---- دخان/بخار ينجرف مع الهواء ---- */
-.smoke{position:absolute;border-radius:50%;pointer-events:none;filter:blur(7px);
-  background:radial-gradient(circle,rgba(70,40,30,.5),rgba(70,40,30,0) 70%)}
-@-webkit-keyframes drift{0%{-webkit-transform:translate(0,0) scale(.5);opacity:0}12%{opacity:.5}100%{-webkit-transform:translate(190px,-230px) scale(2.4);opacity:0}}
-@keyframes drift{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:.5}100%{transform:translate(190px,-230px) scale(2.4);opacity:0}}
-
-/* ---- ملاءات غبار تنجرف مع الريح فوق الأرض ---- */
-.dust{position:absolute;pointer-events:none;filter:blur(10px);border-radius:50%;
-  background:radial-gradient(ellipse,rgba(200,120,60,.16),transparent 70%)}
-@-webkit-keyframes dustdrift{0%{-webkit-transform:translateX(-260px);opacity:0}18%{opacity:1}80%{opacity:.8}100%{-webkit-transform:translateX(1900px);opacity:0}}
-@keyframes dustdrift{0%{transform:translateX(-260px);opacity:0}18%{opacity:1}80%{opacity:.8}100%{transform:translateX(1900px);opacity:0}}
-
-/* ---- ضباب سما رقيق يمشي ---- */
-.haze{position:absolute;left:-30%;width:160%;pointer-events:none;filter:blur(14px);
-  background:linear-gradient(90deg,transparent,rgba(255,205,150,.10) 30%,rgba(255,225,180,.16) 50%,rgba(255,205,150,.10) 70%,transparent)}
-@-webkit-keyframes hazemove{from{-webkit-transform:translateX(-14%)}to{-webkit-transform:translateX(14%)}}
-@keyframes hazemove{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
-
-/* ---- لمعات الماء ---- */
-.glint{position:absolute;height:3px;border-radius:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,235,180,.85),transparent)}
-@-webkit-keyframes glint{0%,100%{opacity:0;-webkit-transform:scaleX(.4)}50%{opacity:.9;-webkit-transform:scaleX(1)}}
-@keyframes glint{0%,100%{opacity:0;transform:scaleX(.4)}50%{opacity:.9;transform:scaleX(1)}}
-
-/* ---- أضواء تحذير تنبض (أعلى البرج + رأس الكرين) ---- */
-.beacon{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none}
-.beacon.red{background:#ff4433;box-shadow:0 0 10px 3px rgba(255,70,50,.75);
-  -webkit-animation:beak 2.6s ease-in-out infinite;animation:beak 2.6s ease-in-out infinite}
-.beacon.amber{background:#ffb340;box-shadow:0 0 9px 3px rgba(255,180,70,.7);
-  -webkit-animation:beak 3.4s ease-in-out -1.2s infinite;animation:beak 3.4s ease-in-out -1.2s infinite}
-@-webkit-keyframes beak{0%,100%{opacity:.15}12%,20%{opacity:1}32%{opacity:.15}}
-@keyframes beak{0%,100%{opacity:.15}12%,20%{opacity:1}32%{opacity:.15}}
-
-/* نبض توهج الشمس (طبقة ضوء فوق الصورة، ما تغير شكلها) */
-.sunGlow{position:absolute;left:700px;top:470px;width:1250px;height:1250px;margin:-625px 0 0 -625px;
-  pointer-events:none;
-  background:radial-gradient(circle,rgba(255,205,120,.28) 0%,rgba(255,150,60,.12) 26%,transparent 55%);
-  -webkit-animation:breath 6.5s ease-in-out infinite;animation:breath 6.5s ease-in-out infinite}
-@-webkit-keyframes breath{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes breath{0%,100%{opacity:.55}50%{opacity:1}}
-
-/* لمعان يتنفس على الماء (أسفل الصورة) */
-.waterShine{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;
-  background:linear-gradient(180deg,transparent,rgba(255,170,90,.10) 45%,rgba(255,190,110,.16) 70%,transparent);
-  -webkit-animation:breath 9s ease-in-out -3s infinite;animation:breath 9s ease-in-out -3s infinite}
-
-/* شرر / غبار ذهبي يطفو */
-.ember{position:absolute;border-radius:50%;pointer-events:none;
-  background:#ffc46a;
-  background:radial-gradient(circle at 35% 30%,rgba(255,225,170,.95),rgba(255,170,80,.45) 60%,transparent 75%);
-  box-shadow:0 0 8px rgba(255,190,110,.5)}
-@-webkit-keyframes floatUp{0%{-webkit-transform:translateY(0) translateX(0);opacity:0}8%{opacity:.85}55%{-webkit-transform:translateY(-46vh) translateX(10px);opacity:.55}100%{-webkit-transform:translateY(-92vh) translateX(-6px);opacity:0}}
-@keyframes floatUp{0%{transform:translateY(0) translateX(0);opacity:0}8%{opacity:.85}55%{transform:translateY(-46vh) translateX(10px);opacity:.55}100%{transform:translateY(-92vh) translateX(-6px);opacity:0}}
-@-webkit-keyframes floatUpB{0%{-webkit-transform:translateY(0);opacity:0}8%{opacity:.7}55%{-webkit-transform:translateY(-44vh) translateX(-12px);opacity:.45}100%{-webkit-transform:translateY(-88vh) translateX(8px);opacity:0}}
-@keyframes floatUpB{0%{transform:translateY(0);opacity:0}8%{opacity:.7}55%{transform:translateY(-44vh) translateX(-12px);opacity:.45}100%{transform:translateY(-88vh) translateX(8px);opacity:0}}
-
-/* تظليل خفيف خلف العنوان فقط عشان ينقرا فوق الصورة */
-.vig-bot{position:absolute;bottom:0;left:0;right:0;height:60%;pointer-events:none;
-  background:linear-gradient(0deg,rgba(15,23,25,.82),transparent)}
+/* ============ الواجهة: كونكتر BIW على لون الشعار، شمس وصحراء ونواسات تتحرك ============ */
+.stage{position:relative;height:36vh;min-height:264px;overflow:hidden;background:#007F90}
+.sky{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.sky .beam{transform-origin:38px 22px;animation:nod 5.6s ease-in-out infinite}
+.sky .crank{transform-origin:58px 46px;animation:spin 5.6s linear infinite}
+@keyframes nod{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.birds{position:absolute;top:22%;left:0;width:72px;animation:fly 38s linear infinite}
+.birds path{transform-origin:center;transform-box:fill-box;animation:flap .6s ease-in-out infinite}
+@keyframes fly{from{transform:translateX(110vw)}to{transform:translateX(-100px)}}
+@keyframes flap{50%{transform:scaleY(.35)}}
+.conn{position:absolute;right:0;bottom:0;width:min(62%,300px)}
 
 /* ============ الواجهة: الصورة فوق، والأدوات تحتها على سطح هادئ ============ */
-.brand{position:absolute;left:0;right:0;bottom:16px;z-index:2;padding:0 16px;direction:ltr;text-align:left;color:#fff}
-.brand h1{font-size:28px;line-height:1.25;font-weight:700}
-.brand p{font-size:14px;line-height:1.5}
+.brand{position:absolute;left:16px;top:calc(72px + env(safe-area-inset-top));z-index:2;max-width:160px;direction:ltr;text-align:left;color:#fff}
+.brand h1{font-size:28px;line-height:1.1;font-weight:800}
+.brand p{margin-top:4px;font-size:14px;line-height:1.4}
 .upd{position:absolute;z-index:3;left:16px;top:calc(12px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:44px;padding:0 16px;
-  border:0;border-radius:12px;background:#17262B;color:#fff;font:600 14px/1 var(--u-font);direction:ltr;cursor:pointer}
-.upd:active{background:#2A3B41}.upd[disabled]{opacity:.6}
+  border:0;border-radius:12px;background:#12355B;color:#fff;font:600 14px/1 var(--u-font);direction:ltr;cursor:pointer}
+.upd:active{background:#1E4C7C}.upd[disabled]{opacity:.6}
 .home{width:100%;max-width:720px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:var(--u-ink)}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:104px;padding:12px 4px;text-align:center;
-  border:1px solid var(--u-line);border-radius:16px;background:var(--u-surface);color:var(--u-ink);text-decoration:none}
-.tool:active{background:var(--u-subtle)}
-@media(hover:hover){.tool:hover{border-color:var(--u-ink)}}
-.tool svg{width:32px;height:32px;margin-bottom:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  border:2px solid transparent;border-radius:20px;background:var(--tint);color:var(--u-ink);text-decoration:none;transition:transform .15s}
+.tool:active{transform:scale(.96)}
+@media(hover:hover){.tool:hover{border-color:var(--tool)}}
+.tool svg{width:44px;height:44px;margin-bottom:4px}
 .tool b{font-size:14px;line-height:1.35;font-weight:600;direction:ltr}
-.tool span{font-size:12px;line-height:1.5;color:var(--u-muted)}
+.tool span{font-size:12px;line-height:1.5;color:#3F5054}
 .tool.main{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-content:center;min-height:80px;padding:12px 24px;text-align:start;
-  border-color:var(--u-accent);background:var(--u-accent);color:var(--u-on-accent)}
-.tool.main:active{background:#D98706}
-.tool.main svg{grid-row:1/3;width:40px;height:40px;margin:0;align-self:center}
+  background:#FFB224}
+.tool.main svg{grid-row:1/3;width:56px;height:56px;margin:0;align-self:center}
 .tool.main b{font-size:20px;text-align:right}.tool.main span{font-size:14px;color:inherit}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-top:16px;font-size:12px;line-height:1.5;color:var(--u-muted);direction:ltr}
 .foot .st{display:flex;gap:12px}
 .devsig{color:#000;font-weight:700}
 .net{color:var(--u-ok)}.net.off{color:var(--u-warn)}
 .net .dot{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:currentColor}
-@media(min-width:760px){.stage{height:40vh}.home{padding:32px 24px}.tools{gap:16px}.tool{min-height:136px}.tool svg{width:40px;height:40px}.tool b{font-size:16px}.tool span{font-size:14px}
-  .brand{padding:0 24px;bottom:24px}.upd{left:24px}}
+@media(min-width:760px){.stage{height:42vh}.home{padding:32px 24px}.tools{gap:16px}.tool{min-height:136px}.tool svg{width:60px;height:60px}.tool b{font-size:16px}.tool span{font-size:14px}
+  .brand{left:24px;max-width:280px}.brand h1{font-size:48px}.conn{width:min(52%,440px)}.upd{left:24px}}
 /* عريض أو جوال بالعرض: الصورة يسار والأدوات يمين */
 @media(min-width:1000px),(orientation:landscape) and (max-height:560px){
   body{display:flex;flex-direction:row}
   .home{flex:1 1 56%;order:1;max-width:none;margin:auto 0}.stage{flex:1 1 44%;order:2;height:100vh;position:sticky;top:0}
 }
+@media(min-width:1000px){.conn{width:100%;max-width:640px}.sky{height:100%}.home{padding:32px}.tool{min-height:152px}.tool.main{min-height:112px}.tool.main svg{width:72px;height:72px}.tool.main b{font-size:28px}.tool.main span{font-size:16px}
+  .brand{left:28%;top:calc(96px + env(safe-area-inset-top));max-width:none}.brand h1{font-size:40px;white-space:nowrap}.brand p{font-size:16px}}
 @media(orientation:landscape) and (max-height:560px){.tools{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.tool,.tool.main{grid-column:auto;display:flex;flex-direction:column;min-height:88px;padding:8px 4px;text-align:center}
   .tool svg,.tool.main svg{width:24px;height:24px}.tool.main b{font-size:14px;text-align:center}.tool.main span{font-size:12px}}
-@media(prefers-reduced-motion:reduce){#kb,.sunGlow,.waterShine,.ember,.pj .beam,.pj .crank,.flock,.flock *,.smoke,.dust,.haze,.glint,.beacon{-webkit-animation:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){.sky *,.birds,.birds *,.tool{animation:none!important;transition:none!important}.birds{display:none}}
 
 /* ============ ترحيب عند الدخول ============ */
 #welcome{position:fixed;top:calc(68px + env(safe-area-inset-top));left:50%;z-index:8;max-width:92vw;padding:12px 24px;border-radius:12px;white-space:nowrap;
@@ -170,83 +94,18 @@ body{font-family:var(--u-font)}
 <body>
 
 <header class="stage">
-  <div id="scene" aria-hidden="true">
-    <div id="kb">
-      <img src="bg.jpg" alt="" draggable="false">
-
-      <!-- ضباب سما رقيق يمشي -->
-      <div class="haze" style="top:110px;height:130px;-webkit-animation:hazemove 26s ease-in-out infinite alternate;animation:hazemove 26s ease-in-out infinite alternate"></div>
-      <div class="haze" style="top:280px;height:100px;opacity:.7;-webkit-animation:hazemove 34s ease-in-out -12s infinite alternate-reverse;animation:hazemove 34s ease-in-out -12s infinite alternate-reverse"></div>
-
-      <!-- توهج الشمس + لمعان الماء -->
-      <div class="sunGlow"></div>
-
-      <!-- نواسة متحركة على الأفق (تنضم لصف النواسات الأصلية) -->
-      <svg id="pj1" class="pj" style="left:1008px;top:472px" width="78" height="52" viewBox="0 0 78 52">
-        <g fill="#2a1006">
-          <rect x="36" y="46" width="30" height="3"/>
-          <path d="M30 49 L38 21 L46 49 Z M34.5 49 L38 30 L41.5 49 Z" fill-rule="evenodd"/>
-          <g class="crank"><circle cx="58" cy="46" r="5.5"/><rect x="56.8" y="34" width="2.4" height="12"/></g>
-          <g class="beam">
-            <rect x="10" y="20" width="52" height="3.4" rx="1.4"/>
-            <path d="M10 21.7 q-6 -3 -7 3 q-1 6 4 6 q5 0 3 -9 Z"/>
-            <rect x="6" y="26" width="1.8" height="16"/>
-            <rect x="58" y="22" width="2" height="16"/>
-          </g>
-        </g>
-      </svg>
-
-      
-
-      
-
-      
-
-      <!-- أسراب طيور -->
-      <svg id="flock1" class="flock" width="90" height="34" viewBox="0 0 90 34">
-        <g stroke="#1d0c08" stroke-width="2" fill="none" stroke-linecap="round">
-          <path class="wing" d="M6 16 q5 -6 10 0 q5 -6 10 0"/>
-          <path class="wing" style="animation-delay:-.18s" d="M38 8 q4 -5 8 0 q4 -5 8 0"/>
-          <path class="wing" style="animation-delay:-.33s" d="M64 20 q4 -5 8 0 q4 -5 8 0"/>
-        </g>
-      </svg>
-      <svg id="flock2" class="flock" width="70" height="26" viewBox="0 0 70 26">
-        <g stroke="#241009" stroke-width="2" fill="none" stroke-linecap="round">
-          <path class="wing" d="M6 14 q4 -5 8 0 q4 -5 8 0"/>
-          <path class="wing" style="animation-delay:-.22s" d="M40 8 q4 -5 8 0 q4 -5 8 0"/>
-        </g>
-      </svg>
-
-      <!-- دخان معدات ينجرف يمين مع الريح -->
-      <span class="smoke" style="left:596px;top:520px;width:44px;height:44px;-webkit-animation:drift 11s linear infinite;animation:drift 11s linear infinite"></span>
-      <span class="smoke" style="left:588px;top:526px;width:34px;height:34px;-webkit-animation:drift 11s linear -4s infinite;animation:drift 11s linear -4s infinite"></span>
-      <span class="smoke" style="left:604px;top:522px;width:38px;height:38px;-webkit-animation:drift 11s linear -8s infinite;animation:drift 11s linear -8s infinite"></span>
-
-      <!-- ملاءات غبار مع الريح -->
-      <span class="dust" style="top:560px;width:340px;height:60px;-webkit-animation:dustdrift 27s linear infinite;animation:dustdrift 27s linear infinite"></span>
-      <span class="dust" style="top:640px;width:420px;height:80px;opacity:.8;-webkit-animation:dustdrift 36s linear -15s infinite;animation:dustdrift 36s linear -15s infinite"></span>
-
-      <!-- لمعات على الماء -->
-      <span class="glint" style="left:640px;top:735px;width:120px;-webkit-animation:glint 5.2s ease-in-out infinite;animation:glint 5.2s ease-in-out infinite"></span>
-      <span class="glint" style="left:520px;top:800px;width:90px;-webkit-animation:glint 6.8s ease-in-out -2.4s infinite;animation:glint 6.8s ease-in-out -2.4s infinite"></span>
-      <span class="glint" style="left:760px;top:860px;width:150px;-webkit-animation:glint 7.5s ease-in-out -4s infinite;animation:glint 7.5s ease-in-out -4s infinite"></span>
-
-      <!-- أضواء تحذير -->
-      <span class="beacon red" style="left:557px;top:16px"></span>
-      <span class="beacon amber" style="left:1173px;top:296px"></span>
-    </div>
-  </div>
-  <div class="waterShine"></div>
-  <!-- شرر ذهبي يطفو (طبقة شاشة، مثل قبل) -->
-  <span class="ember" style="left:14%;bottom:6%;width:5px;height:5px;-webkit-animation:floatUp 13s linear -2s infinite;animation:floatUp 13s linear -2s infinite"></span>
-  <span class="ember" style="left:30%;bottom:2%;width:4px;height:4px;-webkit-animation:floatUpB 16s linear -8s infinite;animation:floatUpB 16s linear -8s infinite"></span>
-  <span class="ember" style="left:47%;bottom:8%;width:6px;height:6px;-webkit-animation:floatUp 11s linear -5s infinite;animation:floatUp 11s linear -5s infinite"></span>
-  <span class="ember" style="left:62%;bottom:3%;width:4px;height:4px;-webkit-animation:floatUpB 15s linear -11s infinite;animation:floatUpB 15s linear -11s infinite"></span>
-  <span class="ember" style="left:78%;bottom:7%;width:5px;height:5px;-webkit-animation:floatUp 14s linear -3s infinite;animation:floatUp 14s linear -3s infinite"></span>
-  <span class="ember" style="left:88%;bottom:1%;width:4px;height:4px;-webkit-animation:floatUpB 17s linear -9s infinite;animation:floatUpB 17s linear -9s infinite"></span>
-  <span class="ember" style="left:8%;bottom:-2%;width:4px;height:4px;-webkit-animation:floatUp 18s linear -13s infinite;animation:floatUp 18s linear -13s infinite"></span>
-  <span class="ember" style="left:55%;bottom:-4%;width:5px;height:5px;-webkit-animation:floatUpB 12.5s linear -6s infinite;animation:floatUpB 12.5s linear -6s infinite"></span>
-  <div class="vig-bot"></div>
+  <svg class="sky" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="372" cy="330" r="150" fill="#F59E0B"/><circle cx="372" cy="330" r="112" fill="#FFC23D"/>
+    <path d="M0 470q90-46 190-22t200-16q110-34 210 14v154H0z" fill="#E8703A"/>
+    <g fill="#12355B">
+      <g transform="translate(60 404) scale(1.15)"><rect x="36" y="46" width="30" height="3"/><path d="M30 49L38 21l8 28zM34.5 49L38 30l3.5 19z" fill-rule="evenodd"/><g class="crank"><circle cx="58" cy="46" r="5.5"/><rect x="56.8" y="34" width="2.4" height="12"/></g><g class="beam"><rect x="10" y="20" width="52" height="3.4" rx="1.4"/><path d="M10 21.700q-6-3-7 3-1 6 4 6 5 0 3-9z"/><rect x="6" y="26" width="1.8" height="16"/><rect x="58" y="22" width="2" height="16"/></g></g>
+      <g transform="translate(168 424) scale(.72)"><rect x="36" y="46" width="30" height="3"/><path d="M30 49L38 21l8 28zM34.5 49L38 30l3.5 19z" fill-rule="evenodd"/><g class="crank"><circle cx="58" cy="46" r="5.5"/><rect x="56.8" y="34" width="2.4" height="12"/></g><g class="beam" style="animation-delay:-2s"><rect x="10" y="20" width="52" height="3.4" rx="1.4"/><path d="M10 21.700q-6-3-7 3-1 6 4 6 5 0 3-9z"/><rect x="6" y="26" width="1.8" height="16"/><rect x="58" y="22" width="2" height="16"/></g></g>
+      <g transform="translate(392 384) scale(.9)"><rect x="36" y="46" width="30" height="3"/><path d="M30 49L38 21l8 28zM34.5 49L38 30l3.5 19z" fill-rule="evenodd"/><g class="crank"><circle cx="58" cy="46" r="5.5"/><rect x="56.8" y="34" width="2.4" height="12"/></g><g class="beam" style="animation-delay:-3.5s"><rect x="10" y="20" width="52" height="3.4" rx="1.4"/><path d="M10 21.700q-6-3-7 3-1 6 4 6 5 0 3-9z"/><rect x="6" y="26" width="1.8" height="16"/><rect x="58" y="22" width="2" height="16"/></g></g>
+    </g>
+    <path d="M0 520q150-50 320-12t280-16v108H0z" fill="#12355B"/>
+  </svg>
+  <svg class="birds" viewBox="0 0 90 34" aria-hidden="true"><g stroke="#12355B" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M6 16q5-6 10 0 5-6 10 0"/><path d="M38 8q4-5 8 0 4-5 8 0"/><path d="M64 20q4-5 8 0 4-5 8 0"/></g></svg>
+  <img class="conn" src="hero.webp" alt="كونكتر BIW على رأس البئر" draggable="false">
   <button class="upd" id="updBtn" type="button">UPDATE</button>
   <div class="brand">
     <h1>BIW Field Tools</h1>
@@ -258,16 +117,16 @@ body{font-family:var(--u-font)}
 
 <main class="home">
   <nav class="tools" aria-label="الأدوات">
-    <a class="tool main" href="timesheet.html"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12.5"/><line x1="17" y1="9" x2="17" y2="17"/><line x1="17" y1="17" x2="23" y2="21"/></svg><b>Time Sheet</b><span>تايم شيت</span></a>
-    <a class="tool" href="checklist.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="5" width="20" height="24" rx="3"/><path d="M12 15 L15 18 L22 11"/><line x1="12" y1="23" x2="22" y2="23"/></svg><b>Checklist</b><span>تشك لست</span></a>
-    <a class="tool" href="report.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M9 5 h11 l5 5 v19 h-16 z"/><path d="M20 5 v5 h5"/><line x1="13" y1="16" x2="21" y2="16"/><line x1="13" y1="21" x2="21" y2="21"/><line x1="13" y1="26" x2="18" y2="26"/></svg><b>Report</b><span>تقرير التركيب</span></a>
-    <a class="tool" href="empty-timesheet.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="8" y="5" width="18" height="24" rx="3"/><line x1="12" y1="12" x2="18" y2="12"/><path d="M14 25 l8 -8 l2.5 2.5 l-8 8 l-3.2 .7 z"/></svg><b>Empty TS</b><span>تايم شيت حر</span></a>
-    <a class="tool" href="stock.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="18" width="11" height="10" rx="1.5"/><rect x="18" y="18" width="11" height="10" rx="1.5"/><rect x="11.5" y="6" width="11" height="10" rx="1.5"/><line x1="10.5" y1="18" x2="10.5" y2="22"/><line x1="23.5" y1="18" x2="23.5" y2="22"/><line x1="17" y1="6" x2="17" y2="10"/></svg><b>Stock</b><span>الستوك</span></a>
-    <a class="tool" href="expenses.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M10 5 h14 v24 l-2.4 -1.8 l-2.3 1.8 l-2.3 -1.8 l-2.3 1.8 l-2.3 -1.8 l-2.4 1.8 z"/><line x1="14" y1="11" x2="20" y2="11"/><line x1="14" y1="16" x2="20" y2="16"/><line x1="14" y1="21" x2="17" y2="21"/></svg><b>Expenses</b><span>المصاريف</span></a>
-    <a class="tool" href="month-timesheet.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="7" width="22" height="21" rx="3"/><line x1="6" y1="13" x2="28" y2="13"/><line x1="12" y1="4" x2="12" y2="9"/><line x1="22" y1="4" x2="22" y2="9"/><line x1="11" y1="18" x2="15" y2="18"/><line x1="19" y1="18" x2="23" y2="18"/><line x1="11" y1="23" x2="15" y2="23"/><line x1="19" y1="23" x2="23" y2="23"/></svg><b>Month TS</b><span>إثبات عمل</span></a>
-    <a class="tool" href="delivery-note.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 11 L17 5 L29 11 L29 24 L17 30 L5 24 Z"/><path d="M5 11 L17 17 L29 11"/><line x1="17" y1="17" x2="17" y2="30"/></svg><b>Delivery</b><span>سند التسليم</span></a>
-    <a class="tool" href="hospitals.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 30 C17 30 7.5 21 7.5 13.5 a9.5 9.5 0 0 1 19 0 C26.5 21 17 30 17 30 Z"/><line x1="17" y1="9" x2="17" y2="18"/><line x1="12.5" y1="13.5" x2="21.5" y2="13.5"/></svg><b>Hospitals</b><span>أقرب مستشفى</span></a>
-    <a class="tool" href="admin.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="8" y="15" width="18" height="14" rx="3"/><path d="M12 15 v-4 a5 5 0 0 1 10 0 v4"/><line x1="17" y1="20" x2="17" y2="24"/></svg><b>Admin</b><span>الإدارة</span></a>
+    <a class="tool main t-timesheet" href="timesheet.html"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="19" fill="#12355B"/><circle cx="24" cy="25" r="14.50" fill="#fff"/><path d="M24 25V10.500A14.50 14.50 0 0 1 36.56 32.250z" fill="#00B5C8"/><path d="M24 15v10l7 4" fill="none" stroke="#EF4B4B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25" r="2.40" fill="#12355B"/><rect x="21" y="2" width="6" height="5" rx="1.50" fill="#EF4B4B"/></svg><b>Time Sheet</b><span>تايم شيت</span></a>
+    <a class="tool t-checklist" href="checklist.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="5" fill="#1FA971"/><rect x="12" y="11" width="24" height="29" rx="2" fill="#fff"/><rect x="17" y="3" width="14" height="8" rx="3" fill="#12355B"/><path d="M15.50 19l2.50 2.50 4-4.500M15.50 30l2.50 2.50 4-4.50" fill="none" stroke="#1FA971" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.50 19.500h7M25.50 30.500h7" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg><b>Checklist</b><span>تشك لست</span></a>
+    <a class="tool t-report" href="report.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 7a4 4 0 0 1 4-4h16l11 11v27a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#2F6BFF"/><path d="M29 3l11 11H32a3 3 0 0 1-3-3z" fill="#A9C4FF"/><rect x="15" y="29" width="4.50" height="10" rx="1" fill="#FFD34D"/><rect x="22" y="24" width="4.50" height="15" rx="1" fill="#fff"/><rect x="29" y="19" width="4.50" height="20" rx="1" fill="#7DEBF5"/><path d="M15 12h8M15 18h6" stroke="#fff" stroke-width="2.60" stroke-linecap="round"/></svg><b>Report</b><span>تقرير التركيب</span></a>
+    <a class="tool t-empty" href="empty-timesheet.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="29" height="37" rx="4" fill="#7A5AF0"/><path d="M12 15h17M12 22h17M12 29h9" stroke="#DAD0FF" stroke-width="2.80" stroke-linecap="round"/><path d="M20 41l2-8L37.50 17.500l6 6L28 39z" fill="#FFD34D"/><path d="M37.50 17.500l2.20-2.200a2.80 2.80 0 0 1 4 0l2 2a2.80 2.80 0 0 1 0 4l-2.20 2.200z" fill="#EF4B4B"/><path d="M20 41l2-8 6 6z" fill="#FFE9C2"/><path d="M20 41l.8-3.20 2.40 2.400z" fill="#12355B"/></svg><b>Empty TS</b><span>تايم شيت حر</span></a>
+    <a class="tool t-stock" href="stock.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="21" height="18" rx="2.50" fill="#F59E0B"/><rect x="3" y="24" width="20" height="19" rx="2.50" fill="#00B5C8"/><rect x="25" y="24" width="20" height="19" rx="2.50" fill="#12355B"/><rect x="20.50" y="4" width="6" height="8" fill="#FFE3A8"/><rect x="10" y="24" width="6" height="8" fill="#BDF3F8"/><rect x="32" y="24" width="6" height="8" fill="#8FB4DA"/></svg><b>Stock</b><span>الستوك</span></a>
+    <a class="tool t-expenses" href="expenses.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 4h27v38l-4.50-3.500L27 42l-4.50-3.500L18 42l-4.50-3.500L9 42z" fill="#fff" stroke="#B7C7C0" stroke-width="1.50" stroke-linejoin="round"/><path d="M15 12h15M15 18h15M15 24h8" stroke="#12355B" stroke-width="2.60" stroke-linecap="round"/><circle cx="34" cy="33" r="11" fill="#F59E0B"/><circle cx="34" cy="33" r="7.80" fill="#FFD34D"/><path d="M34 28.500v9M31 31h4.500M32.50 35H37" stroke="#8A4A00" stroke-width="2" stroke-linecap="round"/></svg><b>Expenses</b><span>المصاريف</span></a>
+    <a class="tool t-month" href="month-timesheet.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="35" rx="5" fill="#fff" stroke="#F3B6CF" stroke-width="1.50"/><path d="M5 13a5 5 0 0 1 5-5h28a5 5 0 0 1 5 5v6H5z" fill="#E0407F"/><path d="M14 4v8M34 4v8" stroke="#12355B" stroke-width="3.60" stroke-linecap="round"/><rect x="11" y="23" width="6.50" height="6" rx="1.50" fill="#F59E0B"/><rect x="21" y="23" width="6.50" height="6" rx="1.50" fill="#F59E0B"/><rect x="31" y="23" width="6.50" height="6" rx="1.50" fill="#00B5C8"/><rect x="11" y="33" width="6.50" height="6" rx="1.50" fill="#00B5C8"/><rect x="21" y="33" width="6.50" height="6" rx="1.50" fill="#E0407F"/><rect x="31" y="33" width="6.50" height="6" rx="1.50" fill="#E5EAF0"/></svg><b>Month TS</b><span>إثبات عمل</span></a>
+    <a class="tool t-delivery" href="delivery-note.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 14a3 3 0 0 1 3-3h22v23H2z" fill="#F59E0B"/><path d="M27 18h9.500a3 3 0 0 1 2.60 1.500L45 28a4 4 0 0 1 .6 2v4H27z" fill="#12355B"/><path d="M31 22h5l3.50 6H31z" fill="#7DEBF5"/><rect x="11" y="11" width="6" height="9" fill="#FFE3A8"/><circle cx="12" cy="35.50" r="5.50" fill="#2A3B41"/><circle cx="12" cy="35.50" r="2.20" fill="#fff"/><circle cx="36" cy="35.50" r="5.50" fill="#2A3B41"/><circle cx="36" cy="35.50" r="2.20" fill="#fff"/></svg><b>Delivery</b><span>سند التسليم</span></a>
+    <a class="tool t-hospitals" href="hospitals.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 46S7 31.50 7 19a17 17 0 0 1 34 0c0 12.50-17 27-17 27z" fill="#EF4B4B"/><circle cx="24" cy="19" r="11.50" fill="#fff"/><path d="M24 12.500v13M17.50 19h13" stroke="#EF4B4B" stroke-width="5" stroke-linecap="round"/></svg><b>Hospitals</b><span>أقرب مستشفى</span></a>
+    <a class="tool t-admin" href="admin.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 22v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#8FA6BD" stroke-width="5"/><rect x="7" y="20" width="34" height="25" rx="5" fill="#12355B"/><circle cx="24" cy="30" r="4" fill="#FFD34D"/><path d="M24 31v7" stroke="#FFD34D" stroke-width="4" stroke-linecap="round"/></svg><b>Admin</b><span>الإدارة</span></a>
   </nav>
   <div class="foot">
     <span class="devsig">Developed by Mohammed Al Mujaini</span>
@@ -296,19 +155,6 @@ body{font-family:var(--u-font)}
 </div>
 
 <script>
-/* تثبيت المشهد على قياس الشاشة (نفس سلوك cover, left 42%) */
-(function(){
-  var sc=document.getElementById('scene'),W=1672,H=941;
-  function fit(){
-    var vw=sc.parentNode.clientWidth,vh=sc.parentNode.clientHeight;   /* قياس إطار الصورة */
-    var s=Math.max(vw/W,vh/H)*1.03;               /* 3% زيادة لحركة كين بيرنز */
-    var x=Math.min(0,(vw-W*s)*0);                  /* محاذاة يسار */
-    var y=(vh-H*s)*0.42;                           /* 42% عمودي */
-    sc.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';
-    sc.style.webkitTransform='translate('+x+'px,'+y+'px) scale('+s+')';
-  }
-  window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);fit();
-})();
 /* ترحيب عند دخول البرنامج — مرة لكل فتحة للتطبيق */
 (function(){
   var el=document.getElementById('welcome');if(!el)return;
@@ -419,7 +265,7 @@ body{font-family:var(--u-font)}
   function verify(){
     /* نتأكد فعليًا إن كل الصفحات والمكتبات بالكاش */
     if(!window.caches){setState('READY',true);return;}
-    var must=['timesheet.html','checklist.html','report.html','empty-timesheet.html','expenses.html','month-timesheet.html','hospitals.html','libs/jspdf.umd.min.js','libs/html2canvas.min.js','bg.jpg','archive.js','archive-queue.js','stock.html','stock.js','stock-ts.js','stock-ask.js','stock-xlsx.js'];
+    var must=['timesheet.html','checklist.html','report.html','empty-timesheet.html','expenses.html','month-timesheet.html','hospitals.html','libs/jspdf.umd.min.js','libs/html2canvas.min.js','hero.webp','archive.js','archive-queue.js','stock.html','stock.js','stock-ts.js','stock-ask.js','stock-xlsx.js'];
     caches.keys().then(function(ks){
       var name=null;
       for(var i=0;i<ks.length;i++){if(ks[i].indexOf('biw-field-tools')===0){name=ks[i];}}
