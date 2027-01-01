@@ -272,7 +272,7 @@ body{font-family:var(--u-font)}
   <div class="foot">
     <span class="devsig">Developed by Mohammed Al Mujaini</span>
     <span class="st"><span class="net" id="net"><span class="dot"></span><span id="netTx">ONLINE</span></span>
-    <span id="verTx">v3.26.0</span>
+    <span id="verTx">v3.27.0</span>
     <span id="cacheState">...</span></span>
   </div>
 </main>
@@ -324,7 +324,7 @@ body{font-family:var(--u-font)}
 })();
 /* فحص التحديث: تلقائي عند الفتح + يدوي بزر ⟳ */
 (function(){
-  var CUR='3.26.0';                       /* نسخة هذا الملف */
+  var CUR='3.27.0';                       /* نسخة هذا الملف */
   var vt=document.getElementById('verTx');if(vt)vt.textContent='v'+CUR;   /* الرقم المعروض يتبع نسخة الملف دائمًا */
   function toNum(v){var p=String(v).replace(/^v/,'').split('.');return (+p[0]||0)*10000+(+p[1]||0)*100+(+p[2]||0);}
   function doUpdate(btn){
